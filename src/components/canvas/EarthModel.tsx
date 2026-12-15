@@ -1,23 +1,15 @@
 'use client';
 
 import React, { forwardRef, useMemo, useLayoutEffect, useRef, Suspense } from 'react';
-import { useGLTF } from '@react-three/drei';
 import { useThree } from '@react-three/fiber';
 import * as THREE from 'three';
-
-/* ═══════════════════════════════════════════════════════
-   OPTIMIZED EARTH MODEL LOADER
-   Meets Guardrail Rule 2:
-   - Configures Draco decoder offloading for compressed GLB assets.
-   - Provides an immediate low-poly procedural fallback during network fetch.
-   - Automatically normalizes bounding box scales to 1 unit.
-   ═══════════════════════════════════════════════════════ */
+import { ModelErrorBoundary } from './ModelErrorBoundary';
+import { useMuseoGLTF, preloadMuseoGLTF } from '@/components/landing/stage/gltfConfig';
 
 const MODEL_PATH = '/models/little_planet_earth.glb';
-const DRACO_DECODER_PATH = 'https://www.gstatic.com/draco/versioned/decoders/1.5.7/';
 
-// Preload with Draco decoder
-useGLTF.preload(MODEL_PATH, DRACO_DECODER_PATH);
+// Preload via central Drei v10 Draco loader (boolean true, never path string)
+preloadMuseoGLTF(MODEL_PATH);
 
 interface EarthModelProps {
   factor?: number;
@@ -39,7 +31,7 @@ function EarthMeshContent({
 }: {
   innerGroupRef: React.RefObject<THREE.Group | null>;
 }) {
-  const { scene } = useGLTF(MODEL_PATH, DRACO_DECODER_PATH);
+  const { scene } = useMuseoGLTF(MODEL_PATH);
   const clonedScene = useMemo(() => scene.clone(), [scene]);
 
   useLayoutEffect(() => {
@@ -75,9 +67,11 @@ export const EarthModel = forwardRef<THREE.Group, EarthModelProps>(function Eart
   return (
     <group ref={ref} {...props}>
       <group scale={[targetSize, targetSize, targetSize]}>
-        <Suspense fallback={<LowPolyEarthFallback size={1} />}>
-          <EarthMeshContent innerGroupRef={innerGroupRef} />
-        </Suspense>
+        <ModelErrorBoundary resetKey={MODEL_PATH} fallback={<LowPolyEarthFallback size={1} />}>
+          <Suspense fallback={<LowPolyEarthFallback size={1} />}>
+            <EarthMeshContent innerGroupRef={innerGroupRef} />
+          </Suspense>
+        </ModelErrorBoundary>
       </group>
     </group>
   );

@@ -258,7 +258,7 @@ export function VirtualMuseumPortals() {
   ];
 
   return (
-    <section className="w-full bg-[#F2EDE4] text-[#0E0E0E] py-28 px-6 md:px-12 lg:px-20 border-b-3 border-[#0E0E0E] relative overflow-hidden select-none">
+    <section id="portals" className="w-full bg-[#F2EDE4] text-[#0E0E0E] py-28 px-6 md:px-12 lg:px-20 border-b-3 border-[#0E0E0E] relative overflow-hidden select-none">
       <div className="max-w-7xl mx-auto relative z-10">
         {/* Section Header */}
         <div className="flex flex-col md:flex-row md:items-end justify-between mb-16 gap-6">

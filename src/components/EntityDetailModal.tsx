@@ -147,15 +147,15 @@ export function EntityDetailModal() {
       {/* ── Modal Panel: Strict bounds with no border overflow ──────── */}
       <div
         ref={panelRef}
-        className={`relative w-full max-w-6xl bg-[#f5f0e8] text-[#1a1a1a] border-3 border-black shadow-[14px_14px_0px_#000000] flex flex-col my-auto overflow-hidden transition-[max-height] ${
+        className={`relative w-full max-w-6xl bg-[#EDE9E0] text-[#0A0A0A] border border-white/20 flex flex-col my-auto overflow-hidden transition-[max-height] ${
           isFullscreen ? 'h-screen max-h-screen' : 'h-[92vh] sm:h-[90vh] max-h-[92vh] sm:max-h-[90vh]'
         }`}
       >
         {/* ── Non-Colliding Curatorial Header Bar with Close Button ────── */}
-        <header className="w-full bg-[#0E0E0E] text-[#F2EDE4] px-4 py-2.5 border-b-3 border-black flex items-center justify-between shrink-0 select-none z-30">
+        <header className="w-full bg-[#0A0A0A] text-[#EDE9E0] px-4 py-3 border-b border-white/15 flex items-center justify-between shrink-0 select-none z-30">
           <div className="flex items-center gap-2.5 font-mono text-[11px] font-bold tracking-wider">
-            <span className="w-2.5 h-2.5 rounded-full bg-[#FFD400] shadow-[0_0_8px_#FFD400] animate-pulse shrink-0" />
-            <span className="text-[#FFD400] uppercase tracking-widest font-black">CURATORIAL DOSSIER</span>
+            <span className="w-2 h-2 bg-[#FFD400] shrink-0" />
+            <span className="text-[#FFD400] uppercase tracking-[0.2em]">CURATORIAL DOSSIER</span>
             <span className="text-neutral-600 hidden sm:inline">|</span>
             <span className="text-neutral-300 font-mono text-[10px] hidden sm:inline uppercase">
               REF: {provenance.catalogId}
@@ -646,16 +646,16 @@ export function EntityDetailModal() {
                 <Link
                   href={`/museum/${entity.id}`}
                   onClick={closeEntityModal}
-                  className="flex-1 sm:flex-none text-center px-4 py-2 bg-[#FFD400] text-black hover:bg-black hover:text-white border-2 border-black font-mono font-bold text-xs uppercase transition-all shadow-[2px_2px_0px_#000]"
+                  className="flex-1 sm:flex-none text-center px-4 py-2 bg-[#FFD400] text-[#0A0A0A] hover:bg-[#0A0A0A] hover:text-[#EDE9E0] border border-[#0A0A0A] font-mono font-bold text-xs uppercase tracking-[0.14em] transition-colors"
                 >
                   Full Record ↗
                 </Link>
                 <Link
                   href={`/compare?item1=${entity.id}`}
                   onClick={closeEntityModal}
-                  className="flex-1 sm:flex-none text-center px-3 py-2 bg-[#0055ff] text-white hover:bg-black hover:text-[#ffd700] border-2 border-black font-mono font-bold text-xs uppercase transition-all shadow-[2px_2px_0px_#000]"
+                  className="flex-1 sm:flex-none text-center px-4 py-2 bg-[#0A0A0A] text-[#EDE9E0] hover:bg-[#FFD400] hover:text-[#0A0A0A] border border-[#0A0A0A] font-mono font-bold text-xs uppercase tracking-[0.14em] transition-colors"
                 >
-                  Compare 3D ⚖️
+                  Compare 3D
                 </Link>
               </div>
 

@@ -9,8 +9,11 @@ interface AppState {
   shortcutsModalOpen: boolean;
   activeEntityId: string | null;
 
+  soundBoost: boolean;
   toggleAudio: () => void;
   setAudioMuted: (muted: boolean) => void;
+  toggleSoundBoost: () => void;
+  setSoundBoost: (boost: boolean) => void;
   setPerformanceMode: (mode: PerformanceMode) => void;
   openSearchModal: () => void;
   closeSearchModal: () => void;
@@ -22,13 +25,11 @@ interface AppState {
   closeEntityModal: () => void;
 }
 
-const getInitialAudioMuted = (): boolean => {
-  if (typeof window === 'undefined') return false;
-  return localStorage.getItem('museo_sound_pref') === 'muted';
-};
-
+// Always initialize deterministically so SSR HTML matches first client render;
+// GlobalSoundProvider hydrates saved preferences from localStorage after mount.
 export const useAppStore = create<AppState>((set) => ({
-  audioMuted: getInitialAudioMuted(),
+  audioMuted: true,
+  soundBoost: false,
   performanceMode: 'high',
   searchModalOpen: false,
   shortcutsModalOpen: false,
@@ -47,6 +48,20 @@ export const useAppStore = create<AppState>((set) => ({
       localStorage.setItem('museo_sound_pref', audioMuted ? 'muted' : 'enabled');
     }
     set({ audioMuted });
+  },
+  toggleSoundBoost: () =>
+    set((s) => {
+      const next = !s.soundBoost;
+      if (typeof window !== 'undefined') {
+        localStorage.setItem('museo_sound_boost', next ? 'on' : 'off');
+      }
+      return { soundBoost: next };
+    }),
+  setSoundBoost: (soundBoost) => {
+    if (typeof window !== 'undefined') {
+      localStorage.setItem('museo_sound_boost', soundBoost ? 'on' : 'off');
+    }
+    set({ soundBoost });
   },
   setPerformanceMode: (performanceMode) => set({ performanceMode }),
   openSearchModal: () => set({ searchModalOpen: true }),

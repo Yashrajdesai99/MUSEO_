@@ -127,7 +127,7 @@ export function MuseumCollectorPassport() {
       {notificationMsg && (
         <div className="p-3 bg-[#ffd700] text-black border-3 border-black font-mono text-xs font-bold uppercase shadow-[4px_4px_0px_#000] flex items-center justify-between animate-in slide-in-from-top-2 duration-200">
           <div className="flex items-center gap-2">
-            <span className="w-2.5 h-2.5 rounded-full bg-black animate-ping" />
+            <span className="w-2 h-2 bg-[#0A0A0A]" />
             <span>{notificationMsg}</span>
           </div>
           <button
@@ -181,7 +181,7 @@ export function MuseumCollectorPassport() {
           <div className="text-[10px] font-mono text-neutral-400 font-bold">
             {rank.nextThreshold ? (
               <span>
-                Need <strong className="text-cyan-400">{rank.nextThreshold - stampCount} more</strong> to unlock Tier {rank.tier + 1}
+                Need <strong className="text-[#FFD400]">{rank.nextThreshold - stampCount} more</strong> to unlock Tier {rank.tier + 1}
               </span>
             ) : (
               <span className="text-[#ffd700] font-extrabold">★ MAXIMUM CURATOR HONOR ACHIEVED</span>
@@ -233,7 +233,7 @@ export function MuseumCollectorPassport() {
         <div className="bg-white border-3 border-black p-6 shadow-[6px_6px_0px_#000] space-y-4 animate-in fade-in duration-200">
           <div className="flex items-center justify-between border-b-2 border-black pb-3">
             <div>
-              <span className="text-[10px] font-mono font-bold uppercase text-[#0055ff] tracking-widest block">
+              <span className="text-[10px] font-mono font-bold uppercase text-[#0A0A0A] tracking-widest block">
                 // ARCHIVAL FIELD MEDALLIONS
               </span>
               <h3 className="text-lg font-extrabold font-outfit uppercase text-black">
@@ -421,7 +421,7 @@ export function MuseumCollectorPassport() {
 
                       {/* Stamped Seal Badge */}
                       {isCollected ? (
-                        <span className="w-5 h-5 rounded-full bg-[#ffd700] border border-black flex items-center justify-center text-[10px] font-bold text-black shadow-[1px_1px_0px_#000]">
+                        <span className="w-5 h-5 bg-[#FFD400] border border-[#0A0A0A] flex items-center justify-center text-[10px] font-bold text-[#0A0A0A]">
                           ✓
                         </span>
                       ) : (
@@ -481,7 +481,7 @@ export function MuseumCollectorPassport() {
       {/* ── Stamp Dossier Inspection Popover Modal ── */}
       {selectedEntity && (
         <div
-          className="fixed inset-0 z-[99990] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4"
+          className="fixed inset-0 z-[99990] bg-[#0A0A0A]/94 flex items-center justify-center p-4"
           onClick={() => setSelectedEntity(null)}
         >
           <div

@@ -16,6 +16,7 @@ import {
   Text
 } from '@react-three/drei';
 import { easing } from 'maath';
+import { useMuseoGLTF } from '@/components/landing/stage/gltfConfig';
 
 export interface FluidGlassProps {
   mode?: 'lens' | 'bar' | 'cube';
@@ -91,7 +92,7 @@ const ModeWrapper = memo(function ModeWrapper({
   let loadedGeo: THREE.BufferGeometry | null = null;
   if (glb && geometryKey) {
     try {
-      const gltf = useGLTF(glb, '/draco/');
+      const gltf = useMuseoGLTF(glb);
       if (gltf?.nodes?.[geometryKey]) {
         loadedGeo = (gltf.nodes[geometryKey] as THREE.Mesh).geometry;
       }

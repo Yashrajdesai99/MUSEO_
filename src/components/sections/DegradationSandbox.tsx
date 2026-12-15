@@ -124,7 +124,7 @@ export function DegradationSandbox() {
       ([entry]) => {
         setIsInView(entry.isIntersecting);
       },
-      { rootMargin: '250px' }
+      { rootMargin: '80px 0px' }
     );
     observer.observe(el);
     return () => observer.disconnect();
@@ -132,6 +132,7 @@ export function DegradationSandbox() {
 
   return (
     <section
+      id="degradation"
       ref={sectionRef}
       className="w-full bg-[#F2EDE4] text-[#0E0E0E] border-b-3 border-[#0E0E0E] py-24 px-6 md:px-12 lg:px-20 relative overflow-hidden select-none"
     >
@@ -185,23 +186,31 @@ export function DegradationSandbox() {
               FRICTION COEFFICIENT: {(0.05 + rustLevel * 0.45).toFixed(3)} µ
             </div>
 
-            <Canvas
-              frameloop={isInView ? 'always' : 'never'}
-              camera={{ position: [0, 0, 5.2], fov: 42 }}
-              dpr={[1, 1.25]}
-            >
-              <ambientLight intensity={1.8} color="#ffffff" />
-              <directionalLight position={[4, 5, 4]} intensity={3.5} color="#fffcf5" />
-              <directionalLight position={[-4, -3, -3]} intensity={1.4} color="#e0f2fe" />
-              <Float floatIntensity={0.2} speed={1.0}>
-                <AntikytheraMechanism rustLevel={rustLevel} />
-              </Float>
-              <OrbitControls
-                enableZoom={false}
-                enablePan={false}
-                dampingFactor={0.06}
-              />
-            </Canvas>
+            {isInView ? (
+              <Canvas
+                frameloop="always"
+                camera={{ position: [0, 0, 5.2], fov: 42 }}
+                dpr={[1, 1.15]}
+                gl={{ powerPreference: 'low-power', antialias: true }}
+              >
+                <ambientLight intensity={1.8} color="#ffffff" />
+                <directionalLight position={[4, 5, 4]} intensity={3.5} color="#fffcf5" />
+                <directionalLight position={[-4, -3, -3]} intensity={1.4} color="#e0f2fe" />
+                <Float floatIntensity={0.2} speed={1.0}>
+                  <AntikytheraMechanism rustLevel={rustLevel} />
+                </Float>
+                <OrbitControls
+                  enableZoom={false}
+                  enablePan={false}
+                  enableDamping={true}
+                  dampingFactor={0.06}
+                />
+              </Canvas>
+            ) : (
+              <div className="w-full h-full flex items-center justify-center font-mono text-xs uppercase tracking-widest text-white/40">
+                Simulation Chamber Standby
+              </div>
+            )}
           </div>
 
           {/* RIGHT 5 cols — Controls */}
@@ -221,7 +230,10 @@ export function DegradationSandbox() {
             {/* Time Slider */}
             <div className="mb-6">
               <div className="flex justify-between items-center mb-2">
-                <label className="font-mono text-[11px] text-[#0E0E0E] uppercase tracking-wider font-bold">
+                <label
+                  htmlFor="degradation-oxidation-slider"
+                  className="font-mono text-[11px] text-[#0E0E0E] uppercase tracking-wider font-bold"
+                >
                   Oxidation Accelerator (0 → 2,000 Years)
                 </label>
                 <span className="font-mono text-xs text-[#0E0E0E] font-bold bg-[#FFD400] px-2 py-0.5 border border-[#0E0E0E]">
@@ -229,6 +241,7 @@ export function DegradationSandbox() {
                 </span>
               </div>
               <input
+                id="degradation-oxidation-slider"
                 type="range"
                 min="0"
                 max="2000"

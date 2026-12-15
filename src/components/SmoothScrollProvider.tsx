@@ -11,14 +11,17 @@ export function SmoothScrollProvider({ children }: { children: React.ReactNode }
   const lenisRef = useRef<Lenis | null>(null);
 
   useEffect(() => {
-    // Disable smooth scroll on reduced motion or full-screen 3D canvases (where pointer/orbit controls drive view)
+    // Disable scroll-jacking on landing, reduced-motion, and full-screen 3D pages
+    // so native trackpad/wheel scrolling stays instantaneous and responsive.
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const isFull3DPage =
+    const isNativeScrollPage =
+      pathname === '/' ||
+      pathname?.startsWith('/time-machine') ||
       pathname?.startsWith('/evolution') ||
       pathname?.startsWith('/hall') ||
       pathname?.startsWith('/compare');
 
-    if (prefersReducedMotion || isFull3DPage) {
+    if (prefersReducedMotion || isNativeScrollPage) {
       if (lenisRef.current) {
         lenisRef.current.destroy();
         lenisRef.current = null;

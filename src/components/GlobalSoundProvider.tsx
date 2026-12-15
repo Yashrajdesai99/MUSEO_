@@ -23,31 +23,38 @@ export function GlobalSoundProvider() {
   useEffect(() => {
     if (typeof window === 'undefined') return;
 
-    // 1. Check sound preference (Defaults to active unless explicitly muted)
+    // 1. Check sound & boost preferences (strictly opt-in; silent by default)
     const savedPref = localStorage.getItem('museo_sound_pref');
-    if (savedPref === 'muted') {
-      useAppStore.getState().setAudioMuted(true);
-    } else {
-      useAppStore.getState().setAudioMuted(false);
-    }
+    const initialMuted = savedPref !== 'enabled';
+    useAppStore.getState().setAudioMuted(initialMuted);
+    soundEngine.setMuted(initialMuted);
+    soundEngine.setBoost(useAppStore.getState().soundBoost);
 
     // 2. Audio Context Unlock and Ambient Bloom on first user gesture
+    let entityChimeTimer: ReturnType<typeof setTimeout> | null = null;
     const unlockOnGesture = async () => {
+      if (useAppStore.getState().audioMuted) return;
       await soundEngine.unlockAudio();
       if (!useAppStore.getState().audioMuted) {
-        soundEngine.startAmbient('01-hadean');
+        const epoch = soundEngine.getCurrentEpoch();
+        soundEngine.startAmbient(epoch === 'default' ? '01-hadean' : epoch);
       }
       window.removeEventListener('pointerdown', unlockOnGesture);
       window.removeEventListener('keydown', unlockOnGesture);
     };
-    window.addEventListener('pointerdown', unlockOnGesture, { passive: true, once: true });
-    window.addEventListener('keydown', unlockOnGesture, { passive: true, once: true });
+    window.addEventListener('pointerdown', unlockOnGesture, { passive: true });
+    window.addEventListener('keydown', unlockOnGesture, { passive: true });
 
-    // 3. Interactive Cursor Tracking (Stereo Panning & Filter Air)
+    // 3. Interactive Cursor Tracking (Stereo Panning & Filter Air, throttled to ~16 Hz)
     let lastX = 0;
     let lastY = 0;
+    let lastModTime = 0;
     const handleMouseMove = (e: MouseEvent) => {
-      if (useAppStore.getState().audioMuted) return;
+      if (useAppStore.getState().audioMuted || !soundEngine.hasRunningAmbient()) return;
+      const now = performance.now();
+      if (now - lastModTime < 60) return;
+      lastModTime = now;
+
       const w = window.innerWidth || 1;
       const h = window.innerHeight || 1;
       const normX = (e.clientX / w) * 2 - 1; // -1 (left) to +1 (right)
@@ -228,45 +235,71 @@ export function GlobalSoundProvider() {
     document.addEventListener('keydown', handleGlobalKeyDown, { passive: true });
     document.addEventListener('visibilitychange', handleVisibility);
 
-    // 8. Store Subscription for Modal Open / Close Acoustics
+    // 8. Store Subscription for Mute, Boost, and Modal Open / Close Acoustics
+    let prevAudioMuted = useAppStore.getState().audioMuted;
+    let prevSoundBoost = useAppStore.getState().soundBoost;
     let prevSearchOpen = useAppStore.getState().searchModalOpen;
     let prevShortcutsOpen = useAppStore.getState().shortcutsModalOpen;
     let prevActiveEntity = useAppStore.getState().activeEntityId;
 
     const unsubscribe = useAppStore.subscribe((state) => {
-      if (state.audioMuted) {
-        soundEngine.stopAmbient();
-        return;
-      } else {
-        soundEngine.startAmbient('01-hadean');
+      if (state.soundBoost !== prevSoundBoost) {
+        prevSoundBoost = state.soundBoost;
+        soundEngine.setBoost(state.soundBoost);
+      }
+
+      if (state.audioMuted !== prevAudioMuted) {
+        prevAudioMuted = state.audioMuted;
+        soundEngine.setMuted(state.audioMuted);
+        if (state.audioMuted) {
+          soundEngine.stopAmbient();
+        } else {
+          const epoch = soundEngine.getCurrentEpoch();
+          soundEngine.startAmbient(epoch === 'default' ? '01-hadean' : epoch);
+        }
       }
 
       if (state.searchModalOpen !== prevSearchOpen) {
-        if (state.searchModalOpen) soundEngine.playDrawerOpen();
-        else soundEngine.playDrawerClose();
         prevSearchOpen = state.searchModalOpen;
+        if (!state.audioMuted) {
+          if (state.searchModalOpen) soundEngine.playDrawerOpen();
+          else soundEngine.playDrawerClose();
+        }
       }
 
       if (state.shortcutsModalOpen !== prevShortcutsOpen) {
-        if (state.shortcutsModalOpen) soundEngine.playDrawerOpen();
-        else soundEngine.playDrawerClose();
         prevShortcutsOpen = state.shortcutsModalOpen;
+        if (!state.audioMuted) {
+          if (state.shortcutsModalOpen) soundEngine.playDrawerOpen();
+          else soundEngine.playDrawerClose();
+        }
       }
 
       if (state.activeEntityId !== prevActiveEntity) {
-        if (state.activeEntityId) {
-          soundEngine.playDrawerOpen();
-          setTimeout(() => {
-            if (!useAppStore.getState().audioMuted) soundEngine.playChime();
-          }, 180);
-        } else {
-          soundEngine.playDrawerClose();
-        }
         prevActiveEntity = state.activeEntityId;
+        if (entityChimeTimer) {
+          clearTimeout(entityChimeTimer);
+          entityChimeTimer = null;
+        }
+        if (!state.audioMuted) {
+          if (state.activeEntityId) {
+            soundEngine.playDrawerOpen();
+            entityChimeTimer = setTimeout(() => {
+              entityChimeTimer = null;
+              if (!useAppStore.getState().audioMuted) soundEngine.playChime();
+            }, 180);
+          } else {
+            soundEngine.playDrawerClose();
+          }
+        }
       }
     });
 
     return () => {
+      if (entityChimeTimer) {
+        clearTimeout(entityChimeTimer);
+        entityChimeTimer = null;
+      }
       window.removeEventListener('pointerdown', unlockOnGesture);
       window.removeEventListener('keydown', unlockOnGesture);
       window.removeEventListener('mousemove', handleMouseMove);

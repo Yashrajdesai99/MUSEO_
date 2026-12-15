@@ -17,8 +17,8 @@ function CompareContent({
   return (
     <Suspense
       fallback={
-        <div className="min-h-screen pt-28 flex items-center justify-center bg-[#0a0a0a]">
-          <ModelLoader label="INITIALIZING 3D COMPARATOR LAB..." theme="dark" />
+        <div className="min-h-screen pt-28 flex items-center justify-center bg-[#0A0A0A]">
+          <ModelLoader label="Initializing Comparator Lab" theme="dark" />
         </div>
       }
     >
@@ -34,19 +34,18 @@ async function ComparePageInner({
 }) {
   const resolved = await searchParams;
   return (
-    <main className="min-h-screen bg-[#F2EDE4] text-[#0E0E0E] pt-28 px-4 sm:px-8 pb-24 font-space">
-      <div className="max-w-7xl mx-auto">
-        {/* Header */}
-        <header className="mb-10 text-center sm:text-left">
-          <span className="px-3 py-1 bg-[#0E0E0E] text-[#FFD400] font-mono text-xs font-bold uppercase tracking-[0.15em] inline-block shadow-[3px_3px_0px_#0E0E0E] mb-3">
-            [ 3D CHRONO-SCALE LABORATORY ]
-          </span>
-          <h1 className="text-4xl sm:text-5xl font-extrabold font-space text-[#0E0E0E] tracking-tight mb-3 uppercase">
-            Dual Specimen Comparator
+    <main className="min-h-screen bg-[#0A0A0A] text-[#EDE9E0] pt-28 sm:pt-32 px-5 sm:px-8 lg:px-12 pb-24">
+      <div className="w-full max-w-7xl mx-auto">
+        <header className="pb-10 border-b border-white/15 mb-10">
+          <div className="flex items-center gap-2.5 font-mono text-[10px] uppercase tracking-[0.22em] text-[#FFD400] mb-4">
+            <span className="w-1.5 h-1.5 bg-[#FFD400]" />
+            <span>Wing C · Dual-Specimen Comparator</span>
+          </div>
+          <h1 className="font-sans text-[clamp(2.6rem,6vw,5.4rem)] font-extrabold uppercase tracking-[-0.045em] leading-[0.9] text-[#EDE9E0] mb-4">
+            Compare Lab
           </h1>
-          <p className="text-sm font-space text-[#0E0E0E]/80 max-w-2xl font-medium">
-            Analyze morphological structures, material compositions, and evolutionary temporal distances
-            between any two planetary specimen records in real-time synchronized 3D WebGL.
+          <p className="font-sans text-sm sm:text-base text-[#EDE9E0]/65 max-w-[58ch] leading-relaxed">
+            Place any two specimens from 4.54 billion years of Earth history side by side to examine form, material, and temporal separation in real-time 3D.
           </p>
         </header>
 

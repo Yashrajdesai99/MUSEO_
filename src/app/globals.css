@@ -2,11 +2,11 @@
 @import "@designcodeio/threeui/style.css";
 
 :root {
-  /* ─── Bauhaus / Neo-Brutalist Color Tokens (design.md v2) ─── */
-  --color-ink: #0E0E0E;
-  --color-paper: #F2EDE4;
+  /* ─── Bauhaus / Neo-Brutalist Color Tokens (design.md v3) ─── */
+  --color-ink: #0A0A0A;
+  --color-paper: #EDE9E0;
   --color-accent: #FFD400;
-  --color-ink-soft: #1C1C1C;
+  --color-ink-soft: #171717;
   --color-line: var(--color-ink);
 
   /* ─── 5 Geological Era Tints (3D scenes ONLY) ─── */
@@ -33,8 +33,11 @@
   /* Semantic aliases */
   --color-primary: var(--color-ink);
   --color-background: var(--color-paper);
-  --font-headline: var(--font-space), 'Space Grotesk', system-ui, sans-serif;
-  --font-mono: var(--font-space-mono), monospace;
+  --font-headline: var(--font-geist-sans), 'Geist', system-ui, sans-serif;
+  --font-sans: var(--font-geist-sans), 'Geist', system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), 'Geist Mono', monospace;
+  --font-space: var(--font-geist-sans), 'Geist', system-ui, sans-serif;
+  --font-space-mono: var(--font-geist-mono), 'Geist Mono', monospace;
 }
 
 @theme inline {
@@ -44,16 +47,213 @@
   --color-ink-soft: var(--color-ink-soft);
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-outfit: var(--font-outfit);
-  --font-space: var(--font-space);
-  --font-space-mono: var(--font-space-mono);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+  --font-outfit: var(--font-geist-sans);
+  --font-space: var(--font-geist-sans);
+  --font-space-mono: var(--font-geist-mono);
 }
 
 body {
   background: var(--color-paper);
   color: var(--color-ink);
-  font-family: var(--font-space), 'Space Grotesk', sans-serif;
+  font-family: var(--font-geist-sans), 'Geist', sans-serif;
   -webkit-font-smoothing: antialiased;
+}
+
+/* ═══════════════════════════════════════════════════════
+   LANDING PAGE DESIGN SYSTEM: STRICT NAMED TEXT STYLES (B1)
+   ═══════════════════════════════════════════════════════ */
+.heading-1 {
+  font-size: 3.75rem; /* 60px */
+  line-height: 1; /* 60px */
+  font-weight: 600;
+  text-wrap: balance;
+}
+
+.heading-2 {
+  font-size: 3rem; /* 48px */
+  line-height: 1; /* 48px */
+  font-weight: 600;
+  text-wrap: balance;
+}
+
+.heading-3 {
+  font-size: 2.25rem; /* 36px */
+  line-height: 2.5rem; /* 40px */
+  font-weight: 600;
+  text-wrap: balance;
+}
+
+.heading-4 {
+  font-size: 1.875rem; /* 30px */
+  line-height: 2.25rem; /* 36px */
+  font-weight: 600;
+  text-wrap: balance;
+}
+
+.heading-5 {
+  font-size: 1.5rem; /* 24px */
+  line-height: 2rem; /* 32px */
+  font-weight: 600;
+  text-wrap: balance;
+}
+
+.heading-6 {
+  font-size: 1.25rem; /* 20px */
+  line-height: 1.75rem; /* 28px */
+  font-weight: 600;
+  text-wrap: balance;
+}
+
+.title-1 {
+  font-size: 1.25rem; /* 20px */
+  line-height: 1.75rem; /* 28px */
+  font-weight: 500;
+  text-wrap: balance;
+}
+
+.title-2 {
+  font-size: 1.125rem; /* 18px */
+  line-height: 1.75rem; /* 28px */
+  font-weight: 500;
+  text-wrap: balance;
+}
+
+.title-3 {
+  font-size: 1rem; /* 16px */
+  line-height: 1.5rem; /* 24px */
+  font-weight: 500;
+}
+
+.title-4 {
+  font-size: 0.875rem; /* 14px */
+  line-height: 1.25rem; /* 20px */
+  font-weight: 500;
+}
+
+.title-5 {
+  font-size: 0.75rem; /* 12px */
+  line-height: 1rem; /* 16px */
+  font-weight: 500;
+}
+
+.body-1 {
+  font-size: 1rem; /* 16px */
+  line-height: 1.5rem; /* 24px */
+  font-weight: 600;
+  text-wrap: pretty;
+}
+
+.body-2 {
+  font-size: 1rem; /* 16px */
+  line-height: 1.5rem; /* 24px */
+  font-weight: 500;
+  text-wrap: pretty;
+}
+
+.body-3 {
+  font-size: 1rem; /* 16px */
+  line-height: 1.5rem; /* 24px */
+  font-weight: 400;
+  text-wrap: pretty;
+}
+
+.body-4 {
+  font-size: 0.875rem; /* 14px */
+  line-height: 1.25rem; /* 20px */
+  font-weight: 600;
+  text-wrap: pretty;
+}
+
+.body-5 {
+  font-size: 0.875rem; /* 14px */
+  line-height: 1.25rem; /* 20px */
+  font-weight: 500;
+  text-wrap: pretty;
+}
+
+.body-6 {
+  font-size: 0.875rem; /* 14px */
+  line-height: 1.25rem; /* 20px */
+  font-weight: 400;
+  text-wrap: pretty;
+}
+
+.button-lg {
+  font-size: 1.125rem; /* 18px */
+  line-height: 1.75rem; /* 28px */
+  font-weight: 600;
+}
+
+.button-md {
+  font-size: 1rem; /* 16px */
+  line-height: 1.5rem; /* 24px */
+  font-weight: 600;
+}
+
+.button-sm {
+  font-size: 0.875rem; /* 14px */
+  line-height: 1.25rem; /* 20px */
+  font-weight: 600;
+}
+
+.button-xsm {
+  font-size: 0.75rem; /* 12px */
+  line-height: 1rem; /* 16px */
+  font-weight: 600;
+}
+
+.caption-1 {
+  font-size: 0.875rem; /* 14px */
+  line-height: 1.25rem; /* 20px */
+  font-weight: 500;
+}
+
+.caption-2 {
+  font-size: 0.875rem; /* 14px */
+  line-height: 1.25rem; /* 20px */
+  font-weight: 400;
+}
+
+.caption-3 {
+  font-size: 0.75rem; /* 12px */
+  line-height: 1rem; /* 16px */
+  font-weight: 600;
+}
+
+.caption-4 {
+  font-size: 0.75rem; /* 12px */
+  line-height: 1rem; /* 16px */
+  font-weight: 500;
+}
+
+.caption-5 {
+  font-size: 0.75rem; /* 12px */
+  line-height: 1rem; /* 16px */
+  font-weight: 400;
+}
+
+/* Landing Page Motion Base Curve (B7) */
+.transition-landing {
+  transition-property: transform, opacity;
+  transition-duration: 500ms;
+  transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.transition-landing-hover {
+  transition-property: background-color, border-color, color, opacity;
+  transition-duration: 300ms;
+  transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
 
 ::selection {
@@ -225,11 +425,23 @@ body {
   border-left-width: 3px !important;
 }
 
-/* Brutalist Focus & Active States */
+/* Architectural Focus State (locked #FFD400 cadmium yellow) */
 *:focus-visible {
-  outline: none !important;
-  box-shadow: 0 0 0 3px #0055ff !important;
-  outline-offset: 3px !important;
+  outline: 2px solid #FFD400;
+  outline-offset: 2px;
+}
+
+/* Smooth accordion disclosure without JS height thrash */
+.accordion-body {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 260ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.accordion-body[data-open="true"] {
+  grid-template-rows: 1fr;
+}
+.accordion-inner {
+  overflow: hidden;
 }
 
 /* ─── FunTech Experience: 4-Bar Audio Equalizer (.eq) ─── */
@@ -342,39 +554,70 @@ body {
   pointer-events: none;
 }
 
-/* Custom Brutalist Range Input Slider (Square Thumb, 3px Track) */
+/* Custom Architectural Range Input Slider (0px Thumb, 1px Track, 44px mobile hit target) */
 input[type="range"] {
   -webkit-appearance: none;
   appearance: none;
   width: 100%;
-  height: 8px;
-  background: #1a1a1a;
-  border: 2px solid #000;
+  height: 44px;
+  background: transparent;
+  border: 0;
   outline: none;
+  cursor: pointer;
+}
+input[type="range"]::-webkit-slider-runnable-track {
+  width: 100%;
+  height: 2px;
+  background: rgba(10, 10, 10, 0.30);
+}
+input[type="range"]::-moz-range-track {
+  width: 100%;
+  height: 2px;
+  background: rgba(10, 10, 10, 0.30);
 }
 input[type="range"]::-webkit-slider-thumb {
   -webkit-appearance: none;
   appearance: none;
-  width: 20px;
-  height: 20px;
-  background: #ffcc00;
-  border: 3px solid #000;
+  width: 18px;
+  height: 18px;
+  margin-top: -8px;
+  background: #FFD400;
+  border: 1px solid #0A0A0A;
   border-radius: 0px;
   cursor: pointer;
-  box-shadow: 2px 2px 0px #000;
-  transition: transform 0.1s ease;
+  transition: transform 0.12s ease;
 }
 input[type="range"]::-webkit-slider-thumb:hover {
   transform: scale(1.15);
 }
 input[type="range"]::-moz-range-thumb {
-  width: 20px;
-  height: 20px;
-  background: #ffcc00;
-  border: 3px solid #000;
+  width: 18px;
+  height: 18px;
+  background: #FFD400;
+  border: 1px solid #0A0A0A;
   border-radius: 0px;
   cursor: pointer;
-  box-shadow: 2px 2px 0px #000;
+}
+input[type="range"].slider-on-dark {
+  height: 44px;
+  background: transparent;
+  border: 0;
+}
+input[type="range"].slider-on-dark::-webkit-slider-runnable-track {
+  height: 2px;
+  background: rgba(237, 233, 224, 0.32);
+}
+input[type="range"].slider-on-dark::-moz-range-track {
+  height: 2px;
+  background: rgba(237, 233, 224, 0.32);
+}
+input[type="range"].slider-on-dark::-webkit-slider-thumb {
+  background: #FFD400;
+  border: 1px solid #EDE9E0;
+}
+input[type="range"].slider-on-dark::-moz-range-thumb {
+  background: #FFD400;
+  border: 1px solid #EDE9E0;
 }
 
 .hide-scrollbar::-webkit-scrollbar {
@@ -914,5 +1157,104 @@ input[type="range"].degradation-slider::-webkit-slider-thumb {
     opacity: 0;
   }
 }
+
+/* ═══════════════════════════════════════════════════════
+   GLOBAL OLD PAPER SURFACE REPLACEMENT
+   Replaces solid black surfaces with weathered old black paper
+   and solid white/limestone surfaces with aged old white paper.
+   All layouts, typography, #FFD400 accents, borders, and 3D stay intact.
+   ═══════════════════════════════════════════════════════ */
+:root {
+  --paper-black-tile:
+    linear-gradient(rgba(10, 10, 10, 0.88), rgba(10, 10, 10, 0.88)),
+    url('/textures/paper/old-black-paper-tile.webp');
+  --paper-black-soft-tile:
+    linear-gradient(rgba(23, 23, 23, 0.84), rgba(23, 23, 23, 0.84)),
+    url('/textures/paper/old-black-paper-tile.webp');
+  --paper-white-tile:
+    url('/textures/paper/old-white-paper-tile.webp');
+  --paper-gold-rule: rgba(196, 162, 84, 0.42);
+}
+
+/* Tactile Archival Paper Vignette utility for feature plates & certificate frames */
+.paper-frame-dark {
+  box-shadow: inset 0 0 0 1px var(--paper-gold-rule), inset 0 0 60px rgba(0, 0, 0, 0.45);
+}
+
+.paper-frame-light {
+  box-shadow: inset 0 0 0 1px rgba(138, 108, 48, 0.35), inset 0 0 56px rgba(96, 72, 34, 0.18);
+}
+
+body {
+  background-color: #0A0A0A;
+  background-image: var(--paper-black-tile);
+  background-repeat: repeat;
+  background-size: 560px 560px;
+}
+
+/* Opaque Black / Obsidian Surfaces -> Old Black Paper */
+.bg-black,
+.bg-\[\#0A0A0A\],
+.bg-\[\#0a0a0a\],
+.bg-\[\#0B0B0D\],
+.bg-\[\#0b0b0d\],
+.bg-\[\#0D0D0F\],
+.bg-\[\#0d0d0f\],
+.bg-\[\#0E0E0E\],
+.bg-\[\#0e0e0e\],
+.bg-\[\#0E0E0F\],
+.bg-\[\#0e0e0f\],
+.bg-\[\#07080a\],
+.bg-\[\#09090b\],
+.neo-box-dark {
+  background-color: #0A0A0A;
+  background-image: var(--paper-black-tile);
+  background-repeat: repeat;
+  background-size: 720px 720px;
+}
+
+.bg-\[\#111113\],
+.bg-\[\#121214\],
+.bg-\[\#141416\],
+.bg-\[\#171717\] {
+  background-color: #171717;
+  background-image: var(--paper-black-soft-tile);
+  background-repeat: repeat;
+  background-size: 720px 720px;
+}
+
+/* Opaque White / Limestone / Paper Surfaces -> Old White Paper */
+.bg-white,
+.bg-\[\#EDE9E0\],
+.bg-\[\#ede9e0\],
+.bg-\[\#F2EDE4\],
+.bg-\[\#f2ede4\],
+.bg-\[\#FAF9F5\],
+.bg-\[\#faf9f5\],
+.bg-\[\#f5f0e8\],
+.bg-paper,
+.neo-box,
+.card-brutalist {
+  background-color: #E2D9C5;
+  background-image: var(--paper-white-tile);
+  background-repeat: repeat;
+  background-size: 560px 560px;
+}
+
+/* Hover transitions to white/black keep crisp aged paper feel */
+.hover\:bg-\[\#EDE9E0\]:hover,
+.hover\:bg-white:hover {
+  background-image: var(--paper-white-tile);
+  background-repeat: repeat;
+  background-size: 560px 560px;
+}
+
+.hover\:bg-\[\#0A0A0A\]:hover,
+.hover\:bg-black:hover {
+  background-image: var(--paper-black-tile);
+  background-repeat: repeat;
+  background-size: 560px 560px;
+}
+
 
 

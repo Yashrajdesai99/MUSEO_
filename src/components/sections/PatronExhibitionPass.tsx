@@ -58,7 +58,7 @@ export function PatronExhibitionPass() {
 
   return (
     <>
-      <section className="w-full bg-[#F2EDE4] text-[#0E0E0E] py-28 px-6 md:px-12 lg:px-20 border-b-3 border-[#0E0E0E] relative overflow-hidden select-none">
+      <section id="tickets" className="w-full bg-[#F2EDE4] text-[#0E0E0E] py-28 px-6 md:px-12 lg:px-20 border-b-3 border-[#0E0E0E] relative overflow-hidden select-none">
         <div className="max-w-6xl mx-auto relative z-10">
           {/* Header */}
           <div className="text-center max-w-3xl mx-auto mb-16">

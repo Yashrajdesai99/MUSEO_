@@ -510,22 +510,6 @@ export class AssetPreloaderEngine {
 export const DEFAULT_MUSEO_ASSET_MANIFEST: PreloadAsset[] = [
   // ── Tier 1: Critical — Blocking Transition ──
   {
-    id: 'font-space-grotesk',
-    url: '/fonts/space-grotesk.woff2',
-    type: 'font',
-    priority: 'tier1',
-    weight: 2,
-    meta: { fontSpec: '700 1rem Space Grotesk' },
-  },
-  {
-    id: 'font-space-mono',
-    url: '/fonts/space-mono.woff2',
-    type: 'font',
-    priority: 'tier1',
-    weight: 2,
-    meta: { fontSpec: '400 1rem Space Mono' },
-  },
-  {
     id: 'hero-portal-arch',
     url: '/images/symphony_portal_arch.jpg',
     type: 'image',

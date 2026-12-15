@@ -1,27 +1,39 @@
 'use client';
 
-import { useRef, useMemo, useState, useCallback, useEffect } from 'react';
+import { useMemo, useState, useCallback, useEffect } from 'react';
 import Link from 'next/link';
+import Image from 'next/image';
 import { useMuseumStore } from '@/stores/useMuseumStore';
 import { useCollectorStore } from '@/stores/useCollectorStore';
+import { useAppStore } from '@/stores/useAppStore';
 import { entities } from '@/data/entities';
 import { EntityCard } from '@/components/EntityCard';
 import { matchesCategoryTab, GalleryTab, isFossil } from '@/types/museum';
-import { gsap, useGSAP, ScrollTrigger } from '@/lib/gsap';
 import { useGlobalSound } from '@/hooks/useGlobalSound';
-import { SplitText } from '@/components/reactbits/SplitText';
-import { DecryptedText } from '@/components/reactbits/DecryptedText';
-import { Magnet } from '@/components/reactbits/Magnet';
-import { Squares } from '@/components/reactbits/Squares';
+import { getSpecimenPlate, formatShortAge } from '@/lib/specimenPlates';
+import { ArrowUpRightIcon, SearchIcon, CubeIcon } from '@/components/landing/LandingIcons';
 
-const TABS: GalleryTab[] = ['All Items', 'Fossils & Paleontology', 'Ancient Artifacts', 'Relics & Antiquities'];
+const TABS: GalleryTab[] = [
+  'All Items',
+  'Fossils & Paleontology',
+  'Ancient Artifacts',
+  'Relics & Antiquities',
+];
 const MAX_YEARS = 4_500_000_000;
 
-// ─── Logarithmic Mapping Helpers ───────────────────────────────────────────
-// Maps a 0→1 slider position to a yearsAgo value on a log scale
-// so that human history (last 10k yrs) occupies a meaningful portion.
+const ERA_PRESETS = [
+  { id: 'all', label: 'All Eras', minYears: 0, maxYears: MAX_YEARS },
+  { id: 'precambrian', label: 'Precambrian', minYears: 541_000_000, maxYears: MAX_YEARS },
+  { id: 'mesozoic', label: 'Mesozoic', minYears: 66_000_000, maxYears: 252_000_000 },
+  { id: 'pleistocene', label: 'Ice Age', minYears: 11_700, maxYears: 2_580_000 },
+  { id: 'antiquity', label: 'Antiquity', minYears: 0, maxYears: 11_700 },
+] as const;
+
+type EraPresetId = (typeof ERA_PRESETS)[number]['id'];
+
+const FEATURED_IDS = ['trex-sue', 'antikythera-mechanism'] as const;
+
 function sliderToYears(position: number): number {
-  // position 0 = 2000 YA, position 1 = 4.5 Billion YA
   const minLog = Math.log10(2_000);
   const maxLog = Math.log10(MAX_YEARS);
   return Math.round(Math.pow(10, minLog + position * (maxLog - minLog)));
@@ -34,60 +46,73 @@ function yearsToSlider(years: number): number {
 }
 
 function formatYearsAgo(years: number): string {
-  if (years >= MAX_YEARS) return 'All Eras (4.5B Y.A.)';
-  if (years >= 1_000_000_000) return `${(years / 1_000_000_000).toFixed(1)}B Years Ago`;
-  if (years >= 1_000_000) return `${(years / 1_000_000).toFixed(0)}M Years Ago`;
-  if (years >= 1_000) return `${(years / 1_000).toFixed(0)}k Years Ago`;
-  return `${years.toLocaleString()} Years Ago`;
+  if (years >= MAX_YEARS) return 'All eras · 4.54 Ga';
+  if (years >= 1_000_000_000) return `< ${(years / 1_000_000_000).toFixed(2)} Ga`;
+  if (years >= 1_000_000) return `< ${(years / 1_000_000).toFixed(0)} Ma`;
+  if (years >= 1_000) return `< ${(years / 1_000).toFixed(0)} ka`;
+  return `< ${years.toLocaleString()} yrs`;
 }
 
-function formatSliderBadge(years: number): string {
-  if (years >= 1_000_000_000) return `< ${(years / 1_000_000_000).toFixed(1)}B YA`;
-  if (years >= 1_000_000) return `< ${(years / 1_000_000).toFixed(0)} MYA`;
-  if (years >= 1_000) return `< ${(years / 1_000).toFixed(0)}k YA`;
-  return `< ${years.toLocaleString()} YA`;
-}
-
-// ─── Logarithmic Slider Track Marks ─────────────────────────────────────────
 const TRACK_MARKS = [
-  { years: 500, label: '500 Y' },
-  { years: 10_000, label: '10k Y' },
-  { years: 100_000, label: '100k Y' },
-  { years: 10_000_000, label: '10M Y' },
-  { years: 100_000_000, label: '100M Y' },
-  { years: 1_000_000_000, label: '1B Y' },
-  { years: MAX_YEARS, label: '4.5B Y' },
+  { years: 2_000, label: '2k' },
+  { years: 10_000, label: '10k' },
+  { years: 100_000, label: '100k' },
+  { years: 10_000_000, label: '10 Ma' },
+  { years: 100_000_000, label: '100 Ma' },
+  { years: 1_000_000_000, label: '1 Ga' },
+  { years: MAX_YEARS, label: '4.5 Ga' },
 ];
 
 export default function MuseumPage() {
   const {
-    searchQuery, activeTab, sortBy,
-    setSearchQuery, setActiveTab, setSortBy, resetFilters,
+    searchQuery,
+    activeTab,
+    sortBy,
+    setSearchQuery,
+    setActiveTab,
+    setSortBy,
+    resetFilters,
   } = useMuseumStore();
 
+  const { openEntityModal } = useAppStore();
   const { playClick, playSelect } = useGlobalSound();
   const { stamps, init: initCollector } = useCollectorStore();
+  const [mounted, setMounted] = useState(false);
   const [onlyStamped, setOnlyStamped] = useState(false);
+  const [viewMode, setViewMode] = useState<'grid' | 'ledger'>('grid');
+  const [eraPreset, setEraPreset] = useState<EraPresetId>('all');
+  const [sliderPos, setSliderPos] = useState<number>(1);
+  const maxYearsAgo = sliderToYears(sliderPos);
 
   useEffect(() => {
+    setMounted(true);
     initCollector();
   }, [initCollector]);
 
-  // Slider state: store as 0–1 fractional position, derive years from it
-  const [sliderPos, setSliderPos] = useState<number>(1); // 1 = max years (All Eras)
-  const maxYearsAgo = sliderToYears(sliderPos);
-  const [isDragging, setIsDragging] = useState(false);
-  const [loading, setLoading] = useState(false);
-  const dragTimer = useRef<NodeJS.Timeout | null>(null);
-  const pageRef = useRef<HTMLElement>(null);
-  const sliderTrackRef = useRef<HTMLDivElement>(null);
+  const stampCount = mounted ? stamps.length : 0;
+  const fossilCount = useMemo(() => entities.filter((e) => isFossil(e)).length, []);
+  const artifactCount = entities.length - fossilCount;
 
-  // ─── Filtered + Sorted Entities ────────────────────────────────────────
+  const featuredEntities = useMemo(
+    () => FEATURED_IDS.map((id) => entities.find((e) => e.id === id)).filter((e): e is (typeof entities)[number] => Boolean(e)),
+    []
+  );
+
+  const activeEraWindow = useMemo(
+    () => ERA_PRESETS.find((p) => p.id === eraPreset) ?? ERA_PRESETS[0],
+    [eraPreset]
+  );
+
   const filtered = useMemo(() => {
     return entities
       .filter((e) => matchesCategoryTab(e, activeTab))
       .filter((e) => (onlyStamped ? stamps.includes(e.id) : true))
       .filter((e) => e.yearsAgo <= maxYearsAgo)
+      .filter((e) =>
+        eraPreset === 'all'
+          ? true
+          : e.yearsAgo >= activeEraWindow.minYears && e.yearsAgo <= activeEraWindow.maxYears
+      )
       .filter((e) => {
         if (!searchQuery) return true;
         const q = searchQuery.toLowerCase();
@@ -96,6 +121,7 @@ export default function MuseumPage() {
           e.name.toLowerCase().includes(q) ||
           e.significance.toLowerCase().includes(q) ||
           e.currentLocation.toLowerCase().includes(q) ||
+          e.periodLabel.toLowerCase().includes(q) ||
           speciesMatch
         );
       })
@@ -104,312 +130,450 @@ export default function MuseumPage() {
         if (sortBy === 'newest') return a.yearsAgo - b.yearsAgo;
         return a.name.localeCompare(b.name);
       });
-  }, [activeTab, onlyStamped, stamps, searchQuery, sortBy, maxYearsAgo]);
-
-  // ─── Card Stagger on Scroll ─────────────────────────────────────────────
-  useGSAP(() => {
-    ScrollTrigger.batch('.gallery-card-wrapper', {
-      onEnter: (batch) => {
-        gsap.fromTo(
-          batch,
-          { opacity: 0, y: 20 },
-          { opacity: 1, y: 0, duration: 0.35, stagger: 0.03, ease: 'power2.out', overwrite: true },
-        );
-      },
-      start: 'top 92%',
-    });
-  }, { scope: pageRef, dependencies: [activeTab] });
-
-  // ─── Logarithmic Slider Handlers ────────────────────────────────────────
-  const handleSliderChange = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
-    const pos = Number(e.target.value) / 1000; // input range is 0–1000
-    setSliderPos(pos);
-    setIsDragging(true);
-    if (dragTimer.current) clearTimeout(dragTimer.current);
-    dragTimer.current = setTimeout(() => setIsDragging(false), 600);
-  }, []);
+  }, [activeTab, onlyStamped, stamps, searchQuery, sortBy, maxYearsAgo, eraPreset, activeEraWindow]);
 
   const handleResetAll = useCallback(() => {
     playClick();
     resetFilters();
     setSliderPos(1);
+    setEraPreset('all');
     setOnlyStamped(false);
   }, [resetFilters, playClick]);
 
-  // Compute thumb % position for tooltip placement
-  const thumbPercent = sliderPos * 100;
+  const hasActiveFilter =
+    Boolean(searchQuery) ||
+    sliderPos < 0.999 ||
+    eraPreset !== 'all' ||
+    activeTab !== 'All Items' ||
+    onlyStamped;
 
   return (
-    <main ref={pageRef} className="relative min-h-screen bg-[#F2EDE4] text-[#0E0E0E] pt-28 px-6 md:px-12 pb-24 font-space overflow-hidden">
-      {/* Background Grid */}
-      <div className="absolute inset-0 pointer-events-none opacity-30 z-0">
-        <Squares
-          direction="diagonal"
-          speed={0.2}
-          squareSize={56}
-          borderColor="rgba(14, 14, 14, 0.05)"
-          hoverFillColor="rgba(255, 212, 0, 0.2)"
-        />
-      </div>
-
-      <div className="relative z-10 max-w-7xl mx-auto">
-        {/* ── Page Header ─────────────────────────────────────────────── */}
-        <header className="mb-10">
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
+    <main className="w-full min-h-screen bg-[#0A0A0A] text-[#EDE9E0] pt-28 sm:pt-32 px-5 sm:px-8 lg:px-12 pb-24">
+      <div className="w-full">
+        {/* Monumental Archive Header */}
+        <header className="pb-10 border-b border-white/15 mb-10">
+          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
             <div>
-              <span className="px-3 py-1 bg-[#0E0E0E] text-[#FFD400] font-mono text-xs font-bold uppercase tracking-[0.15em] inline-block shadow-[3px_3px_0px_#0E0E0E] mb-3">
-                <DecryptedText
-                  text="[ REFERENCE CATALOG ARCHIVE // 24 SPECIMENS ]"
-                  speed={35}
-                  animateOn="view"
-                  className="text-[#FFD400]"
-                  encryptedClassName="text-white"
-                />
-              </span>
-              <h1 className="text-4xl md:text-6xl font-extrabold font-space text-[#0E0E0E] tracking-tight uppercase">
-                <SplitText text="Museum Collection" splitBy="words" stagger={0.05} />
+              <div className="flex items-center gap-2.5 font-mono text-[10px] uppercase tracking-[0.22em] text-[#FFD400] mb-4">
+                <span className="w-1.5 h-1.5 bg-[#FFD400]" />
+                <span className="tabular-nums">
+                  Permanent Archive · {entities.length} Cataloged Records · {fossilCount} Fossils · {artifactCount} Artifacts
+                </span>
+              </div>
+              <h1 className="font-sans text-[clamp(2.8rem,7vw,6.2rem)] font-extrabold uppercase tracking-[-0.05em] leading-[0.88] text-[#EDE9E0]">
+                Collection
               </h1>
             </div>
 
-            <div className="flex flex-wrap items-center gap-3">
-              <Magnet padding={20} magnetStrength={0.25}>
-                <Link
-                  href="/compare"
-                  onClick={() => playClick()}
-                  className="px-4 py-2.5 bg-[#0E0E0E] hover:bg-[#FFD400] text-[#F2EDE4] hover:text-[#0E0E0E] border-2 border-[#0E0E0E] font-mono text-xs font-bold uppercase shadow-[3px_3px_0px_#0E0E0E] transition-all flex items-center gap-2 cursor-pointer"
-                >
-                  <span>Chrono Lab 3D ⚖️</span>
-                </Link>
-              </Magnet>
-
-              <Magnet padding={20} magnetStrength={0.25}>
-                <Link
-                  href="/profile"
-                  onClick={() => playClick()}
-                  className="px-4 py-2.5 bg-[#FFD400] hover:bg-white text-[#0E0E0E] border-2 border-[#0E0E0E] font-mono text-xs font-bold uppercase shadow-[3px_3px_0px_#0E0E0E] transition-all flex items-center gap-2 cursor-pointer"
-                  title="View your official Curator Passport & Collection"
-                >
-                  <span>Curator Passport 🧭 [{stamps.length}/{entities.length}]</span>
-                </Link>
-              </Magnet>
+            <div className="flex flex-wrap items-center gap-3 shrink-0">
+              <Link
+                href="/hall"
+                onClick={() => playClick()}
+                className="inline-flex items-center gap-2 min-h-[46px] px-5 border border-white/25 text-[#EDE9E0] hover:border-[#FFD400] hover:text-[#FFD400] font-mono text-[11px] font-bold uppercase tracking-[0.16em] transition-colors"
+              >
+                <span>Grand Hall</span>
+                <ArrowUpRightIcon className="w-3.5 h-3.5" />
+              </Link>
+              <Link
+                href="/compare"
+                onClick={() => playClick()}
+                className="inline-flex items-center gap-2 min-h-[46px] px-5 border border-white/25 text-[#EDE9E0] hover:border-[#FFD400] hover:text-[#FFD400] font-mono text-[11px] font-bold uppercase tracking-[0.16em] transition-colors"
+              >
+                <span>Compare 3D</span>
+                <ArrowUpRightIcon className="w-3.5 h-3.5" />
+              </Link>
+              <Link
+                href="/profile"
+                onClick={() => playClick()}
+                className="inline-flex items-center gap-2 min-h-[46px] px-5 bg-[#FFD400] text-[#0A0A0A] hover:bg-[#EDE9E0] font-mono text-[11px] font-bold uppercase tracking-[0.16em] transition-colors tabular-nums"
+              >
+                <span>Passport [{stampCount}/{entities.length}]</span>
+              </Link>
             </div>
           </div>
+        </header>
 
-          {/* ── Filter Bar ────────────────────────────────────────────── */}
-          <div className="bg-[#1a1a1a] text-white p-6 border-3 border-black shadow-[8px_8px_0px_#ffcc00] space-y-6">
-
-            {/* Row 1: Search + Sort */}
-            <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-              <div className="relative flex-1">
-                <input
-                  type="text"
-                  placeholder="Search fossils, artifacts, eras…"
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  className="w-full bg-neutral-900 border-2 border-neutral-700 rounded-none px-4 py-2.5 text-xs font-mono font-bold text-white focus:outline-none focus:border-[#0055ff] transition-colors placeholder-neutral-500"
-                />
-                {searchQuery && (
-                  <button
-                    onClick={() => {
-                      playClick();
-                      setSearchQuery('');
-                    }}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-neutral-400 hover:text-white font-mono text-xs font-bold"
-                  >
-                    ✕
-                  </button>
-                )}
-              </div>
-
-              <div className="flex items-center gap-2">
-                <label className="text-xs font-mono font-bold text-neutral-400 uppercase tracking-widest">Sort:</label>
-                <select
-                  value={sortBy}
-                  onChange={(e) => {
-                    playClick();
-                    setSortBy(e.target.value as 'oldest' | 'newest' | 'name');
-                  }}
-                  className="bg-neutral-900 border-2 border-neutral-700 text-white rounded-none px-3 py-2 text-xs font-mono font-bold uppercase focus:outline-none focus:border-[#0055ff] cursor-pointer"
+        {/* Featured Exhibition Plates Strip (shown when unfiltered for immediate focal impact) */}
+        {!hasActiveFilter && featuredEntities.length > 0 && (
+          <section aria-label="Featured exhibitions" className="grid grid-cols-1 lg:grid-cols-2 border border-white/15 divide-y lg:divide-y-0 lg:divide-x divide-white/15 mb-10">
+            {featuredEntities.map((item, idx) => {
+              const plate = getSpecimenPlate(item.id);
+              return (
+                <article
+                  key={item.id}
+                  onClick={() => openEntityModal(item.id)}
+                  className="group relative min-h-[250px] sm:min-h-[280px] overflow-hidden cursor-pointer flex flex-col justify-between p-6 sm:p-8 bg-[#121214]"
                 >
-                  <option value="oldest">Oldest First</option>
-                  <option value="newest">Newest First</option>
-                  <option value="name">Alphabetical</option>
-                </select>
-              </div>
-            </div>
+                  {plate && (
+                    <Image
+                      src={plate}
+                      alt={`${item.name} featured exhibition plate`}
+                      fill
+                      sizes="(max-width: 1024px) 100vw, 50vw"
+                      className="object-cover opacity-55 transition-transform duration-700 ease-out group-hover:scale-[1.04]"
+                    />
+                  )}
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0A0A0A] via-[#0A0A0A]/55 to-[#0A0A0A]/30"
+                  />
 
-            {/* Row 2: Logarithmic Era Slider */}
-            <div className="relative border-t border-neutral-800 pt-5">
-              {/* Header row */}
-              <div className="flex justify-between items-center mb-4">
-                <span className="text-xs font-mono font-bold uppercase tracking-widest text-neutral-400">
-                  Era Timescale Filter:
-                </span>
-                <span
-                  className="px-2.5 py-1 bg-yellow-400 text-black border-2 border-black text-[10px] font-mono font-bold shadow-[2px_2px_0px_#000] uppercase tracking-wide transition-all"
-                >
-                  {formatYearsAgo(maxYearsAgo)}
-                </span>
-              </div>
-
-              {/* Slider track + floating tooltip */}
-              <div ref={sliderTrackRef} className="relative">
-                {/* Floating drag badge — tracks the thumb position */}
-                <div
-                  className="absolute -top-9 pointer-events-none transition-opacity duration-200 z-20"
-                  style={{
-                    left: `clamp(32px, calc(${thumbPercent}% - 40px), calc(100% - 80px))`,
-                    opacity: isDragging ? 1 : 0,
-                  }}
-                >
-                  <div className="bg-yellow-400 text-black border-2 border-black px-3 py-1 text-[10px] font-mono font-bold shadow-[2px_2px_0px_#000] whitespace-nowrap">
-                    {formatSliderBadge(maxYearsAgo)}
+                  <div className="relative z-10 flex items-center justify-between gap-3 font-mono text-[10px] uppercase tracking-[0.2em]">
+                    <span className="bg-[#FFD400] text-[#0A0A0A] px-2 py-0.5 font-bold">
+                      Highlight 0{idx + 1}
+                    </span>
+                    <span className="text-[#EDE9E0]/75 tabular-nums">
+                      {formatShortAge(item.yearsAgo, item.ageMa)}
+                    </span>
                   </div>
-                  {/* Arrow pointer */}
-                  <div className="w-2 h-2 bg-yellow-400 border-r-2 border-b-2 border-black rotate-45 mx-auto -mt-[1px]" />
-                </div>
 
-                {/* Actual range input (logarithmic via 0–1000 integer range) */}
-                <input
-                  type="range"
-                  min="0"
-                  max="1000"
-                  step="1"
-                  value={Math.round(sliderPos * 1000)}
-                  onChange={handleSliderChange}
-                  className="w-full"
-                  aria-label="Filter by era (logarithmic timescale)"
-                />
-
-                {/* Log-scale track marks */}
-                <div className="relative mt-2 h-4">
-                  {TRACK_MARKS.map(({ years, label }) => {
-                    const pos = yearsToSlider(years) * 100;
-                    return (
+                  <div className="relative z-10 flex flex-col sm:flex-row sm:items-end justify-between gap-4 pt-16">
+                    <div className="min-w-0">
+                      <span className="block font-mono text-[10px] uppercase tracking-[0.18em] text-[#FFD400] mb-1.5">
+                        {item.periodLabel}
+                      </span>
+                      <h2 className="font-sans text-2xl sm:text-3xl font-extrabold uppercase tracking-[-0.035em] text-[#EDE9E0] leading-none mb-2">
+                        {item.name}
+                      </h2>
+                      <p className="font-sans text-xs text-[#EDE9E0]/70 max-w-md line-clamp-1">
+                        {item.hook || item.significance}
+                      </p>
+                    </div>
+                    <div className="flex items-center gap-2 shrink-0">
                       <button
-                        key={years}
-                        onClick={() => {
-                          playClick();
-                          setSliderPos(yearsToSlider(years));
-                          setIsDragging(false);
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          openEntityModal(item.id);
                         }}
-                        className="absolute -translate-x-1/2 top-0 flex flex-col items-center group cursor-pointer"
-                        style={{ left: `${pos}%` }}
-                        title={formatYearsAgo(years)}
+                        className="min-h-[38px] px-3.5 bg-[#FFD400] text-[#0A0A0A] hover:bg-[#EDE9E0] font-mono text-[10px] font-bold uppercase tracking-[0.16em] inline-flex items-center gap-1.5 transition-colors cursor-pointer"
                       >
-                        <span className="w-0.5 h-2 bg-neutral-600 group-hover:bg-yellow-400 transition-colors" />
-                        <span className="text-[8px] font-mono text-neutral-500 group-hover:text-yellow-400 transition-colors whitespace-nowrap mt-0.5 hidden sm:block">
-                          {label}
-                        </span>
+                        <CubeIcon className="w-3.5 h-3.5" />
+                        <span>3D</span>
                       </button>
-                    );
-                  })}
-                </div>
-              </div>
+                      <Link
+                        href={`/museum/${item.id}`}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          playClick();
+                        }}
+                        className="min-h-[38px] px-3.5 border border-white/30 bg-[#0A0A0A]/80 text-[#EDE9E0] hover:border-[#FFD400] hover:text-[#FFD400] font-mono text-[10px] font-bold uppercase tracking-[0.16em] inline-flex items-center gap-1 transition-colors"
+                      >
+                        <span>Dossier</span>
+                        <ArrowUpRightIcon className="w-3 h-3" />
+                      </Link>
+                    </div>
+                  </div>
+                </article>
+              );
+            })}
+          </section>
+        )}
+
+        {/* Architectural Filter Console (1px hairlines, 0px corners) */}
+        <section aria-label="Filter collection" className="bg-[#171717]/40 border border-white/15 p-5 sm:p-6 mb-8 space-y-6">
+          <div className="flex flex-col md:flex-row md:items-center gap-4">
+            <div className="relative flex-1 flex items-center border border-white/20 bg-[#0A0A0A] focus-within:border-[#FFD400] transition-colors">
+              <SearchIcon className="w-4 h-4 text-[#EDE9E0]/50 ml-3.5 shrink-0" />
+              <input
+                type="text"
+                placeholder="Search species, eras, artifacts, museums..."
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                className="w-full bg-transparent px-3 py-3 text-xs font-mono text-[#EDE9E0] placeholder:text-[#EDE9E0]/35 focus:outline-none"
+              />
+              {searchQuery && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    playClick();
+                    setSearchQuery('');
+                  }}
+                  aria-label="Clear search"
+                  className="px-3.5 py-3 text-[#EDE9E0]/60 hover:text-[#FFD400] font-mono text-xs cursor-pointer"
+                >
+                  ×
+                </button>
+              )}
+            </div>
+
+            <div className="flex items-center gap-3 shrink-0">
+              <label htmlFor="archive-sort" className="font-mono text-[10px] uppercase tracking-[0.2em] text-[#EDE9E0]/55">
+                Sort
+              </label>
+              <select
+                id="archive-sort"
+                value={sortBy}
+                onChange={(e) => {
+                  playClick();
+                  setSortBy(e.target.value as 'oldest' | 'newest' | 'name');
+                }}
+                className="bg-[#0A0A0A] border border-white/20 text-[#EDE9E0] px-3.5 py-3 text-xs font-mono uppercase tracking-[0.12em] focus:border-[#FFD400] focus:outline-none cursor-pointer"
+              >
+                <option value="oldest">Oldest first</option>
+                <option value="newest">Newest first</option>
+                <option value="name">Alphabetical</option>
+              </select>
             </div>
           </div>
 
-          {/* ── Category Tabs & Collector Filter ────── */}
-          <div className="flex flex-wrap items-center justify-between gap-3 mt-6 pb-2">
-            <div className="flex overflow-x-auto gap-3 hide-scrollbar">
-              {TABS.map((tab) => {
-                const isActive = activeTab === tab;
+          {/* 1-Click Era Presets */}
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-[#EDE9E0]/45 mr-2">
+              Era Jump
+            </span>
+            {ERA_PRESETS.map((preset) => {
+              const active = eraPreset === preset.id;
+              return (
+                <button
+                  key={preset.id}
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => {
+                    playClick();
+                    setEraPreset(preset.id);
+                    if (preset.id !== 'all') setSliderPos(1);
+                  }}
+                  className={`min-h-[34px] px-3 border font-mono text-[10px] font-bold uppercase tracking-[0.14em] transition-colors cursor-pointer ${
+                    active
+                      ? 'border-[#FFD400] bg-[#FFD400] text-[#0A0A0A]'
+                      : 'border-white/15 bg-[#0A0A0A] text-[#EDE9E0]/70 hover:border-[#FFD400] hover:text-[#FFD400]'
+                  }`}
+                >
+                  {preset.label}
+                </button>
+              );
+            })}
+          </div>
+
+          {/* Logarithmic Geological Range */}
+          <div className="pt-5 border-t border-white/10">
+            <div className="flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.2em] mb-4">
+              <span className="text-[#EDE9E0]/55">Geological depth filter</span>
+              <span className="text-[#FFD400] font-bold tabular-nums">{formatYearsAgo(maxYearsAgo)}</span>
+            </div>
+
+            <input
+              type="range"
+              min="0"
+              max="1000"
+              step="1"
+              value={Math.round(sliderPos * 1000)}
+              onChange={(e) => {
+                setEraPreset('all');
+                setSliderPos(Number(e.target.value) / 1000);
+              }}
+              className="w-full slider-on-dark"
+              aria-label="Filter by era (logarithmic timescale)"
+            />
+
+            <div className="relative mt-3 h-5 hidden sm:block">
+              {TRACK_MARKS.map(({ years, label }) => {
+                const pos = yearsToSlider(years) * 100;
                 return (
                   <button
-                    key={tab}
+                    key={years}
+                    type="button"
                     onClick={() => {
-                      playSelect();
-                      setActiveTab(tab);
+                      playClick();
+                      setEraPreset('all');
+                      setSliderPos(yearsToSlider(years));
                     }}
-                    className={`relative whitespace-nowrap px-5 py-2.5 border-3 border-black text-xs font-mono font-bold uppercase transition-all duration-150 cursor-pointer ${
-                      isActive
-                        ? 'text-black shadow-[6px_6px_0px_#000]'
-                        : 'bg-[#f5f0e8] text-black shadow-[4px_4px_0px_#000] hover:bg-black hover:text-white hover:shadow-[6px_6px_0px_#ffcc00]'
-                    }`}
+                    style={{ left: `${pos}%` }}
+                    className="absolute -translate-x-1/2 top-0 font-mono text-[9px] uppercase tracking-wider text-[#EDE9E0]/45 hover:text-[#FFD400] transition-colors cursor-pointer whitespace-nowrap"
                   >
-                    {/* Yellow slide-in background for active tab */}
-                    <span
-                      className={`absolute inset-0 bg-yellow-400 border-0 transition-all duration-200 ease-out ${
-                        isActive ? 'opacity-100 scale-100' : 'opacity-0 scale-95'
-                      }`}
-                    />
-                    <span className="relative z-10">{tab}</span>
+                    {label}
                   </button>
                 );
               })}
             </div>
+          </div>
+        </section>
 
-            {/* Collector Stamped Filter Toggle */}
+        {/* Hairline Category Tabs, Stamped Toggle & Grid/Ledger Switch */}
+        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-white/15 mb-10">
+          <div role="tablist" aria-label="Specimen categories" className="flex items-center gap-6 overflow-x-auto hide-scrollbar">
+            {TABS.map((tab) => {
+              const active = activeTab === tab;
+              return (
+                <button
+                  key={tab}
+                  type="button"
+                  role="tab"
+                  aria-selected={active}
+                  onClick={() => {
+                    playSelect();
+                    setActiveTab(tab);
+                  }}
+                  className={`relative min-h-[48px] font-mono text-[11px] font-bold uppercase tracking-[0.16em] whitespace-nowrap transition-colors cursor-pointer ${
+                    active ? 'text-[#FFD400]' : 'text-[#EDE9E0]/55 hover:text-[#EDE9E0]'
+                  }`}
+                >
+                  {tab}
+                  {active && (
+                    <span aria-hidden="true" className="absolute inset-x-0 -bottom-px h-[2px] bg-[#FFD400]" />
+                  )}
+                </button>
+              );
+            })}
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2 pb-2">
+            <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#EDE9E0]/45 tabular-nums mr-1">
+              {filtered.length} shown
+            </span>
+
+            <div className="inline-flex border border-white/20 divide-x divide-white/20 font-mono text-[10px]">
+              {(['grid', 'ledger'] as const).map((mode) => (
+                <button
+                  key={mode}
+                  type="button"
+                  aria-pressed={viewMode === mode}
+                  onClick={() => {
+                    playClick();
+                    setViewMode(mode);
+                  }}
+                  className={`min-h-[38px] px-3 uppercase tracking-[0.14em] transition-colors cursor-pointer ${
+                    viewMode === mode
+                      ? 'bg-[#EDE9E0] text-[#0A0A0A] font-bold'
+                      : 'text-[#EDE9E0]/65 hover:text-[#EDE9E0]'
+                  }`}
+                >
+                  {mode}
+                </button>
+              ))}
+            </div>
+
             <button
+              type="button"
               onClick={() => {
                 playClick();
-                setOnlyStamped(!onlyStamped);
+                setOnlyStamped((v) => !v);
               }}
-              className={`px-4 py-2.5 border-3 border-black text-xs font-mono font-bold uppercase transition-all flex items-center gap-1.5 cursor-pointer whitespace-nowrap ${
+              aria-pressed={onlyStamped}
+              className={`min-h-[38px] px-3.5 border font-mono text-[10px] font-bold uppercase tracking-[0.16em] transition-colors cursor-pointer whitespace-nowrap ${
                 onlyStamped
-                  ? 'bg-[#FFD400] text-black shadow-[5px_5px_0px_#000]'
-                  : 'bg-white text-black shadow-[3px_3px_0px_#000] hover:bg-neutral-100'
+                  ? 'border-[#FFD400] bg-[#FFD400] text-[#0A0A0A]'
+                  : 'border-white/20 text-[#EDE9E0]/75 hover:border-[#FFD400] hover:text-[#FFD400]'
               }`}
-              title="Show only specimens stamped in your passport"
             >
-              <span>{onlyStamped ? `✦ My Stamped (${stamps.length})` : `📜 Filter Stamped (${stamps.length})`}</span>
+              Stamped ({stampCount})
             </button>
-          </div>
 
-          {/* Active filter count badge */}
-          {(searchQuery || sliderPos < 0.999 || activeTab !== 'All Items' || onlyStamped) && (
-            <div className="mt-4 flex items-center gap-3">
-              <span className="px-2 py-1 bg-[#0055ff] text-white border-2 border-black font-mono text-[10px] font-bold uppercase shadow-[2px_2px_0px_#000]">
-                {filtered.length} Result{filtered.length !== 1 ? 's' : ''} Found
-              </span>
-              {onlyStamped && (
-                <span className="px-2 py-1 bg-[#FFD400] text-black border-2 border-black font-mono text-[10px] font-bold uppercase shadow-[2px_2px_0px_#000]">
-                  Filtered: Stamped Only
-                </span>
-              )}
+            {hasActiveFilter && (
               <button
+                type="button"
                 onClick={handleResetAll}
-                className="px-3 py-1 bg-neutral-900 text-white border-2 border-neutral-700 hover:border-yellow-400 hover:text-yellow-400 font-mono text-[10px] font-bold uppercase transition-colors cursor-pointer"
+                className="min-h-[38px] px-3.5 border border-white/20 font-mono text-[10px] uppercase tracking-[0.16em] text-[#EDE9E0]/65 hover:border-[#EDE9E0] hover:text-[#EDE9E0] cursor-pointer transition-colors"
               >
-                Reset All Filters ✕
+                Reset
               </button>
-            </div>
-          )}
-        </header>
-
-        {/* ── Cards / Loading / Empty ──────────────────────────────────── */}
-        {loading ? (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8">
-            {[1, 2, 3, 4, 5, 6, 7, 8].map((n) => (
-              <div key={n} className="h-64 bg-[#1a1a1a]/10 border-3 border-black p-5 animate-pulse shadow-[6px_6px_0px_#000]">
-                <div className="w-16 h-4 bg-neutral-300 mb-4" />
-                <div className="w-3/4 h-6 bg-neutral-300 mb-3" />
-                <div className="w-full h-12 bg-neutral-300" />
-              </div>
-            ))}
+            )}
           </div>
-        ) : filtered.length === 0 ? (
-          <div className="py-24 text-center border-3 border-black bg-white p-12 shadow-[8px_8px_0px_#000]">
-            <h2 className="text-4xl font-extrabold font-outfit text-black mb-4">
-              NOTHING HERE — YET.
+        </div>
+
+        {/* Specimens Grid OR Compact Museum Ledger Index */}
+        {filtered.length === 0 ? (
+          <div className="py-24 px-6 text-center border border-white/15 bg-[#171717]/30">
+            <h2 className="font-sans text-3xl sm:text-4xl font-extrabold uppercase tracking-[-0.035em] text-[#EDE9E0] mb-3">
+              No matching records
             </h2>
-            <p className="text-sm font-space text-neutral-700 max-w-md mx-auto mb-8 font-medium">
-              No specimen records matched your current query or timescale filter.
+            <p className="font-sans text-sm text-[#EDE9E0]/60 max-w-md mx-auto mb-8">
+              Adjust your search terms, era preset, or geological depth filter to return to the full archive.
             </p>
             <button
+              type="button"
               onClick={handleResetAll}
-              className="px-6 py-3 bg-yellow-400 text-black border-3 border-black font-mono font-bold text-xs uppercase shadow-[4px_4px_0px_#000] hover:bg-black hover:text-white transition-colors active:translate-y-[2px] active:shadow-none cursor-pointer"
+              className="min-h-[46px] px-6 bg-[#FFD400] text-[#0A0A0A] hover:bg-[#EDE9E0] font-mono text-xs font-bold uppercase tracking-[0.18em] transition-colors cursor-pointer"
             >
-              Clear All Filters
+              Clear all filters
             </button>
           </div>
-        ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8">
-            {filtered.map((entity) => (
-              <div key={entity.id} className="gallery-card-wrapper">
-                <EntityCard entity={entity} />
-              </div>
+        ) : viewMode === 'grid' ? (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
+            {filtered.map((entity, idx) => (
+              <EntityCard key={entity.id} entity={entity} index={idx} />
             ))}
+          </div>
+        ) : (
+          <div className="border border-white/15 overflow-x-auto">
+            <table className="w-full text-left border-collapse font-mono text-xs">
+              <thead>
+                <tr className="border-b border-white/15 bg-[#171717]/60 text-[10px] uppercase tracking-[0.18em] text-[#EDE9E0]/55">
+                  <th className="py-3.5 px-4 font-bold">#</th>
+                  <th className="py-3.5 px-4 font-bold">Specimen</th>
+                  <th className="py-3.5 px-4 font-bold hidden md:table-cell">Type</th>
+                  <th className="py-3.5 px-4 font-bold hidden lg:table-cell">Period</th>
+                  <th className="py-3.5 px-4 font-bold">Age</th>
+                  <th className="py-3.5 px-4 font-bold hidden xl:table-cell">Repository</th>
+                  <th className="py-3.5 px-4 font-bold text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-white/10">
+                {filtered.map((entity, idx) => {
+                  const seq = String(idx + 1).padStart(2, '0');
+                  const isStamped = mounted && stamps.includes(entity.id);
+                  return (
+                    <tr
+                      key={entity.id}
+                      onClick={() => openEntityModal(entity.id)}
+                      className="group hover:bg-[#171717]/75 transition-colors cursor-pointer"
+                    >
+                      <td className="py-3.5 px-4 text-[#FFD400] font-bold tabular-nums">{seq}</td>
+                      <td className="py-3.5 px-4">
+                        <div className="flex items-center gap-2">
+                          <span className="font-sans text-sm font-bold uppercase tracking-[-0.015em] text-[#EDE9E0] group-hover:text-[#FFD400] transition-colors">
+                            {entity.name}
+                          </span>
+                          {isStamped && (
+                            <span className="bg-[#FFD400] text-[#0A0A0A] px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-[0.12em]">
+                              Stamped
+                            </span>
+                          )}
+                        </div>
+                      </td>
+                      <td className="py-3.5 px-4 hidden md:table-cell text-[#EDE9E0]/55 uppercase text-[10px] tracking-[0.14em]">
+                        {isFossil(entity) ? 'Fossil' : 'Artifact'}
+                      </td>
+                      <td className="py-3.5 px-4 hidden lg:table-cell text-[#EDE9E0]/65 text-[11px]">
+                        {entity.periodLabel}
+                      </td>
+                      <td className="py-3.5 px-4 text-[#FFD400] tabular-nums text-[11px] whitespace-nowrap">
+                        {formatShortAge(entity.yearsAgo, entity.ageMa)}
+                      </td>
+                      <td className="py-3.5 px-4 hidden xl:table-cell text-[#EDE9E0]/50 text-[11px] max-w-[260px] truncate">
+                        {entity.currentLocation}
+                      </td>
+                      <td className="py-3.5 px-4 text-right whitespace-nowrap">
+                        <div className="inline-flex items-center gap-2">
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              openEntityModal(entity.id);
+                            }}
+                            className="min-h-[32px] px-2.5 bg-[#FFD400] text-[#0A0A0A] hover:bg-[#EDE9E0] text-[10px] font-bold uppercase tracking-[0.14em] transition-colors cursor-pointer"
+                          >
+                            3D
+                          </button>
+                          <Link
+                            href={`/museum/${entity.id}`}
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              playClick();
+                            }}
+                            className="min-h-[32px] px-2.5 border border-white/20 text-[#EDE9E0] hover:border-[#FFD400] hover:text-[#FFD400] text-[10px] font-bold uppercase tracking-[0.14em] inline-flex items-center gap-1 transition-colors"
+                          >
+                            <span>Open</span>
+                            <ArrowUpRightIcon className="w-3 h-3" />
+                          </Link>
+                        </div>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
           </div>
         )}
       </div>

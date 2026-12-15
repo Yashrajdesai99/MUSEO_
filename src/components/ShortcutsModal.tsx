@@ -15,7 +15,7 @@ export function ShortcutsModal() {
     toggleAudio,
     audioMuted,
   } = useAppStore();
-  const { playClick, playHover } = useGlobalSound();
+  const { playClick, playHover, soundBoost, toggleSoundBoost } = useGlobalSound();
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -64,6 +64,9 @@ export function ShortcutsModal() {
         } else if (e.key.toLowerCase() === 's' || e.key.toLowerCase() === 'a') {
           playClick();
           toggleAudio();
+        } else if (e.key.toLowerCase() === 'b') {
+          playClick();
+          toggleSoundBoost();
         }
       }
     };
@@ -75,6 +78,7 @@ export function ShortcutsModal() {
     toggleShortcutsModal,
     closeShortcutsModal,
     toggleAudio,
+    toggleSoundBoost,
     toggleSearchModal,
     router,
     playClick,
@@ -93,6 +97,12 @@ export function ShortcutsModal() {
       desc: audioMuted ? 'Unmute Procedural Audio' : 'Mute Soundscapes',
       badge: audioMuted ? 'MUTED' : 'ACTIVE',
       action: () => toggleAudio(),
+    },
+    {
+      key: 'B',
+      desc: soundBoost ? 'Dynamic 10x Studio SFX Boost Active' : 'Enable 10x Dynamic SFX Boost',
+      badge: soundBoost ? '10X BOOST' : 'OFF',
+      action: () => toggleSoundBoost(),
     },
     { key: 'ESC', desc: 'Dismiss Active Inspection Overlay', action: () => closeShortcutsModal() },
   ];

@@ -905,7 +905,7 @@ export const GUIDED_TOURS: GuidedTour[] = [
       {
         ageMa: 66.8,
         stageId: 'mesozoic',
-        entityId: 'tyrannosaurus-rex-skull',
+        entityId: 'trex-sue',
         headline: 'Stop 3: Tyrannosaurus rex (66.8 Ma)',
         docentCommentary:
           'At the close of the Cretaceous, terrestrial predation peaked with Tyrannosaurus rex. Its fused nasal bones and banana-sized serrated teeth delivered 35,000 newtons of force—just 800,000 years before the Chicxulub asteroid struck.'
@@ -938,7 +938,7 @@ export const GUIDED_TOURS: GuidedTour[] = [
       {
         ageMa: 3.2,
         stageId: 'cenozoic',
-        entityId: 'australopithecus-afarensis-lucy',
+        entityId: 'lucy-australopithecus',
         headline: 'Stop 3: Australopithecus afarensis "Lucy" (3.20 Ma)',
         docentCommentary:
           'Lucy’s flared pelvis and inward-angled valgus femur prove that habitual upright walking evolved millions of years before large brains—freeing hominin hands to carry tools.'
@@ -946,7 +946,7 @@ export const GUIDED_TOURS: GuidedTour[] = [
       {
         ageMa: 0.005,
         stageId: 'cenozoic',
-        entityId: 'uruk-proto-cuneiform-tablet',
+        entityId: 'uruk-cuneiform-tablet',
         headline: 'Stop 4: Uruk Proto-Cuneiform Tablet (3100 BCE)',
         docentCommentary:
           'In the final fraction of a second on the 24-hour planetary clock, Sumerian scribes pressed reed styluses into wet clay—inventing external memory and ending geological prehistory.'
@@ -963,7 +963,7 @@ export const GUIDED_TOURS: GuidedTour[] = [
       {
         ageMa: 4404,
         stageId: 'hadean-archean',
-        entityId: 'jack-hills-zircon',
+        entityId: 'zircon-crystal',
         headline: 'Stop 1: Jack Hills Detrital Zircon (4,404 Ma)',
         docentCommentary:
           'Our oldest terrestrial time capsule. Oxygen isotopes locked inside this microscopic Western Australian crystal prove liquid water oceans already cooled the crust 160 million years after Earth formed.'
@@ -971,7 +971,7 @@ export const GUIDED_TOURS: GuidedTour[] = [
       {
         ageMa: 3480,
         stageId: 'hadean-archean',
-        entityId: 'dresser-stromatolite',
+        entityId: 'stromatolite-pilbara',
         headline: 'Stop 2: Pilbara Conical Stromatolites (3,480 Ma)',
         docentCommentary:
           'In shallow Archean volcanic lagoons, photosynthetic microbial mats trapped sediment into conical reefs—initiating the biological production of oxygen that would transform the planet.'
@@ -1012,7 +1012,7 @@ export const QUIZ_QUESTIONS: QuizQuestion[] = [
     correctIndex: 0,
     explanation:
       'Heavy oxygen isotope (δ18O) ratios in the Jack Hills zircon (W74-2/36) show that its parent magma assimilated rock that had interacted with cool liquid water just 160 million years after Earth’s formation.',
-    relatedEntityId: 'jack-hills-zircon',
+    relatedEntityId: 'zircon-crystal',
     ageDisplay: '4,404 Ma'
   },
   {
@@ -1102,7 +1102,7 @@ export const QUIZ_QUESTIONS: QuizQuestion[] = [
     correctIndex: 1,
     explanation:
       'While Lucy had a small ape-sized cranial capacity (~385 cm³), her broad pelvis and valgus femur angle prove habitual upright bipedal locomotion at 3.2 Ma.',
-    relatedEntityId: 'australopithecus-afarensis-lucy',
+    relatedEntityId: 'lucy-australopithecus',
     ageDisplay: '3.20 Ma'
   },
   {

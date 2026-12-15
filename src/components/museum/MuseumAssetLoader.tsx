@@ -3,6 +3,7 @@
 import React, { createContext, useContext, useMemo, useCallback } from 'react';
 import { useThree } from '@react-three/fiber';
 import { useGLTF } from '@react-three/drei';
+import { ensureMuseoDracoConfigured } from '@/components/landing/stage/gltfConfig';
 import { KTX2Loader } from 'three/examples/jsm/loaders/KTX2Loader.js';
 import type { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 
@@ -37,6 +38,6 @@ export function useMuseumGLTF(url: string) {
     [ktx2]
   );
 
-  // Pass local draco decoder path and enable meshopt + KTX2
-  return useGLTF(url, '/draco/', true, extendLoader);
+  ensureMuseoDracoConfigured();
+  return useGLTF(url, true, true, extendLoader);
 }

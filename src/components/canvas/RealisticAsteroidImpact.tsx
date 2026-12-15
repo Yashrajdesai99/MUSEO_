@@ -451,12 +451,12 @@ const _scratchUp = new THREE.Vector3(0, 1, 0);
 
 export function ContinuousHadeanBombardment() {
   const bolides = useMemo(() => {
-    return Array.from({ length: 7 }).map((_, i) => {
+    return Array.from({ length: 3 }).map((_, i) => {
       const target = new THREE.Vector3(
         (Math.random() - 0.5) * 2,
         (Math.random() - 0.5) * 2,
         (Math.random() - 0.5) * 2
-      ).normalize().multiplyScalar(2.5);
+      ).normalize().multiplyScalar(2.51);
 
       const offset = new THREE.Vector3(
         (Math.random() - 0.5) * 2,
@@ -475,9 +475,9 @@ export function ContinuousHadeanBombardment() {
         target,
         normal,
         ringQuat,
-        speed: 0.65 + Math.random() * 0.5,
+        speed: 0.55 + Math.random() * 0.35,
         progress: Math.random(),
-        size: 0.08 + Math.random() * 0.06,
+        size: 0.035 + Math.random() * 0.022,
         impactAge: -1,
       };
     });
@@ -532,14 +532,15 @@ export function ContinuousHadeanBombardment() {
           if (rock) rock.visible = false;
           if (tail) tail.visible = false;
 
-          if (shock && b.impactAge < 1.4) {
+          if (shock && b.impactAge < 1.1) {
+            const p = b.impactAge / 1.1;
             shock.visible = true;
             shock.position.copy(b.target);
             shock.quaternion.copy(b.ringQuat);
-            const waveScale = b.impactAge * 1.3;
-            shock.scale.set(waveScale, waveScale, waveScale * 0.6);
+            const waveScale = 0.06 + p * 0.34;
+            shock.scale.set(waveScale, waveScale, 1);
             const mat = shock.material as THREE.MeshBasicMaterial;
-            if (mat) mat.opacity = Math.max(0, (1 - b.impactAge / 1.4) * 0.85);
+            if (mat) mat.opacity = Math.pow(1 - p, 2.0) * 0.58;
           } else if (shock) {
             shock.visible = false;
           }
@@ -552,7 +553,7 @@ export function ContinuousHadeanBombardment() {
             (Math.random() - 0.5) * 2,
             (Math.random() - 0.5) * 2,
             (Math.random() - 0.5) * 2
-          ).normalize().multiplyScalar(2.5);
+          ).normalize().multiplyScalar(2.51);
           const offset = new THREE.Vector3(
             (Math.random() - 0.5) * 2,
             (Math.random() - 0.5) * 2,
@@ -582,22 +583,22 @@ export function ContinuousHadeanBombardment() {
           </mesh>
           {/* Flame Tail */}
           <mesh>
-            <coneGeometry args={[b.size * 1.5, 0.8, 12]} />
+            <coneGeometry args={[b.size * 0.85, 0.36, 10]} />
             <meshBasicMaterial
-              color="#ff5500"
+              color="#ff6622"
               transparent
-              opacity={0.82}
+              opacity={0.62}
               blending={THREE.AdditiveBlending}
               depthWrite={false}
             />
           </mesh>
-          {/* 3D Impact Shockwave Hemisphere Dome */}
-          <mesh visible={false} rotation={[Math.PI / 2, 0, 0]}>
-            <sphereGeometry args={[1.0, 16, 8, 0, Math.PI * 2, 0, Math.PI * 0.5]} />
+          {/* Surface-flush Impact Shockwave Ring (+Z aligned with b.ringQuat) */}
+          <mesh visible={false}>
+            <ringGeometry args={[0.72, 1.0, 32]} />
             <meshBasicMaterial
-              color="#ff7700"
+              color="#ff8833"
               transparent
-              opacity={0.8}
+              opacity={0.58}
               side={THREE.DoubleSide}
               blending={THREE.AdditiveBlending}
               depthWrite={false}

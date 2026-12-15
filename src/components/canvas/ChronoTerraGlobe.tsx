@@ -5,7 +5,7 @@ import { useFrame } from '@react-three/fiber';
 import { OrbitControls, Ring } from '@react-three/drei';
 import * as THREE from 'three';
 import { useEvolutionStore, GeologicalHotspot } from '@/stores/useEvolutionStore';
-import { getEpochTexture, getCloudTexture, EpochTextureSet } from './planetaryTextures';
+import { ProceduralEarthSphere } from './ProceduralEarthSphere';
 import { ChicxulubImpactVisualizer, ContinuousHadeanBombardment } from './RealisticAsteroidImpact';
 
 const ATMOSPHERE_COLORS: Record<number, string> = {
@@ -18,10 +18,10 @@ const ATMOSPHERE_COLORS: Record<number, string> = {
 };
 
 const CAMERA_POSITIONS = {
-  default: new THREE.Vector3(0, 0, 7.2),
-  pole: new THREE.Vector3(0, 6.5, 2.8),
-  equator: new THREE.Vector3(6.5, 0.5, 2.8),
-  night: new THREE.Vector3(-5.8, 1.8, -4.2),
+  default: new THREE.Vector3(0, 0, 9.4),
+  pole: new THREE.Vector3(0, 8.2, 3.6),
+  equator: new THREE.Vector3(8.2, 0.6, 3.6),
+  night: new THREE.Vector3(-7.4, 2.2, -5.4),
 };
 
 // ── Realistic Atmosphere Fresnel Shader ──
@@ -134,47 +134,29 @@ function AnthropoceneSatellites() {
 
   return (
     <group ref={orbitGroupRef}>
-      {/* Primary Orbital Constellation Ring */}
+      {/* Primary Orbital Constellation Hairline Ring */}
       <mesh rotation={[0.8, 0.4, 0]}>
-        <ringGeometry args={[3.35, 3.365, 96]} />
-        <meshBasicMaterial color="#ffd700" transparent opacity={0.35} side={THREE.DoubleSide} />
+        <ringGeometry args={[3.15, 3.158, 128]} />
+        <meshBasicMaterial color="#FFD400" transparent opacity={0.18} side={THREE.DoubleSide} />
       </mesh>
 
-      {/* Secondary Polar Constellation Ring */}
+      {/* Secondary Polar Hairline Ring */}
       <mesh rotation={[0.2, 1.4, 0]}>
-        <ringGeometry args={[3.5, 3.515, 96]} />
-        <meshBasicMaterial color="#00e5ff" transparent opacity={0.25} side={THREE.DoubleSide} />
+        <ringGeometry args={[3.32, 3.326, 128]} />
+        <meshBasicMaterial color="#EDE9E0" transparent opacity={0.12} side={THREE.DoubleSide} />
       </mesh>
 
-      {/* International Space Station Model representation */}
-      <group position={[3.35, 0, 0]} rotation={[0, 0, 0.4]}>
-        {/* Main Station Habitation Module */}
+      {/* Minimalist Satellite Node */}
+      <group position={[3.15, 0, 0]} rotation={[0, 0, 0.4]}>
         <mesh>
-          <cylinderGeometry args={[0.02, 0.02, 0.12, 8]} />
-          <meshStandardMaterial color="#ffffff" metalness={0.8} roughness={0.2} />
+          <cylinderGeometry args={[0.016, 0.016, 0.08, 8]} />
+          <meshStandardMaterial color="#EDE9E0" metalness={0.88} roughness={0.22} />
         </mesh>
-        {/* Solar Array Truss */}
-        <mesh position={[0, 0, 0]}>
-          <boxGeometry args={[0.01, 0.24, 0.01]} />
-          <meshStandardMaterial color="#888888" metalness={0.9} />
-        </mesh>
-        {/* Left Solar Panel Wings */}
-        <mesh position={[0, 0.1, 0]}>
-          <boxGeometry args={[0.06, 0.09, 0.003]} />
-          <meshStandardMaterial color="#0055ff" emissive="#0033aa" emissiveIntensity={0.6} />
-        </mesh>
-        {/* Right Solar Panel Wings */}
-        <mesh position={[0, -0.1, 0]}>
-          <boxGeometry args={[0.06, 0.09, 0.003]} />
-          <meshStandardMaterial color="#0055ff" emissive="#0033aa" emissiveIntensity={0.6} />
+        <mesh>
+          <boxGeometry args={[0.008, 0.18, 0.004]} />
+          <meshStandardMaterial color="#9FB8D4" metalness={0.8} roughness={0.3} />
         </mesh>
       </group>
-
-      {/* GPS Satellite Node */}
-      <mesh position={[-3.5, 0.5, 0]}>
-        <sphereGeometry args={[0.035, 8, 8]} />
-        <meshBasicMaterial color="#00ffcc" />
-      </mesh>
     </group>
   );
 }
@@ -268,14 +250,9 @@ export function ChronoTerraGlobe() {
     }
   }, [activeHotspot]);
 
-  const sphereGeomA = useMemo(() => new THREE.SphereGeometry(2.5, 64, 64), []);
-  const sphereGeomB = useMemo(() => new THREE.SphereGeometry(2.502, 64, 64), []);
-  const cloudsGeom = useMemo(() => new THREE.SphereGeometry(2.535, 48, 48), []);
-  const cloudsHighGeom = useMemo(() => new THREE.SphereGeometry(2.558, 48, 48), []);
-  const tectonicGeom = useMemo(() => new THREE.SphereGeometry(2.508, 64, 64), []);
-  const atmosphereGeom = useMemo(() => new THREE.SphereGeometry(2.68, 48, 48), []);
-  const whiteColor = useMemo(() => new THREE.Color('#ffffff'), []);
+  const tectonicGeom = useMemo(() => new THREE.SphereGeometry(2.515, 36, 36), []);
 
+  const elapsedRef = useRef(0);
   const lastStoreUpdateRef = useRef(0);
   const animProgressRef = useRef(epochProgress);
 
@@ -284,25 +261,6 @@ export function ChronoTerraGlobe() {
   }, [epochProgress]);
 
   const idxA = Math.min(Math.floor(epochProgress), 5);
-  const idxB = Math.min(idxA + 1, 5);
-  const blendFraction = epochProgress - Math.floor(epochProgress);
-
-  // Client-side generated 2K textures
-  const [texturesLoaded, setTexturesLoaded] = useState(false);
-  const textures: EpochTextureSet[] = useMemo(() => {
-    if (typeof window === 'undefined') return [];
-    return [0, 1, 2, 3, 4, 5].map((idx) => getEpochTexture(idx));
-  }, []);
-
-  const cloudTexture = useMemo(() => {
-    if (typeof window === 'undefined') return null;
-    return getCloudTexture();
-  }, []);
-
-  useEffect(() => {
-    setTexturesLoaded(true);
-  }, []);
-
   const atmosphereColor = ATMOSPHERE_COLORS[idxA] || '#0077b6';
 
   const atmosphereUniforms = useMemo(
@@ -316,7 +274,8 @@ export function ChronoTerraGlobe() {
   // Frame animation loop
   useFrame((state, delta) => {
     const safeDelta = Math.min(delta, 0.1);
-    const time = state.clock.elapsedTime;
+    elapsedRef.current += safeDelta;
+    const time = elapsedRef.current;
 
     // Automated time-lapse sequence with throttled React state updates (prevents 60fps re-render thrashing)
     if (isPlaying) {
@@ -384,19 +343,7 @@ export function ChronoTerraGlobe() {
     }
   });
 
-  const textureA = textures[idxA] || textures[0];
-  const textureB = textures[idxB] || textures[0];
-
-  // Helper to pick the active map for each mesh based on visualizationMode
-  const getMapForMode = (tex: EpochTextureSet) => {
-    if (!tex) return null;
-    if (visualizationMode === 'thermal') return tex.thermalMap;
-    if (visualizationMode === 'biosphere') return tex.biosphereMap;
-    return tex.map;
-  };
-
-  const mapA = useMemo(() => getMapForMode(textureA), [textureA, visualizationMode]);
-  const mapB = useMemo(() => getMapForMode(textureB), [textureB, visualizationMode]);
+  // ProceduralEarthSphere reads epochProgress directly on the GPU
 
   return (
     <>
@@ -411,14 +358,8 @@ export function ChronoTerraGlobe() {
       <pointLight position={[-9, -2.5, -7]} intensity={0.9} color="#0033bb" />
 
       {/* ── Epoch-Specific Celestial Dynamics ── */}
-      {/* Cenozoic Polar Auroras & Modern Satellites */}
-      {idxA === 5 && (
-        <>
-          <PolarAurora position={[0, 2.38, 0]} color="#00ff88" />
-          <PolarAurora position={[0, -2.38, 0]} color="#aa00ff" />
-          <AnthropoceneSatellites />
-        </>
-      )}
+      {/* Cenozoic Modern Satellites (plastic hula-hoop polar rings removed for clean realism) */}
+      {idxA === 5 && <AnthropoceneSatellites />}
 
       {/* ── Primary Globe Group (23.5° Axial Tilt) ── */}
       <group rotation={[0.41, 0, 0]}>
@@ -434,96 +375,32 @@ export function ChronoTerraGlobe() {
               }}
             />
           )}
-          {/* Base Epoch Sphere Layer A */}
-          {texturesLoaded && textureA && mapA && (
-            <mesh ref={meshARef} geometry={sphereGeomA}>
-              <meshStandardMaterial
-                map={mapA}
-                bumpMap={visualizationMode === 'natural' ? textureA.bumpMap : undefined}
-                bumpScale={idxA === 0 ? 0.24 : idxA === 2 ? 0.08 : 0.18}
-                roughnessMap={textureA.roughnessMap}
-                emissiveMap={textureA.emissiveMap}
-                emissive={whiteColor}
-                emissiveIntensity={
-                  idxA === 0
-                    ? 2.6 // Searing molten magma glow
-                    : idxA === 5 && showCityLights
-                    ? 2.3 // Golden city lights glow
-                    : idxA === 1
-                    ? 1.5 // Hydrothermal vent glow
-                    : 0.05
-                }
-                roughness={idxA === 2 ? 0.12 : 0.58}
-                metalness={idxA === 2 ? 0.28 : 0.12}
-              />
-            </mesh>
-          )}
+          {/* Real-time NASA 2K Multi-Era Planet Earth */}
+          <ProceduralEarthSphere
+            era={epochProgress}
+            radius={2.5}
+            showClouds={showAtmosphere}
+            showCityLights={showCityLights}
+            initialYaw={-1.65}
+            mode={
+              visualizationMode === 'thermal'
+                ? 'thermal'
+                : visualizationMode === 'biosphere'
+                ? 'biosphere'
+                : 'natural'
+            }
+            spinSpeed={0.0}
+            motionEnabled={!activeHotspot}
+          />
 
-          {/* Morphing Next Epoch Sphere Layer B (Seamless Dissolve) */}
-          {texturesLoaded && textureB && mapB && (
-            <mesh
-              ref={meshBRef}
-              geometry={sphereGeomB}
-              visible={idxA !== idxB && blendFraction > 0.01}
-            >
-              <meshStandardMaterial
-                map={mapB}
-                bumpMap={visualizationMode === 'natural' ? textureB.bumpMap : undefined}
-                bumpScale={idxB === 0 ? 0.24 : idxB === 2 ? 0.08 : 0.18}
-                roughnessMap={textureB.roughnessMap}
-                emissiveMap={textureB.emissiveMap}
-                emissive={whiteColor}
-                emissiveIntensity={
-                  idxB === 0
-                    ? 2.6
-                    : idxB === 5 && showCityLights
-                    ? 2.3
-                    : idxB === 1
-                    ? 1.5
-                    : 0.05
-                }
-                roughness={idxB === 2 ? 0.12 : 0.58}
-                metalness={idxB === 2 ? 0.28 : 0.12}
-                transparent
-                opacity={blendFraction}
-                depthWrite={false}
-              />
-            </mesh>
-          )}
-
-          {/* Holographic Tectonic Fault Lines Overlay (Mode: tectonic) */}
-          {texturesLoaded && textureA && visualizationMode === 'tectonic' && (
+          {/* Subtle Holographic Tectonic Wireframe Grid (Mode: tectonic) */}
+          {visualizationMode === 'tectonic' && (
             <mesh geometry={tectonicGeom}>
               <meshBasicMaterial
-                map={textureA.tectonicMap}
+                color="#FFD400"
+                wireframe
                 transparent
-                opacity={0.9}
-                depthWrite={false}
-              />
-            </mesh>
-          )}
-
-          {/* Low-Altitude Troposphere Weather Clouds */}
-          {showAtmosphere && idxA > 0 && cloudTexture && visualizationMode === 'natural' && (
-            <mesh ref={cloudsRef} geometry={cloudsGeom}>
-              <meshStandardMaterial
-                map={cloudTexture}
-                transparent
-                opacity={idxA === 2 ? 0.16 : idxA === 5 ? 0.44 : 0.30}
-                roughness={0.9}
-                depthWrite={false}
-              />
-            </mesh>
-          )}
-
-          {/* High-Altitude Stratosphere Cirrus Clouds (Parallax Depth Layer) */}
-          {showAtmosphere && idxA > 0 && cloudTexture && visualizationMode === 'natural' && (
-            <mesh ref={cloudsHighRef} geometry={cloudsHighGeom} rotation={[0.2, 0.4, 0]}>
-              <meshStandardMaterial
-                map={cloudTexture}
-                transparent
-                opacity={idxA === 5 ? 0.22 : 0.14}
-                roughness={0.95}
+                opacity={0.35}
                 depthWrite={false}
               />
             </mesh>
@@ -534,29 +411,14 @@ export function ChronoTerraGlobe() {
             <HotspotScanner coords={hotspotTargetCoords} hotspot={activeHotspot} />
           )}
         </group>
-
-        {/* Outer Atmospheric Rayleigh/Mie Scattering Fresnel Halo */}
-        {showAtmosphere && visualizationMode === 'natural' && (
-          <mesh geometry={atmosphereGeom}>
-            <shaderMaterial
-              vertexShader={AtmosphereFresnelShader.vertexShader}
-              fragmentShader={AtmosphereFresnelShader.fragmentShader}
-              uniforms={atmosphereUniforms}
-              transparent
-              side={THREE.BackSide}
-              blending={THREE.AdditiveBlending}
-              depthWrite={false}
-            />
-          </mesh>
-        )}
       </group>
 
       {/* Free 360° OrbitControls */}
       <OrbitControls
         ref={controlsRef}
         enableZoom={true}
-        minDistance={3.4}
-        maxDistance={11.0}
+        minDistance={4.0}
+        maxDistance={14.0}
         enablePan={false}
         enableDamping={true}
         dampingFactor={0.06}

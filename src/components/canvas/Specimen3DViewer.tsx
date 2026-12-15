@@ -10,6 +10,7 @@ import { MuseumEntity } from '@/types/museum';
 import { AntikytheraModel } from './AntikytheraModel';
 import { CanvasModelLoader } from './ModelLoader';
 import { retainGLTF } from '@/utils/disposeGLTF';
+import { useMuseoGLTF } from '@/components/landing/stage/gltfConfig';
 
 export type LightingPreset = 'museum' | 'dramatic' | 'uv' | 'xray';
 
@@ -1864,7 +1865,7 @@ export function RealGLTFSpecimenModel({
   lightingPreset: LightingPreset;
   isHallMode?: boolean;
 }) {
-  const { scene } = useGLTF(modelUrl, '/draco/');
+  const { scene } = useMuseoGLTF(modelUrl);
 
   // Clone geometry once and disable expensive per-pointermove raycasting on heavy meshes
   const clonedScene = useMemo(() => {

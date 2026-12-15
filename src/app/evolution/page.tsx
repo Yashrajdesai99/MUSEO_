@@ -1,20 +1,13 @@
 'use client';
 
-import React, { useEffect, useState, useTransition, useCallback, useMemo, useRef } from 'react';
-import {
-  useEvolutionStore,
-  PLANETARY_EPOCHS,
-} from '@/stores/useEvolutionStore';
+import React, { useEffect, useState, useTransition, useCallback, useRef } from 'react';
+import { useEvolutionStore } from '@/stores/useEvolutionStore';
 import { useAppStore } from '@/stores/useAppStore';
 import { useGlobalSound } from '@/hooks/useGlobalSound';
 import { PlanetaryCanvas } from '@/components/canvas/PlanetaryCanvas';
-import {
-  sliderToMa,
-  getStageForMa,
-  formatMa,
-} from '@/lib/time';
+import { sliderToMa, getStageForMa, formatMa } from '@/lib/time';
+import { ArrowUpRightIcon, VolumeOnIcon, VolumeOffIcon, CloseIcon } from '@/components/landing/LandingIcons';
 
-// ─── 6 Major Geological Divisions ───
 export interface GeologicalDivision {
   id: string;
   name: string;
@@ -33,7 +26,7 @@ export const GEOLOGICAL_DIVISIONS: GeologicalDivision[] = [
     epochIndex: 0,
     sliderPos: 0.0,
     range: '4.54 – 4.00 Ga',
-    color: '#B34728',
+    color: '#B3261E',
     accent: '#E06D48',
     summary: 'Planetary accretion, incandescent magma ocean & lunar genesis via Theia collision.',
   },
@@ -43,7 +36,7 @@ export const GEOLOGICAL_DIVISIONS: GeologicalDivision[] = [
     epochIndex: 1,
     sliderPos: 0.2,
     range: '4.00 – 2.50 Ga',
-    color: '#286B7B',
+    color: '#1F6F8B',
     accent: '#4795A5',
     summary: 'Cooling crust, acidic iron seas & hydrothermal vent origins of earliest cellular life.',
   },
@@ -55,7 +48,7 @@ export const GEOLOGICAL_DIVISIONS: GeologicalDivision[] = [
     range: '2.50 Ga – 541 Ma',
     color: '#5C7A87',
     accent: '#82A3B0',
-    summary: 'The Great Oxidation Event transforms atmosphere; Snowball Earth glaciations yield multicellular life.',
+    summary: 'Great Oxidation Event transforms atmosphere; Snowball Earth glaciations yield multicellular life.',
   },
   {
     id: 'paleozoic',
@@ -73,7 +66,7 @@ export const GEOLOGICAL_DIVISIONS: GeologicalDivision[] = [
     epochIndex: 4,
     sliderPos: 0.8,
     range: '252 – 66 Ma',
-    color: '#C27D30',
+    color: '#E0701A',
     accent: '#DFA35C',
     summary: 'Supercontinent Pangaea, warm greenhouse climate, giant conifers and apex dinosaur radiation.',
   },
@@ -83,8 +76,8 @@ export const GEOLOGICAL_DIVISIONS: GeologicalDivision[] = [
     epochIndex: 5,
     sliderPos: 1.0,
     range: '66 Ma – Present',
-    color: '#35628A',
-    accent: '#5E8FB8',
+    color: '#4F86F7',
+    accent: '#7CA3F9',
     summary: 'Rapid mammalian radiation, cyclic ice age glaciations and the dawn of human civilization.',
   },
 ];
@@ -121,16 +114,12 @@ export default function EvolutionPage() {
   const lastScrubSoundTime = useRef(0);
   const prevEpochIndexRef = useRef<number | null>(null);
 
-  // Normalized continuous slider position [0.0, 1.0]
   const currentSliderPos = Math.max(0, Math.min(1, epochProgress / 5));
   const currentMa = sliderToMa(currentSliderPos);
   const activeStage = getStageForMa(currentMa);
-
-  // Active Geological Division (0 to 5) strictly synchronized with epoch index
   const activeDivisionIndex = Math.min(5, Math.floor(epochProgress + 0.02));
   const activeDivision = GEOLOGICAL_DIVISIONS[activeDivisionIndex] || GEOLOGICAL_DIVISIONS[0];
 
-  // Fullscreen option handler
   const toggleFullscreen = useCallback(() => {
     playClick();
     if (!document.fullscreenElement) {
@@ -141,12 +130,11 @@ export default function EvolutionPage() {
   }, [playClick]);
 
   useEffect(() => {
-    const handleFsChange = () => setIsFullscreen(!!document.fullscreenElement);
-    document.addEventListener('fullscreenchange', handleFsChange);
-    return () => document.removeEventListener('fullscreenchange', handleFsChange);
+    const onFs = () => setIsFullscreen(!!document.fullscreenElement);
+    document.addEventListener('fullscreenchange', onFs);
+    return () => document.removeEventListener('fullscreenchange', onFs);
   }, []);
 
-  // Play cinematic space-time warp transition when crossing geological epochs
   useEffect(() => {
     if (prevEpochIndexRef.current === null) {
       prevEpochIndexRef.current = activeDivisionIndex;
@@ -158,7 +146,6 @@ export default function EvolutionPage() {
     }
   }, [activeDivisionIndex, playEpochShift]);
 
-  // Sync ambient soundscapes to active era
   useEffect(() => {
     if (ambientAudioEnabled) {
       startAmbient(activeStage.ambientSound);
@@ -168,11 +155,9 @@ export default function EvolutionPage() {
     }
   }, [activeStage.ambientSound, ambientAudioEnabled, startAmbient, setAmbientEpoch, stopAmbient]);
 
-  // Keyboard Navigation
   useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
+    const onKey = (e: KeyboardEvent) => {
       if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
-
       if (e.code === 'Space') {
         e.preventDefault();
         playClick();
@@ -180,13 +165,11 @@ export default function EvolutionPage() {
       } else if (e.code === 'ArrowRight') {
         e.preventDefault();
         playClick();
-        const next = Math.min(5, epochProgress + 0.2);
-        setEpochProgress(next);
+        setEpochProgress(Math.min(5, epochProgress + 0.2));
       } else if (e.code === 'ArrowLeft') {
         e.preventDefault();
         playClick();
-        const prev = Math.max(0, epochProgress - 0.2);
-        setEpochProgress(prev);
+        setEpochProgress(Math.max(0, epochProgress - 0.2));
       } else if (e.key === 'm' || e.key === 'M') {
         playClick();
         toggleAmbientAudio();
@@ -196,157 +179,143 @@ export default function EvolutionPage() {
         setShowDrawer(false);
       }
     };
-
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
   }, [epochProgress, playClick, togglePlay, setEpochProgress, toggleAmbientAudio, toggleFullscreen]);
 
   return (
-    <div className="relative w-screen h-screen overflow-hidden bg-[#050508] text-[#F9F6F0] flex flex-col select-none">
-      {/* ── 1. Full-Screen Cinematic 3D Earth Canvas (Edge-to-Edge & Free) ── */}
+    <div className="relative w-screen h-screen overflow-hidden bg-[#0A0A0A] text-[#EDE9E0] flex flex-col select-none">
+      {/* Full-Bleed 3D Earth Canvas */}
       <div className="absolute inset-0 z-0">
         <PlanetaryCanvas />
       </div>
 
-      {/* ── 2. Top Curatorial Header & Integrated Era Badge (Top-Left, Zero Collision) ── */}
-      <header className="relative z-10 px-6 sm:px-10 pt-24 sm:pt-26 pb-2 flex flex-col sm:flex-row sm:items-start justify-between gap-3 pointer-events-none">
-        <div className="pointer-events-auto max-w-sm sm:max-w-md">
-          {/* Main Exhibition Title */}
-          <div className="flex items-center gap-2.5 mb-1">
-            <span
-              className="w-2 h-2 rounded-full transition-colors duration-500"
-              style={{ backgroundColor: activeDivision.accent }}
-            />
-            <h1 className="font-serif text-lg sm:text-2xl font-light text-white tracking-tight">
-              4.54 Billion Years of Earth
-            </h1>
+      {/* Sharp 0px Top Telemetry Bar */}
+      <header className="relative z-10 px-5 sm:px-8 lg:px-12 pt-22 sm:pt-24 flex flex-col sm:flex-row sm:items-start justify-between gap-4 pointer-events-none">
+        <div className="pointer-events-auto max-w-sm bg-[#0A0A0A]/90 border border-white/15 p-4">
+          <div className="flex items-center justify-between gap-3 pb-2.5 mb-2.5 border-b border-white/12">
+            <span className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.2em] text-[#EDE9E0]/60">
+              <span className="w-2 h-2" style={{ backgroundColor: activeDivision.color }} />
+              <span>Earth Evolution · 4.54 Ga</span>
+            </span>
+            <span className="font-mono text-[10px] font-bold text-[#FFD400] tabular-nums">
+              {formatMa(currentMa)}
+            </span>
           </div>
 
-          {/* Minimalist Floating Era Card (Integrated cleanly in top-left, no overlap anywhere) */}
-          <div className="mt-2 p-3 sm:p-3.5 rounded-2xl bg-[#0a0a0c]/60 border border-white/10 backdrop-blur-md transition-all duration-300 shadow-lg">
-            <div className="flex items-baseline justify-between gap-3 mb-1">
-              <span className="font-serif text-lg sm:text-xl font-normal text-white">
-                {activeDivision.name}
-              </span>
-              <span className="font-mono text-xs text-amber-300/90 font-medium tabular-nums">
-                {activeDivision.range}
-              </span>
+          <h1 className="font-sans text-2xl sm:text-3xl font-extrabold uppercase tracking-[-0.035em] leading-none text-[#EDE9E0] mb-1.5">
+            {activeDivision.name}
+          </h1>
+          <p className="font-sans text-xs text-[#EDE9E0]/65 leading-relaxed line-clamp-2 mb-3">
+            {activeDivision.summary}
+          </p>
+
+          <dl className="grid grid-cols-3 gap-2 pt-2.5 border-t border-white/10 font-mono text-[10px] tabular-nums">
+            <div>
+              <dt className="text-[#EDE9E0]/40 uppercase">Range</dt>
+              <dd className="text-[#EDE9E0] font-bold">{activeDivision.range.split(' ')[0]}</dd>
             </div>
-            <p className="text-xs text-stone-300/80 font-sans leading-relaxed line-clamp-2">
-              {activeDivision.summary}
-            </p>
-            <div className="flex items-center gap-2.5 mt-2 pt-1.5 border-t border-white/5 font-mono text-[11px] text-stone-400">
-              <span>Temp: <strong className="text-stone-200 font-normal">{telemetry.surfaceTemp}</strong></span>
-              <span>·</span>
-              <span>O₂: <strong className="text-sky-300 font-normal">{telemetry.o2Percent}</strong></span>
-              <span>·</span>
-              <span className="text-amber-300/80 font-medium">{formatMa(currentMa)}</span>
+            <div>
+              <dt className="text-[#EDE9E0]/40 uppercase">Temp</dt>
+              <dd className="text-[#EDE9E0] font-bold">{telemetry.surfaceTemp}</dd>
             </div>
-          </div>
+            <div>
+              <dt className="text-[#EDE9E0]/40 uppercase">O₂</dt>
+              <dd className="text-[#FFD400] font-bold">{telemetry.o2Percent}</dd>
+            </div>
+          </dl>
         </div>
 
-        {/* Top-Right Exhibition Controls */}
-        <div className="pointer-events-auto flex items-center gap-2">
-          {/* Fullscreen Option */}
+        {/* Minimal 0px Action Controls */}
+        <div className="pointer-events-auto flex items-center gap-1.5">
           <button
+            type="button"
             onClick={toggleFullscreen}
-            className="h-9 px-3.5 rounded-full flex items-center gap-1.5 bg-black/40 hover:bg-white/10 text-stone-300 hover:text-white border border-white/10 transition-colors text-xs font-mono cursor-pointer backdrop-blur-md"
-            title="Toggle Fullscreen (F)"
+            className="min-h-[40px] px-3.5 bg-[#0A0A0A]/90 border border-white/20 hover:border-[#FFD400] hover:text-[#FFD400] font-mono text-[10px] font-bold uppercase tracking-[0.16em] transition-colors cursor-pointer"
           >
-            <span>{isFullscreen ? '✕ Exit' : '⛶ Fullscreen'}</span>
+            {isFullscreen ? 'Exit' : 'Fullscreen'}
           </button>
 
-          {/* Audio Ambient Toggle */}
           <button
+            type="button"
             onClick={() => {
               playToggle(!ambientAudioEnabled);
               toggleAmbientAudio();
             }}
             data-sound="none"
-            className={`w-9 h-9 rounded-full flex items-center justify-center text-xs font-mono transition-all cursor-pointer border ${
+            aria-label={ambientAudioEnabled ? 'Mute epoch audio' : 'Enable epoch audio'}
+            className={`min-w-[40px] h-[40px] flex items-center justify-center border transition-colors cursor-pointer ${
               ambientAudioEnabled
-                ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40 shadow-sm'
-                : 'bg-black/40 text-stone-400 border-white/10 hover:text-white hover:bg-white/10'
+                ? 'border-[#FFD400] bg-[#FFD400] text-[#0A0A0A]'
+                : 'border-white/20 bg-[#0A0A0A]/90 text-[#EDE9E0]/75 hover:border-[#FFD400] hover:text-[#FFD400]'
             }`}
-            title={ambientAudioEnabled ? 'Mute audio (M)' : 'Enable audio (M)'}
           >
-            {ambientAudioEnabled ? '🔊' : '🔇'}
+            {ambientAudioEnabled ? <VolumeOnIcon className="w-4 h-4" /> : <VolumeOffIcon className="w-4 h-4" />}
           </button>
 
-          {/* Specimens Drawer Trigger */}
           <button
+            type="button"
             onClick={() => {
               if (!showDrawer) playDrawerOpen();
               else playDrawerClose();
-              setShowDrawer(!showDrawer);
+              setShowDrawer((v) => !v);
             }}
             data-sound="none"
-            className="h-9 px-3.5 rounded-full flex items-center gap-2 bg-black/40 hover:bg-white/10 text-stone-300 hover:text-white border border-white/10 transition-colors text-xs font-mono cursor-pointer backdrop-blur-md"
-            title="Inspect verified specimens"
+            className="min-h-[40px] px-4 bg-[#FFD400] text-[#0A0A0A] hover:bg-[#EDE9E0] font-mono text-[10px] font-bold uppercase tracking-[0.16em] transition-colors cursor-pointer inline-flex items-center gap-1.5"
           >
             <span>Specimens</span>
-            <span className="text-[10px] text-amber-300/80 font-sans">↗</span>
+            <ArrowUpRightIcon className="w-3.5 h-3.5" />
           </button>
         </div>
       </header>
 
-      {/* ── 3. Expansive Open Center (100% Free, Zero Overlap, Unobstructed Earth) ── */}
       <div className="flex-1 pointer-events-none" />
 
-      {/* ── 4. Thin Horizontal Geological Timeline with ONE RUN BUTTON ONLY ── */}
-      <footer className="relative z-10 px-4 sm:px-10 pb-6 pt-1 pointer-events-none">
-        <div className="pointer-events-auto mx-auto max-w-4xl rounded-2xl bg-[#0c0c0e]/80 border border-white/10 backdrop-blur-lg px-4 py-2.5 shadow-2xl flex items-center gap-3">
-          {/* ONE RUN BUTTON ONLY */}
+      {/* Sharp 0px Chronological Scrubber Console */}
+      <footer className="relative z-10 px-5 sm:px-8 lg:px-12 pb-6 pointer-events-none">
+        <div className="pointer-events-auto mx-auto max-w-5xl bg-[#0A0A0A]/92 border border-white/15 px-4 py-3 flex items-center gap-4">
           <button
+            type="button"
             onClick={() => {
               playToggle(!isPlaying);
               togglePlay();
             }}
             data-sound="none"
-            className={`h-8 px-4 rounded-xl flex items-center gap-2 text-xs font-mono transition-all cursor-pointer border shrink-0 ${
+            className={`min-h-[38px] px-5 font-mono text-[10px] font-bold uppercase tracking-[0.18em] border transition-colors cursor-pointer shrink-0 ${
               isPlaying
-                ? 'bg-rose-500/20 text-rose-300 border-rose-500/40 hover:bg-rose-500/30'
-                : 'bg-amber-400 text-stone-950 border-amber-300 hover:bg-amber-300 shadow-sm font-semibold'
+                ? 'border-[#FFD400] bg-[#0A0A0A] text-[#FFD400]'
+                : 'border-[#FFD400] bg-[#FFD400] text-[#0A0A0A] hover:bg-[#EDE9E0]'
             }`}
-            title={isPlaying ? 'Pause simulation (Space)' : 'Run Deep Time simulation (Space)'}
           >
-            <span>{isPlaying ? '⏸' : '▶'}</span>
-            <span className="uppercase tracking-wider text-[11px]">
-              {isPlaying ? 'Pause' : 'Run'}
-            </span>
+            {isPlaying ? 'Pause' : 'Run'}
           </button>
 
-          {/* Thin Horizontal Geological Timeline Bar with Division Markers */}
-          <div className="relative flex-1 h-8 flex items-center group cursor-pointer">
-            {/* Background 6-Segment Division Bar */}
-            <div className="relative w-full h-2 rounded-full overflow-hidden flex bg-white/5 border border-white/10">
+          <div className="relative flex-1 h-8 flex items-center">
+            <div className="relative w-full h-1.5 flex bg-white/10">
               {GEOLOGICAL_DIVISIONS.map((div, i) => {
                 const isActive = activeDivisionIndex === i;
                 return (
                   <div
                     key={div.id}
-                    onClick={() => {
-                      jumpToEpoch(i);
-                    }}
+                    onClick={() => jumpToEpoch(i)}
                     style={{
                       backgroundColor: div.color,
-                      opacity: isActive ? 0.95 : 0.45,
+                      opacity: isActive ? 1 : 0.35,
                     }}
-                    className="flex-1 h-full transition-opacity cursor-pointer hover:opacity-100 border-r border-black/40 last:border-r-0"
+                    className="flex-1 h-full transition-opacity cursor-pointer hover:opacity-100 border-r border-[#0A0A0A] last:border-r-0"
                     title={`${div.name} (${div.range})`}
                   />
                 );
               })}
             </div>
 
-            {/* Continuous Interactive Time Scrubber Input */}
             <input
               type="range"
               min="0"
               max="5"
               step="0.01"
               value={epochProgress}
-              aria-label="Geological Time Slider"
+              aria-label="Geological time slider"
               onChange={(e) => {
                 const val = parseFloat(e.target.value);
                 const now = performance.now();
@@ -354,39 +323,34 @@ export default function EvolutionPage() {
                   lastScrubSoundTime.current = now;
                   playSwipe();
                 }
-                startTransition(() => {
-                  setEpochProgress(val);
-                });
+                startTransition(() => setEpochProgress(val));
               }}
               className="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-20"
             />
 
-            {/* Glowing Scrubber Playhead Position Marker */}
             <div
-              className="absolute top-1/2 -translate-y-1/2 pointer-events-none transition-transform duration-75 z-10"
+              className="absolute top-1/2 pointer-events-none z-10 w-3 h-5 bg-[#FFD400] border border-[#0A0A0A]"
               style={{
                 left: `${currentSliderPos * 100}%`,
                 transform: 'translate(-50%, -50%)',
               }}
-            >
-              <div className="w-3.5 h-3.5 rounded-full bg-white border-2 border-amber-400 shadow-[0_0_10px_rgba(251,191,36,0.6)]" />
-            </div>
+            />
           </div>
         </div>
 
-        {/* 6 Era Division Labels under the bar */}
-        <div className="mx-auto max-w-4xl grid grid-cols-6 pt-1.5 px-8 text-center pointer-events-none">
+        <div className="mx-auto max-w-5xl grid grid-cols-6 pt-2 text-center pointer-events-none">
           {GEOLOGICAL_DIVISIONS.map((div, i) => {
             const isActive = activeDivisionIndex === i;
             return (
               <button
                 key={div.id}
+                type="button"
                 onClick={() => {
                   playWarp();
                   jumpToEpoch(i);
                 }}
-                className={`font-serif text-[10px] sm:text-[11px] truncate transition-colors pointer-events-auto cursor-pointer ${
-                  isActive ? 'text-white font-medium' : 'text-stone-500 hover:text-stone-300'
+                className={`font-mono text-[10px] uppercase tracking-[0.14em] truncate transition-colors pointer-events-auto cursor-pointer ${
+                  isActive ? 'text-[#FFD400] font-bold' : 'text-[#EDE9E0]/45 hover:text-[#EDE9E0]'
                 }`}
               >
                 {div.name}
@@ -396,82 +360,72 @@ export default function EvolutionPage() {
         </div>
       </footer>
 
-      {/* ── 5. Verified Specimens & Curatorial Relics Drawer (On Demand) ── */}
+      {/* Sharp 0px Specimen Archive Drawer */}
       {showDrawer && (
-        <aside className="fixed top-16 sm:top-[72px] bottom-0 right-0 z-50 w-full sm:w-[400px] bg-[#0E0E11]/95 border-l border-white/10 p-6 shadow-2xl backdrop-blur-2xl flex flex-col justify-between overflow-y-auto animate-in slide-in-from-right duration-300">
+        <aside className="fixed top-16 md:top-[72px] bottom-0 right-0 z-50 w-full sm:w-[400px] bg-[#0A0A0A] border-l border-white/15 p-6 flex flex-col justify-between overflow-y-auto">
           <div>
-            <div className="flex items-center justify-between pb-3 mb-5 border-b border-white/10">
-              <div className="flex items-center gap-2">
-                <span
-                  className="w-2 h-2 rounded-full"
-                  style={{ backgroundColor: activeDivision.accent }}
-                />
-                <span className="font-mono text-xs text-stone-300 uppercase tracking-wider">
-                  {activeDivision.name} Archive
-                </span>
+            <div className="flex items-center justify-between pb-4 mb-5 border-b border-white/15">
+              <div className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.2em] text-[#EDE9E0]/75">
+                <span className="w-2 h-2" style={{ backgroundColor: activeDivision.color }} />
+                <span>{activeDivision.name} Archive</span>
               </div>
               <button
+                type="button"
                 onClick={() => setShowDrawer(false)}
-                className="w-7 h-7 rounded-full bg-white/5 hover:bg-white/10 border border-white/10 text-stone-400 hover:text-white flex items-center justify-center cursor-pointer text-sm transition-colors"
-                title="Close drawer (Esc)"
+                aria-label="Close archive drawer"
+                className="w-9 h-9 border border-white/20 text-[#EDE9E0]/75 hover:border-[#FFD400] hover:text-[#FFD400] flex items-center justify-center cursor-pointer transition-colors"
               >
-                ×
+                <CloseIcon className="w-4 h-4" />
               </button>
             </div>
 
-            <h3 className="font-serif text-2xl text-white font-light mb-1">
+            <h2 className="font-sans text-2xl font-extrabold uppercase tracking-[-0.03em] text-[#EDE9E0] mb-1">
               {telemetry.epochTitle.split('—')[0]?.trim() || telemetry.epochTitle}
-            </h3>
-            <p className="font-mono text-xs text-amber-300/80 mb-4">
+            </h2>
+            <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#FFD400] mb-4">
               {telemetry.tagline}
             </p>
-            <p className="text-xs text-stone-300 leading-relaxed mb-6 font-sans">
+            <p className="font-sans text-xs text-[#EDE9E0]/68 leading-relaxed mb-6">
               {telemetry.description}
             </p>
 
-            {/* Scientific Parameters */}
-            <div className="mb-6 p-3.5 rounded-xl bg-white/[0.03] border border-white/10">
-              <span className="block font-mono text-[10px] text-stone-400 uppercase tracking-widest mb-2">
-                Paleo-Atmospheric Telemetry
-              </span>
-              <div className="grid grid-cols-2 gap-2 text-xs font-mono">
-                <div>
-                  <span className="text-stone-500 block text-[10px]">Surface Temp</span>
-                  <span className="text-white">{telemetry.surfaceTemp}</span>
-                </div>
-                <div>
-                  <span className="text-stone-500 block text-[10px]">Oxygen (O₂)</span>
-                  <span className="text-sky-300">{telemetry.o2Percent}</span>
-                </div>
-                <div>
-                  <span className="text-stone-500 block text-[10px]">CO₂ Level</span>
-                  <span className="text-amber-200">{telemetry.co2Ppm}</span>
-                </div>
-                <div>
-                  <span className="text-stone-500 block text-[10px]">Continents</span>
-                  <span className="text-stone-300 truncate block">{telemetry.continents}</span>
-                </div>
+            <dl className="grid grid-cols-2 gap-4 py-4 border-y border-white/12 mb-6 font-mono text-[11px]">
+              <div>
+                <dt className="text-[#EDE9E0]/45 uppercase text-[9px] tracking-[0.16em] mb-0.5">Surface Temp</dt>
+                <dd className="text-[#EDE9E0] font-bold">{telemetry.surfaceTemp}</dd>
               </div>
-            </div>
+              <div>
+                <dt className="text-[#EDE9E0]/45 uppercase text-[9px] tracking-[0.16em] mb-0.5">Oxygen (O₂)</dt>
+                <dd className="text-[#FFD400] font-bold">{telemetry.o2Percent}</dd>
+              </div>
+              <div>
+                <dt className="text-[#EDE9E0]/45 uppercase text-[9px] tracking-[0.16em] mb-0.5">CO₂ Level</dt>
+                <dd className="text-[#EDE9E0] font-bold">{telemetry.co2Ppm}</dd>
+              </div>
+              <div>
+                <dt className="text-[#EDE9E0]/45 uppercase text-[9px] tracking-[0.16em] mb-0.5">Continents</dt>
+                <dd className="text-[#EDE9E0]/80 truncate">{telemetry.continents}</dd>
+              </div>
+            </dl>
 
-            {/* Verified Museum Specimens */}
             {telemetry.linkedSpecimens && telemetry.linkedSpecimens.length > 0 && (
               <div className="mb-6">
-                <span className="block text-[10px] font-mono text-stone-400 uppercase tracking-widest mb-2.5">
-                  Verified Museum Specimens:
+                <span className="block font-mono text-[10px] text-[#EDE9E0]/50 uppercase tracking-[0.18em] mb-3">
+                  Linked Specimens
                 </span>
-                <div className="flex flex-col gap-2">
+                <div className="flex flex-col divide-y divide-white/12 border-y border-white/12">
                   {telemetry.linkedSpecimens.map((spec) => (
                     <button
                       key={spec.id}
+                      type="button"
                       onClick={() => {
                         playLaser();
                         openEntityModal(spec.id);
                       }}
-                      className="p-3 rounded-xl bg-white/5 hover:bg-amber-400/20 hover:border-amber-400/40 border border-white/10 text-left transition-all cursor-pointer flex items-center justify-between text-xs font-mono group"
+                      className="py-3.5 text-left flex items-center justify-between font-mono text-xs text-[#EDE9E0] hover:text-[#FFD400] transition-colors cursor-pointer"
                     >
-                      <span className="text-stone-200 group-hover:text-amber-300">✦ {spec.name}</span>
-                      <span className="text-[10px] text-stone-400 group-hover:text-white">Inspect 3D ↗</span>
+                      <span>{spec.name}</span>
+                      <span className="text-[10px] uppercase tracking-[0.14em] text-[#FFD400]">3D ↗</span>
                     </button>
                   ))}
                 </div>
@@ -480,10 +434,11 @@ export default function EvolutionPage() {
           </div>
 
           <button
+            type="button"
             onClick={() => setShowDrawer(false)}
-            className="w-full py-2.5 rounded-xl bg-white/5 hover:bg-white/10 text-stone-300 hover:text-white border border-white/10 font-mono text-xs uppercase tracking-wider transition-colors cursor-pointer mt-4"
+            className="w-full min-h-[46px] border border-white/25 text-[#EDE9E0] hover:border-[#FFD400] hover:text-[#FFD400] font-mono text-[11px] font-bold uppercase tracking-[0.18em] transition-colors cursor-pointer mt-4"
           >
-            Return to Earth View
+            Return to Globe
           </button>
         </aside>
       )}

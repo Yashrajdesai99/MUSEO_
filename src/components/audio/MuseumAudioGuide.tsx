@@ -257,7 +257,7 @@ export function MuseumAudioGuide({ entity }: MuseumAudioGuideProps) {
             className="px-2.5 py-1.5 bg-neutral-900 border border-neutral-700 text-[10px] text-neutral-300 hover:text-white uppercase font-bold"
             title="Toggle Curator Voice"
           >
-            {voiceGender === 'curator' ? '👨‍🏫 Dr. Hayes' : '👩‍🔬 Dr. Elena'}
+            {voiceGender === 'curator' ? 'Dr. Hayes' : 'Dr. Elena'}
           </button>
 
           {/* Speed Toggle */}

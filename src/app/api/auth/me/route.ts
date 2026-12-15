@@ -1,26 +1,19 @@
 import { NextResponse } from 'next/server';
 import { cookies } from 'next/headers';
+import { SESSION_COOKIE_NAME, verifySessionToken } from '@/lib/session';
 
 export async function GET() {
   try {
     const cookieStore = await cookies();
-    const sessionToken = cookieStore.get('museo_session');
+    const rawToken = cookieStore.get(SESSION_COOKIE_NAME)?.value;
+    const userProfile = verifySessionToken(rawToken);
 
-    if (!sessionToken || !sessionToken.value) {
+    if (!userProfile) {
       return NextResponse.json(
         { authenticated: false },
         { status: 401 }
       );
     }
-
-    // Return non-sensitive user profile data
-    const userProfile = {
-      id: 'usr_museo_01',
-      name: 'Yashraj Desai',
-      email: 'yashrajdesai044@gmail.com',
-      role: 'Chief Specimen Curator',
-      avatar: '🏛️',
-    };
 
     return NextResponse.json({
       authenticated: true,

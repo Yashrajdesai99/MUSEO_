@@ -1,46 +1,39 @@
 'use client';
 
-import { useRef, useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useParams, notFound } from 'next/navigation';
 import Link from 'next/link';
 import { Canvas } from '@react-three/fiber';
 import { getEntityBySlug, entities } from '@/data/entities';
 import { isCulturalArtifact, isFossil } from '@/types/museum';
-import { Specimen3DViewer, LightingPreset, SpecimenHotspot } from '@/components/canvas/Specimen3DViewer';
-import { ModelLoaderOverlay } from '@/components/canvas/ModelLoader';
+import { Specimen3DViewer, LightingPreset } from '@/components/canvas/Specimen3DViewer';
 import { MuseumAudioGuide } from '@/components/audio/MuseumAudioGuide';
 import { ArchivalCertificateModal } from '@/components/certificate/ArchivalCertificateModal';
 import { useAppStore } from '@/stores/useAppStore';
 import { useCollectorStore } from '@/stores/useCollectorStore';
 import { useGlobalSound } from '@/hooks/useGlobalSound';
-import { gsap, useGSAP } from '@/lib/gsap';
+import { getMuseumProvenance } from '@/utils/museumLinks';
+import { ArrowUpRightIcon } from '@/components/landing/LandingIcons';
 
 export default function EntityPage() {
   const params = useParams();
   const slug = params?.slug as string;
   const entity = getEntityBySlug(slug);
-  const pageRef = useRef<HTMLElement>(null);
   const canvasContainerRef = useRef<HTMLDivElement>(null);
 
-  const {
-    playClick,
-    playStamp,
-    playBookmark,
-    playMintCert,
-  } = useGlobalSound();
-
+  const { playClick, playStamp, playBookmark, playMintCert } = useGlobalSound();
   const [lightingPreset, setLightingPreset] = useState<LightingPreset>('museum');
   const [wireframe, setWireframe] = useState(false);
 
-  // Collector Store integration
+  const [mounted, setMounted] = useState(false);
   const { stamps, toggleStamp, init: initCollector } = useCollectorStore();
-  const collectedStamp = entity ? stamps.includes(entity.id) : false;
+  const collectedStamp = mounted && entity ? stamps.includes(entity.id) : false;
 
   useEffect(() => {
+    setMounted(true);
     initCollector();
   }, [initCollector]);
 
-  // Certificate Modal State
   const [isCertOpen, setIsCertOpen] = useState(false);
   const [snapshotDataUrl, setSnapshotDataUrl] = useState<string | null>(null);
 
@@ -50,11 +43,8 @@ export default function EntityPage() {
   const handleCollectStamp = () => {
     if (!entity) return;
     const isNowStamped = toggleStamp(entity.id);
-    if (isNowStamped) {
-      playStamp();
-    } else {
-      playBookmark();
-    }
+    if (isNowStamped) playStamp();
+    else playBookmark();
   };
 
   const handleOpenCertificate = () => {
@@ -62,8 +52,7 @@ export default function EntityPage() {
     try {
       const canvas = canvasContainerRef.current?.querySelector('canvas');
       if (canvas) {
-        const dataUrl = canvas.toDataURL('image/png');
-        setSnapshotDataUrl(dataUrl);
+        setSnapshotDataUrl(canvas.toDataURL('image/png'));
       }
     } catch (err) {
       console.warn('Canvas snapshot error:', err);
@@ -71,42 +60,16 @@ export default function EntityPage() {
     setIsCertOpen(true);
   };
 
-  useGSAP(
-    () => {
-      if (!entity) return;
-
-      const tl = gsap.timeline({ defaults: { ease: 'power3.out' } });
-
-      tl.fromTo(
-        '.detail-viewer',
-        { opacity: 0, scale: 0.98 },
-        { opacity: 1, scale: 1, duration: 0.7, ease: 'power2.out' }
-      )
-        .fromTo('.detail-back', { opacity: 0, x: -20 }, { opacity: 1, x: 0, duration: 0.4 }, 0.15)
-        .fromTo('.detail-badge', { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.4 }, 0.25)
-        .fromTo(
-          '.detail-name',
-          { opacity: 0, y: 20 },
-          { opacity: 1, y: 0, duration: 0.5 },
-          0.35
-        )
-        .fromTo('.detail-significance', { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.4 }, 0.45)
-        .fromTo('.detail-audio', { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.4 }, 0.55)
-        .fromTo(
-          '.detail-section',
-          { opacity: 0, y: 20 },
-          { opacity: 1, y: 0, duration: 0.5, stagger: 0.1 },
-          0.65
-        );
-    },
-    { scope: pageRef, dependencies: [slug] }
-  );
-
   if (!entity) {
     notFound();
   }
 
-  // Related specimens in same era or category
+  const provenance = getMuseumProvenance(entity.currentLocation, entity.id);
+  const discovererName = isFossil(entity) ? entity.excavatedBy : entity.discoverer;
+  const discoverySite =
+    entity.placeOfDiscovery || (isCulturalArtifact(entity) ? entity.origin : undefined) || 'Archival field locality';
+  const discoveryYear = entity.discoveryDate || 'Historical archive';
+
   const related = entities
     .filter(
       (e) =>
@@ -116,70 +79,77 @@ export default function EntityPage() {
     )
     .slice(0, 3);
 
+  const ageDisplay =
+    entity.yearsAgo > 1_000_000
+      ? `${(entity.yearsAgo / 1_000_000).toFixed(1)} million years ago`
+      : `${entity.yearsAgo.toLocaleString()} years ago`;
+
+  const museumMapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
+    `${provenance.institutionName} ${provenance.cityCountry}`
+  )}`;
+  const siteMapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(discoverySite)}`;
+
   return (
-    <main
-      ref={pageRef}
-      className="min-h-screen bg-[#f5f0e8] text-[#1a1a1a] font-space flex flex-col lg:flex-row pt-[72px] selection:bg-yellow-200 selection:text-black"
-    >
-      {/* ─── LEFT COLUMN: HARDWARE 3D STUDIO VIEWER ─── */}
-      <div
-        className="detail-viewer w-full lg:w-1/2 h-[60vh] lg:h-[calc(100vh-72px)] lg:sticky lg:top-[72px] bg-[#0d0d0d] text-white relative border-b-3 lg:border-b-0 lg:border-r-3 border-black flex flex-col justify-between p-6 lg:p-8"
-        style={{ opacity: 0 }}
-      >
-        {/* Top Controls Toolbar */}
-        <div className="flex flex-wrap items-center justify-between gap-3 z-10">
+    <main className="min-h-screen bg-[#EDE9E0] text-[#0A0A0A] flex flex-col lg:flex-row pt-16 md:pt-[72px]">
+      {/* Left Sticky 3D Darkroom Chamber */}
+      <div className="w-full lg:w-1/2 h-[60vh] lg:h-[calc(100vh-72px)] lg:sticky lg:top-[72px] bg-[#0A0A0A] text-[#EDE9E0] relative border-b lg:border-b-0 lg:border-r border-white/15 flex flex-col justify-between p-5 sm:p-8">
+        {/* Top Controls Rail */}
+        <div className="relative z-10 flex flex-wrap items-center justify-between gap-3">
           <Link
             href="/museum"
             onClick={() => playClick()}
-            className="detail-back text-xs font-mono font-bold uppercase tracking-wider text-black bg-[#ffd700] hover:bg-white hover:text-black flex items-center gap-2 transition-all px-3 py-1.5 border-2 border-black shadow-[2px_2px_0px_#000]"
+            className="inline-flex items-center gap-2 min-h-[44px] px-4 border border-white/25 bg-[#0A0A0A]/85 text-[#EDE9E0] hover:border-[#FFD400] hover:text-[#FFD400] font-mono text-[10px] font-bold uppercase tracking-[0.18em] transition-colors"
           >
-            ← Museum Gallery
+            <span>← Collection</span>
           </Link>
 
-          {/* 3D Mode & Lighting Preset Switcher */}
-          <div className="flex flex-wrap items-center gap-1.5 bg-black/95 p-1.5 border-2 border-neutral-700 font-mono text-[10px] shadow-[3px_3px_0px_#000]">
+          <div className="flex items-center border border-white/20 bg-[#0A0A0A]/90 divide-x divide-white/20 font-mono text-[10px]">
             {(['museum', 'dramatic'] as const).map((preset) => (
               <button
                 key={preset}
+                type="button"
                 onClick={() => {
                   playClick();
                   setLightingPreset(preset);
                 }}
-                className={`px-2.5 py-1 capitalize font-bold transition-colors cursor-pointer border border-transparent ${
+                aria-pressed={lightingPreset === preset}
+                className={`min-h-[44px] px-3 uppercase tracking-[0.14em] transition-colors cursor-pointer ${
                   lightingPreset === preset
-                    ? 'bg-[#ffd700] text-black border-black shadow-[1px_1px_0px_#000]'
-                    : 'text-neutral-300 hover:text-white hover:bg-neutral-800'
+                    ? 'bg-[#FFD400] text-[#0A0A0A] font-bold'
+                    : 'text-[#EDE9E0]/75 hover:bg-white/10'
                 }`}
-                title={`Switch to ${preset} lighting pass`}
               >
                 {preset}
               </button>
             ))}
 
-            <span className="w-[1px] h-4 bg-neutral-700 mx-1" />
-
-            {/* Wireframe Mesh Toggle */}
             <button
+              type="button"
               onClick={() => {
                 playClick();
-                setWireframe(!wireframe);
+                setWireframe((w) => !w);
               }}
-              className={`px-2 py-1 font-bold transition-colors cursor-pointer border border-black ${
-                wireframe ? 'bg-amber-400 text-black shadow-[1px_1px_0px_#000]' : 'text-neutral-400 hover:text-white border-transparent'
+              aria-pressed={wireframe}
+              className={`min-h-[44px] px-3 uppercase tracking-[0.14em] transition-colors cursor-pointer ${
+                wireframe
+                  ? 'bg-[#EDE9E0] text-[#0A0A0A] font-bold'
+                  : 'text-[#EDE9E0]/75 hover:bg-white/10'
               }`}
-              title="Toggle Wireframe Polygonal Mesh"
             >
-              {wireframe ? '🕸️ Wire ON' : '🕸️ Wire'}
+              Wireframe
             </button>
           </div>
         </div>
 
-        {/* 3D Canvas Viewport Container */}
-        <div ref={canvasContainerRef} data-lenis-prevent className="absolute inset-0 cursor-grab active:cursor-grabbing">
-          <ModelLoaderOverlay label={`INITIALIZING ${entity.name.toUpperCase()}...`} theme="dark" />
+        {/* Interactive 3D Viewport */}
+        <div
+          ref={canvasContainerRef}
+          data-lenis-prevent
+          className="absolute inset-0 cursor-grab active:cursor-grabbing"
+        >
           <Canvas
             camera={{ position: [0, 0, 4.5], fov: 45 }}
-            dpr={isHighQ ? [1, 1.25] : [1, 1]}
+            dpr={isHighQ ? [1, 1.5] : [1, 1]}
             performance={{ min: 0.5 }}
             gl={{
               alpha: true,
@@ -198,257 +168,374 @@ export default function EntityPage() {
               showLaserPlane={false}
               showCaliper={false}
               showAnnotations={false}
-              enablePostprocessing={isHighQ && lightingPreset === 'dramatic'}
+              enablePostprocessing={false}
             />
           </Canvas>
         </div>
 
-        {/* Bottom Status Overlay */}
-        <div className="relative z-10 flex flex-wrap items-center justify-between gap-2 text-[10px] font-mono text-neutral-400 pointer-events-none mt-auto pt-4 bg-gradient-to-t from-black/80 via-black/40 to-transparent">
-          <div>
-            Pass: <strong className="text-yellow-400 uppercase">{lightingPreset}</strong> • Drag to orbit • Scroll to zoom
-          </div>
+        {/* Bottom Status Bar */}
+        <div className="relative z-10 flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-white/12 font-mono text-[10px] uppercase tracking-[0.16em] text-[#EDE9E0]/65 pointer-events-none">
+          <span>
+            Pass: <strong className="text-[#FFD400]">{lightingPreset}</strong> · Drag to orbit · Scroll to zoom
+          </span>
           <Link
             href={`/compare?item1=${entity.id}`}
             onClick={() => playClick()}
-            className="pointer-events-auto bg-[#0055ff] hover:bg-white text-white hover:text-black px-3 py-1 font-bold border-2 border-black uppercase transition-colors shadow-[2px_2px_0px_#000]"
+            className="pointer-events-auto inline-flex items-center gap-1.5 min-h-[44px] px-4 bg-[#FFD400] text-[#0A0A0A] hover:bg-[#EDE9E0] font-bold transition-colors"
           >
-            Compare in Chrono Lab ⚖️
+            <span>Compare 3D</span>
+            <ArrowUpRightIcon className="w-3.5 h-3.5" />
           </Link>
         </div>
       </div>
 
-      {/* ─── RIGHT COLUMN: METADATA & DATA LAYER RECORD ─── */}
-      <div className="w-full lg:w-1/2 min-h-screen p-6 md:p-10 lg:p-14">
-        <div className="max-w-xl mx-auto lg:mx-0">
-          {/* Header Badges & Actions */}
-          <div className="detail-badge flex flex-wrap items-center justify-between gap-3 mb-4" style={{ opacity: 0 }}>
-            <div className="flex items-center gap-2">
-              <span className="px-3 py-1 bg-black text-[#ffd700] font-bold border-2 border-black text-xs font-mono uppercase shadow-[3px_3px_0px_#000]">
+      {/* Right Warm Museum Paper Complete Field Dossier */}
+      <div className="w-full lg:w-1/2 min-h-screen px-5 sm:px-8 lg:px-14 py-12 sm:py-16">
+        <div className="max-w-2xl mx-auto lg:mx-0">
+          {/* Meta Header & Passport Actions */}
+          <div className="flex flex-wrap items-center justify-between gap-3 pb-6 border-b border-[#0A0A0A]/20 mb-8">
+            <div className="flex flex-wrap items-center gap-2 font-mono text-[10px] uppercase tracking-[0.2em]">
+              <span className="bg-[#0A0A0A] text-[#FFD400] px-2.5 py-1 font-bold">
                 {entity.periodLabel}
               </span>
-              <span className="text-xs font-mono font-bold uppercase tracking-widest text-neutral-700 bg-neutral-200 px-2.5 py-1 border-2 border-black shadow-[2px_2px_0px_#000]">
-                {entity.category}
-              </span>
+              <span className="text-[#0A0A0A]/75 font-bold">{entity.category}</span>
+              <span className="text-[#0A0A0A]/50 tabular-nums">· {provenance.catalogId}</span>
             </div>
 
-            {/* Passport Stamp & Certificate Actions */}
             <div className="flex items-center gap-2">
               <button
+                type="button"
                 onClick={handleOpenCertificate}
-                className="px-3 py-1 bg-[#ffd700] hover:bg-white text-black font-bold uppercase transition-all border-2 border-black shadow-[2px_2px_0px_#000] cursor-pointer flex items-center gap-1 text-xs font-mono"
-                title="Mint Official Curatorial Certificate"
+                className="min-h-[44px] px-4 border border-[#0A0A0A]/30 text-[#0A0A0A] hover:bg-[#0A0A0A] hover:text-[#EDE9E0] font-mono text-[10px] font-bold uppercase tracking-[0.14em] transition-colors cursor-pointer"
               >
-                <span>📜 Mint Certificate</span>
+                Certificate
               </button>
 
               <button
+                type="button"
                 onClick={handleCollectStamp}
-                className={`px-3 py-1 font-mono text-xs font-bold uppercase border-2 border-black shadow-[2px_2px_0px_#000] transition-all flex items-center gap-1.5 cursor-pointer ${
+                className={`min-h-[44px] px-4 border font-mono text-[10px] font-bold uppercase tracking-[0.14em] transition-colors cursor-pointer ${
                   collectedStamp
-                    ? 'bg-[#ffd700] text-black hover:bg-yellow-300'
-                    : 'bg-white hover:bg-[#ffd700] text-black'
+                    ? 'bg-[#FFD400] border-[#0A0A0A] text-[#0A0A0A]'
+                    : 'bg-[#0A0A0A] border-[#0A0A0A] text-[#EDE9E0] hover:bg-[#FFD400] hover:text-[#0A0A0A]'
                 }`}
-                title={collectedStamp ? 'Click to toggle passport stamp' : 'Add to your curator collection'}
               >
-                <span>{collectedStamp ? '✓ Stamped in Passport' : '✦ Stamp Passport'}</span>
+                {collectedStamp ? 'Stamped' : 'Stamp Passport'}
               </button>
-
-              {collectedStamp && (
-                <Link
-                  href="/profile"
-                  className="px-2.5 py-1 bg-black text-[#ffd700] hover:bg-neutral-800 font-mono text-xs font-bold uppercase border-2 border-black shadow-[2px_2px_0px_#000] transition-all flex items-center gap-1"
-                  title="Open Curator Passport to view collection"
-                >
-                  <span>Passport ↗</span>
-                </Link>
-              )}
             </div>
           </div>
 
-          <h1
-            className="detail-name text-3xl sm:text-4xl lg:text-5xl font-extrabold font-outfit text-black mb-3 tracking-tight"
-            style={{ opacity: 0 }}
-          >
+          <h1 className="font-sans text-4xl sm:text-5xl font-extrabold uppercase tracking-[-0.045em] leading-[0.94] text-[#0A0A0A] mb-3">
             {entity.name}
           </h1>
 
-          <div className="detail-badge font-mono text-xs text-neutral-600 mb-6 font-bold flex flex-wrap gap-x-4 gap-y-1">
-            <span className="text-black font-extrabold">
-              {entity.yearsAgo > 1000000
-                ? `${(entity.yearsAgo / 1000000).toFixed(1)} Million Years Ago`
-                : `${entity.yearsAgo.toLocaleString()} Years Ago`}
-            </span>
-            <span>•</span>
-            <span>📍 {entity.currentLocation}</span>
-          </div>
+          {entity.hook && (
+            <p className="font-sans text-base sm:text-lg font-semibold text-[#0A0A0A]/88 mb-6 leading-snug">
+              {entity.hook}
+            </p>
+          )}
 
-          <p
-            className="detail-significance text-base leading-relaxed text-neutral-800 font-space mb-8 font-medium"
-            style={{ opacity: 0 }}
-          >
-            {entity.significance}
-          </p>
+          {/* At-a-Glance Field Dossier Strip (Location / Discoverer / Date / Museum) */}
+          <dl className="grid grid-cols-1 sm:grid-cols-2 border border-[#0A0A0A]/25 bg-white/55 divide-y sm:divide-y-0 sm:gap-px sm:bg-[#0A0A0A]/20 mb-8">
+            <div className="bg-[#EDE9E0] p-4">
+              <dt className="font-mono text-[10px] font-bold uppercase tracking-[0.18em] text-[#0A0A0A]/58 mb-1">
+                Where Found (Discovery Site)
+              </dt>
+              <dd className="font-sans text-sm font-bold text-[#0A0A0A] leading-snug">
+                {discoverySite}
+              </dd>
+            </div>
+            <div className="bg-[#EDE9E0] p-4">
+              <dt className="font-mono text-[10px] font-bold uppercase tracking-[0.18em] text-[#0A0A0A]/58 mb-1">
+                {isFossil(entity) ? 'Excavated / Discovered By' : 'Discovered By'}
+              </dt>
+              <dd className="font-sans text-sm font-bold text-[#0A0A0A] leading-snug">
+                {discovererName || 'Historical museum archive'}
+              </dd>
+            </div>
+            <div className="bg-[#EDE9E0] p-4">
+              <dt className="font-mono text-[10px] font-bold uppercase tracking-[0.18em] text-[#0A0A0A]/58 mb-1">
+                When Discovered
+              </dt>
+              <dd className="font-mono text-xs font-bold text-[#0A0A0A] tabular-nums">
+                {discoveryYear}
+              </dd>
+            </div>
+            <div className="bg-[#EDE9E0] p-4">
+              <dt className="font-mono text-[10px] font-bold uppercase tracking-[0.18em] text-[#0A0A0A]/58 mb-1">
+                Real Location Today
+              </dt>
+              <dd className="font-sans text-sm font-bold text-[#0A0A0A] leading-snug">
+                {provenance.institutionName} ({provenance.cityCountry})
+              </dd>
+            </div>
+          </dl>
 
-          {/* AI Audio Curator Interactive Bar */}
-          <div className="detail-audio mb-8" style={{ opacity: 0 }}>
+          {/* Audio Guide */}
+          <div className="mb-10">
             <MuseumAudioGuide entity={entity} />
           </div>
 
-          <div className="space-y-6">
-            {/* General Attributes Dossier */}
-            <div
-              className="detail-section bg-white p-6 border-3 border-black shadow-[6px_6px_0px_#000]"
-              style={{ opacity: 0 }}
-            >
-              <h3 className="text-xs font-mono font-bold uppercase tracking-widest text-black mb-4 border-b-2 border-black pb-2 flex items-center justify-between">
-                <span>General Specimen Data</span>
-                <span className="text-neutral-500 font-normal">Catalog Record: #{entity.id}</span>
-              </h3>
-              <dl className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs font-mono">
-                <div>
-                  <dt className="text-neutral-500 font-bold uppercase mb-0.5">Age Timeline</dt>
-                  <dd className="text-black font-bold">
-                    {entity.yearsAgo > 1000000
-                      ? `${(entity.yearsAgo / 1000000).toFixed(1)} Million Years Ago`
-                      : `${entity.yearsAgo.toLocaleString()} Years Ago`}
-                  </dd>
-                </div>
-                <div>
-                  <dt className="text-neutral-500 font-bold uppercase mb-0.5">Current Location</dt>
-                  <dd className="text-black font-bold">{entity.currentLocation}</dd>
-                </div>
-                {entity.material && (
-                  <div>
-                    <dt className="text-neutral-500 font-bold uppercase mb-0.5">Material Composition</dt>
-                    <dd className="text-black font-bold">{entity.material}</dd>
-                  </div>
-                )}
-                {entity.dimensions && (
-                  <div>
-                    <dt className="text-neutral-500 font-bold uppercase mb-0.5">Physical Dimensions</dt>
-                    <dd className="text-black font-bold">{entity.dimensions}</dd>
-                  </div>
-                )}
-                {entity.condition && (
-                  <div>
-                    <dt className="text-neutral-500 font-bold uppercase mb-0.5">Preservation Condition</dt>
-                    <dd className="text-emerald-800 font-bold">{entity.condition}</dd>
-                  </div>
-                )}
-              </dl>
-            </div>
-
-            {/* Fossil Attributes */}
-            {isFossil(entity) && (
-              <div
-                className="detail-section bg-[#ffd700] p-6 border-3 border-black shadow-[6px_6px_0px_#000]"
-                style={{ opacity: 0 }}
-              >
-                <h3 className="text-xs font-mono font-bold uppercase tracking-widest text-black mb-4 border-b-2 border-black pb-2">
-                  Paleontological Record
-                </h3>
-                <dl className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs font-mono">
-                  <div>
-                    <dt className="text-black/70 font-bold uppercase mb-0.5">Species Name</dt>
-                    <dd className="text-black font-bold italic">{entity.species}</dd>
-                  </div>
-                  <div>
-                    <dt className="text-black/70 font-bold uppercase mb-0.5">Geological Period</dt>
-                    <dd className="text-black font-bold">{entity.geologicalPeriod}</dd>
-                  </div>
-                  {entity.placeOfDiscovery && (
-                    <div className="sm:col-span-2">
-                      <dt className="text-black/70 font-bold uppercase mb-0.5">Discovery Site</dt>
-                      <dd className="text-black font-bold">{entity.placeOfDiscovery}</dd>
-                    </div>
-                  )}
-                  {entity.excavatedBy && (
-                    <div>
-                      <dt className="text-black/70 font-bold uppercase mb-0.5">Excavator / Paleontologist</dt>
-                      <dd className="text-black font-bold">{entity.excavatedBy}</dd>
-                    </div>
-                  )}
-                  {entity.discoveryDate && (
-                    <div>
-                      <dt className="text-black/70 font-bold uppercase mb-0.5">Discovery Year</dt>
-                      <dd className="text-black font-bold">{entity.discoveryDate}</dd>
-                    </div>
-                  )}
-                </dl>
-              </div>
+          {/* Full Story & Historical Context */}
+          <section className="py-8 border-t border-[#0A0A0A]/20">
+            <h2 className="font-mono text-[10px] font-bold uppercase tracking-[0.22em] text-[#0A0A0A]/62 mb-4">
+              The Full Story &amp; Historical Significance
+            </h2>
+            <p className="font-sans text-base leading-relaxed text-[#0A0A0A]/86 mb-4">
+              {entity.story || entity.significance}
+            </p>
+            {entity.story && entity.significance && entity.significance !== entity.story && (
+              <p className="font-sans text-sm leading-relaxed text-[#0A0A0A]/72 border-l-2 border-[#0A0A0A]/30 pl-4">
+                {entity.significance}
+              </p>
             )}
+          </section>
 
-            {/* Cultural Artifact Attributes */}
-            {isCulturalArtifact(entity) && (
-              <div
-                className="detail-section bg-cyan-400 p-6 border-3 border-black shadow-[6px_6px_0px_#000]"
-                style={{ opacity: 0 }}
-              >
-                <h3 className="text-xs font-mono font-bold uppercase tracking-widest text-black mb-4 border-b-2 border-black pb-2">
-                  Archaeological & Cultural Record
-                </h3>
-                <dl className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs font-mono">
-                  <div>
-                    <dt className="text-black/70 font-bold uppercase mb-0.5">Civilization / Origin</dt>
-                    <dd className="text-black font-bold">{entity.origin}</dd>
-                  </div>
-                  <div>
-                    <dt className="text-black/70 font-bold uppercase mb-0.5">Artisan / Creator</dt>
-                    <dd className="text-black font-bold">{entity.creator}</dd>
-                  </div>
-                  {entity.commissionedBy && (
-                    <div className="sm:col-span-2">
-                      <dt className="text-black/70 font-bold uppercase mb-0.5">Commissioned By</dt>
-                      <dd className="text-black font-bold">{entity.commissionedBy}</dd>
-                    </div>
-                  )}
-                  {entity.discoverer && (
-                    <div>
-                      <dt className="text-black/70 font-bold uppercase mb-0.5">Discoverer</dt>
-                      <dd className="text-black font-bold">{entity.discoverer}</dd>
-                    </div>
-                  )}
-                  {entity.placeOfDiscovery && (
-                    <div>
-                      <dt className="text-black/70 font-bold uppercase mb-0.5">Excavation Site</dt>
-                      <dd className="text-black font-bold">{entity.placeOfDiscovery}</dd>
-                    </div>
-                  )}
-                </dl>
+          {/* What You Have To Know — Key Verified Facts + Why It Matters */}
+          {((entity.facts && entity.facts.length > 0) || entity.whyItMatters) && (
+            <section className="py-8 border-t border-[#0A0A0A]/20">
+              <div className="flex items-center gap-2 font-mono text-[10px] font-bold uppercase tracking-[0.22em] text-[#0A0A0A] mb-5">
+                <span className="w-2 h-2 bg-[#FFD400] border border-[#0A0A0A]" />
+                <span>What You Have To Know</span>
               </div>
-            )}
 
-            {/* Related Specimens Cross-Links */}
-            {related.length > 0 && (
-              <div className="detail-section pt-4" style={{ opacity: 0 }}>
-                <h4 className="text-xs font-mono font-bold uppercase tracking-widest text-black mb-3">
-                  Chronologically Adjacent Specimens
-                </h4>
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                  {related.map((rel) => (
-                    <Link
-                      key={rel.id}
-                      href={`/museum/${rel.id}`}
-                      onClick={() => playClick()}
-                      className="p-3.5 bg-white hover:bg-[#ffd700] border-2 border-black font-mono text-xs shadow-[3px_3px_0px_#000] hover:shadow-[1px_1px_0px_#000] transition-all block group"
+              {entity.facts && entity.facts.length > 0 && (
+                <ol className="space-y-3 mb-6">
+                  {entity.facts.map((fact, idx) => (
+                    <li
+                      key={idx}
+                      className="flex items-start gap-4 p-4 border border-[#0A0A0A]/18 bg-white/50"
                     >
-                      <span className="block font-bold truncate text-black group-hover:text-black">
-                        {rel.name}
+                      <span className="font-mono text-xs font-bold text-[#0A0A0A] bg-[#FFD400] px-2 py-0.5 tabular-nums shrink-0">
+                        {String(idx + 1).padStart(2, '0')}
                       </span>
-                      <span className="block text-[10px] text-neutral-600 group-hover:text-black mt-1 font-semibold">
-                        {rel.periodLabel}
+                      <span className="font-sans text-sm font-medium leading-relaxed text-[#0A0A0A]/88">
+                        {fact}
                       </span>
-                    </Link>
+                    </li>
                   ))}
+                </ol>
+              )}
+
+              {entity.whyItMatters && (
+                <div className="bg-[#0A0A0A] text-[#EDE9E0] p-5 sm:p-6 border border-[#0A0A0A]">
+                  <span className="block font-mono text-[10px] font-bold uppercase tracking-[0.2em] text-[#FFD400] mb-2">
+                    Why It Matters Today
+                  </span>
+                  <p className="font-sans text-sm sm:text-base leading-relaxed text-[#EDE9E0]/92">
+                    {entity.whyItMatters}
+                  </p>
+                </div>
+              )}
+            </section>
+          )}
+
+          {/* Real Location & Museum Access Card */}
+          <section className="py-8 border-t border-[#0A0A0A]/20">
+            <h2 className="font-mono text-[10px] font-bold uppercase tracking-[0.22em] text-[#0A0A0A]/62 mb-5">
+              Real Location, Museum Vault &amp; Access
+            </h2>
+            <div className="border border-[#0A0A0A]/25 bg-white/50 p-5 sm:p-6 space-y-5">
+              <div className="flex flex-wrap items-start justify-between gap-3">
+                <div>
+                  <span className="block font-sans text-lg font-extrabold uppercase tracking-[-0.02em] text-[#0A0A0A]">
+                    {provenance.institutionName}
+                  </span>
+                  <span className="block font-mono text-[11px] uppercase tracking-[0.14em] text-[#0A0A0A]/65 mt-1">
+                    {provenance.cityCountry} · {provenance.curatorialTier}
+                  </span>
+                </div>
+                <span className="font-mono text-[10px] font-bold uppercase tracking-[0.14em] bg-[#0A0A0A] text-[#FFD400] px-2.5 py-1 tabular-nums">
+                  {provenance.catalogId}
+                </span>
+              </div>
+
+              <div className="pt-4 border-t border-[#0A0A0A]/15 grid grid-cols-1 sm:grid-cols-2 gap-4 font-mono text-xs">
+                <div>
+                  <span className="block text-[10px] uppercase tracking-[0.16em] text-[#0A0A0A]/55 mb-1">
+                    Department / Gallery
+                  </span>
+                  <span className="text-[#0A0A0A] font-bold">{provenance.archiveSection}</span>
+                </div>
+                <div>
+                  <span className="block text-[10px] uppercase tracking-[0.16em] text-[#0A0A0A]/55 mb-1">
+                    Recorded Find Spot
+                  </span>
+                  <span className="text-[#0A0A0A] font-bold">{discoverySite}</span>
                 </div>
               </div>
+
+              <div className="pt-2 flex flex-wrap gap-2">
+                <a
+                  href={provenance.officialUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 min-h-[44px] px-4 bg-[#0A0A0A] text-[#FFD400] hover:bg-[#FFD400] hover:text-[#0A0A0A] border border-[#0A0A0A] font-mono text-[10px] font-bold uppercase tracking-[0.16em] transition-colors"
+                >
+                  <span>Official {provenance.shortName}</span>
+                  <ArrowUpRightIcon className="w-3.5 h-3.5" />
+                </a>
+                <a
+                  href={museumMapsUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 min-h-[44px] px-4 border border-[#0A0A0A]/30 text-[#0A0A0A] hover:bg-[#0A0A0A] hover:text-[#EDE9E0] font-mono text-[10px] font-bold uppercase tracking-[0.14em] transition-colors"
+                >
+                  <span>Museum Map</span>
+                  <ArrowUpRightIcon className="w-3.5 h-3.5" />
+                </a>
+                <a
+                  href={siteMapsUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 min-h-[44px] px-4 border border-[#0A0A0A]/30 text-[#0A0A0A] hover:bg-[#0A0A0A] hover:text-[#EDE9E0] font-mono text-[10px] font-bold uppercase tracking-[0.14em] transition-colors"
+                >
+                  <span>Discovery Site Map</span>
+                  <ArrowUpRightIcon className="w-3.5 h-3.5" />
+                </a>
+              </div>
+            </div>
+          </section>
+
+          {/* Technical Catalog & Provenance Metadata */}
+          <section className="py-8 border-t border-[#0A0A0A]/20">
+            <div className="flex items-center justify-between font-mono text-[10px] font-bold uppercase tracking-[0.2em] text-[#0A0A0A]/58 mb-5">
+              <span>Catalog Specification</span>
+              <span className="tabular-nums">#{entity.id}</span>
+            </div>
+            <dl className="grid grid-cols-1 sm:grid-cols-2 gap-6 font-mono text-xs">
+              <div>
+                <dt className="text-[10px] uppercase tracking-[0.16em] text-[#0A0A0A]/55 mb-1">Age</dt>
+                <dd className="text-[#0A0A0A] font-bold tabular-nums">
+                  {entity.ageMa ? `${entity.ageMa} Ma (${ageDisplay})` : ageDisplay}
+                </dd>
+              </div>
+              {entity.material && (
+                <div>
+                  <dt className="text-[10px] uppercase tracking-[0.16em] text-[#0A0A0A]/55 mb-1">Material</dt>
+                  <dd className="text-[#0A0A0A] font-bold">{entity.material}</dd>
+                </div>
+              )}
+              {entity.dimensions && (
+                <div>
+                  <dt className="text-[10px] uppercase tracking-[0.16em] text-[#0A0A0A]/55 mb-1">Dimensions</dt>
+                  <dd className="text-[#0A0A0A] font-bold tabular-nums">{entity.dimensions}</dd>
+                </div>
+              )}
+              {entity.condition && (
+                <div>
+                  <dt className="text-[10px] uppercase tracking-[0.16em] text-[#0A0A0A]/55 mb-1">Condition</dt>
+                  <dd className="text-[#0A0A0A] font-bold">{entity.condition}</dd>
+                </div>
+              )}
+              {entity.authenticity && (
+                <div>
+                  <dt className="text-[10px] uppercase tracking-[0.16em] text-[#0A0A0A]/55 mb-1">Authenticity</dt>
+                  <dd className="text-[#0A0A0A] font-bold">{entity.authenticity}</dd>
+                </div>
+              )}
+              {isFossil(entity) && (
+                <>
+                  <div>
+                    <dt className="text-[10px] uppercase tracking-[0.16em] text-[#0A0A0A]/55 mb-1">Species</dt>
+                    <dd className="text-[#0A0A0A] font-bold italic">{entity.species}</dd>
+                  </div>
+                  <div>
+                    <dt className="text-[10px] uppercase tracking-[0.16em] text-[#0A0A0A]/55 mb-1">Geological Period</dt>
+                    <dd className="text-[#0A0A0A] font-bold">{entity.geologicalPeriod}</dd>
+                  </div>
+                </>
+              )}
+              {isCulturalArtifact(entity) && (
+                <>
+                  {entity.origin && (
+                    <div>
+                      <dt className="text-[10px] uppercase tracking-[0.16em] text-[#0A0A0A]/55 mb-1">Culture / Origin</dt>
+                      <dd className="text-[#0A0A0A] font-bold">{entity.origin}</dd>
+                    </div>
+                  )}
+                  {entity.creator && (
+                    <div>
+                      <dt className="text-[10px] uppercase tracking-[0.16em] text-[#0A0A0A]/55 mb-1">Creator / Artisans</dt>
+                      <dd className="text-[#0A0A0A] font-bold">{entity.creator}</dd>
+                    </div>
+                  )}
+                  {entity.commissionedBy && (
+                    <div>
+                      <dt className="text-[10px] uppercase tracking-[0.16em] text-[#0A0A0A]/55 mb-1">Commissioned By</dt>
+                      <dd className="text-[#0A0A0A] font-bold">{entity.commissionedBy}</dd>
+                    </div>
+                  )}
+                  {entity.originalOwner && (
+                    <div>
+                      <dt className="text-[10px] uppercase tracking-[0.16em] text-[#0A0A0A]/55 mb-1">Original Owner</dt>
+                      <dd className="text-[#0A0A0A] font-bold">{entity.originalOwner}</dd>
+                    </div>
+                  )}
+                </>
+              )}
+              {entity.provenance && (
+                <div className="sm:col-span-2">
+                  <dt className="text-[10px] uppercase tracking-[0.16em] text-[#0A0A0A]/55 mb-1">Provenance Notes</dt>
+                  <dd className="text-[#0A0A0A] font-bold leading-relaxed">{entity.provenance}</dd>
+                </div>
+              )}
+              {entity.source && (
+                <div className="sm:col-span-2">
+                  <dt className="text-[10px] uppercase tracking-[0.16em] text-[#0A0A0A]/55 mb-1">Verified Source</dt>
+                  <dd className="text-[#0A0A0A] font-bold">{entity.source}</dd>
+                </div>
+              )}
+              {entity.license && (
+                <div className="sm:col-span-2">
+                  <dt className="text-[10px] uppercase tracking-[0.16em] text-[#0A0A0A]/55 mb-1">Archive License</dt>
+                  <dd className="text-[#0A0A0A] font-bold">{entity.license}</dd>
+                </div>
+              )}
+            </dl>
+
+            {entity.references && entity.references.length > 0 && (
+              <div className="mt-6 pt-5 border-t border-[#0A0A0A]/15">
+                <h3 className="font-mono text-[10px] font-bold uppercase tracking-[0.18em] text-[#0A0A0A]/58 mb-2.5">
+                  References &amp; Literature
+                </h3>
+                <ul className="space-y-1.5 font-mono text-[11px] text-[#0A0A0A]/78">
+                  {entity.references.map((ref) => (
+                    <li key={ref}>— {ref}</li>
+                  ))}
+                </ul>
+              </div>
             )}
-          </div>
+          </section>
+
+          {/* Related Specimens */}
+          {related.length > 0 && (
+            <section className="py-8 border-t border-[#0A0A0A]/20">
+              <h2 className="font-mono text-[10px] font-bold uppercase tracking-[0.2em] text-[#0A0A0A]/58 mb-5">
+                Adjacent Records
+              </h2>
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                {related.map((rel) => (
+                  <Link
+                    key={rel.id}
+                    href={`/museum/${rel.id}`}
+                    onClick={() => playClick()}
+                    className="group p-4 border border-[#0A0A0A]/20 hover:bg-[#0A0A0A] hover:text-[#EDE9E0] transition-colors flex flex-col justify-between gap-2 min-h-[88px]"
+                  >
+                    <span className="font-sans text-sm font-extrabold uppercase tracking-tight leading-snug line-clamp-2 group-hover:text-[#FFD400]">
+                      {rel.name}
+                    </span>
+                    <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#0A0A0A]/60 group-hover:text-[#EDE9E0]/68">
+                      {rel.periodLabel}
+                    </span>
+                  </Link>
+                ))}
+              </div>
+            </section>
+          )}
         </div>
       </div>
 
-      {/* ─── ARCHIVAL CERTIFICATE GENERATOR MODAL ─── */}
       <ArchivalCertificateModal
         entity={entity}
         isOpen={isCertOpen}

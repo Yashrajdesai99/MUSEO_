@@ -595,24 +595,24 @@ const standPlateGeo = new THREE.BoxGeometry(1.2, 0.72, 0.04);
 
 // Materials (NO Heavy Transmission, 60+ FPS Safe)
 const darkBronzeMat = new THREE.MeshStandardMaterial({
-  color: '#1a1816',
-  metalness: 0.9,
-  roughness: 0.25,
+  color: '#5B472B',
+  metalness: 0.42,
+  roughness: 0.48,
 });
 const plaqueBronzeMat = new THREE.MeshStandardMaterial({
-  color: '#caa04d',
-  metalness: 0.92,
-  roughness: 0.18,
+  color: '#C9A452',
+  metalness: 0.55,
+  roughness: 0.32,
 });
 const statuaryMarbleMat = new THREE.MeshStandardMaterial({
-  color: '#f9f7f2',
-  roughness: 0.18,
-  metalness: 0.04,
+  color: '#C8BDAA',
+  roughness: 0.62,
+  metalness: 0.02,
 });
 const museumSlateMat = new THREE.MeshStandardMaterial({
-  color: '#141416',
-  roughness: 0.75,
-  metalness: 0.15,
+  color: '#2A2723',
+  roughness: 0.72,
+  metalness: 0.08,
 });
 const glassCaseMat = new THREE.MeshStandardMaterial({
   color: '#ffffff',
@@ -1266,9 +1266,9 @@ const GrandMuseumArchitecture = React.memo(function GrandMuseumArchitecture({
       >
         <planeGeometry args={[76, 168]} />
         <meshStandardMaterial
-          color={isNight ? '#0b0c10' : '#1e1c19'}
-          roughness={0.16}
-          metalness={0.22}
+          color={isNight ? '#1D1B18' : '#3E362C'}
+          roughness={0.42}
+          metalness={0.08}
           map={floorTextures.map || undefined}
           bumpMap={floorTextures.bumpMap || undefined}
           bumpScale={0.03}
@@ -1280,9 +1280,9 @@ const GrandMuseumArchitecture = React.memo(function GrandMuseumArchitecture({
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.012, -4]} raycast={() => null}>
         <planeGeometry args={[8.5, 164]} />
         <meshStandardMaterial
-          color={isNight ? '#0a0b0e' : '#1c1b18'}
-          roughness={0.16}
-          metalness={0.25}
+          color={isNight ? '#211D19' : '#433A2E'}
+          roughness={0.46}
+          metalness={0.06}
           map={aisleTexture || undefined}
         />
       </mesh>
@@ -1291,18 +1291,18 @@ const GrandMuseumArchitecture = React.memo(function GrandMuseumArchitecture({
       {[-17.0, -4.25, 4.25, 17.0].map((x, idx) => (
         <mesh key={idx} rotation={[-Math.PI / 2, 0, 0]} position={[x, 0.018, -4]} raycast={() => null}>
           <planeGeometry args={[0.14, 166]} />
-          <meshStandardMaterial color="#caa04d" metalness={0.94} roughness={0.18} />
+          <meshStandardMaterial color="#C9A452" metalness={0.52} roughness={0.34} />
         </mesh>
       ))}
 
       {/* Raised Gallery Podia for West & East Colonnades */}
       <mesh position={[-27.0, 0.08, -4]} raycast={() => null}>
         <boxGeometry args={[20, 0.16, 166]} />
-        <meshStandardMaterial color={isNight ? '#0e1014' : '#221f1c'} roughness={0.2} metalness={0.18} />
+        <meshStandardMaterial color={isNight ? '#24201B' : '#42392E'} roughness={0.48} metalness={0.08} />
       </mesh>
       <mesh position={[27.0, 0.08, -4]} raycast={() => null}>
         <boxGeometry args={[20, 0.16, 166]} />
-        <meshStandardMaterial color={isNight ? '#0e1014' : '#221f1c'} roughness={0.2} metalness={0.18} />
+        <meshStandardMaterial color={isNight ? '#24201B' : '#42392E'} roughness={0.48} metalness={0.08} />
       </mesh>
 
       {/* ── 2. Central Sunken Reflection Pool (11m x 22m) ── */}
@@ -1437,18 +1437,19 @@ const GrandMuseumArchitecture = React.memo(function GrandMuseumArchitecture({
         </group>
       ))}
 
-      {/* ── 9. Master Balanced Gallery Lighting (Only 3 Dynamic Lights in Scene!) ── */}
+      {/* ── 9. Atmospheric Depth Fog + Balanced Museum Lighting (Only 3 Dynamic Lights!) ── */}
+      <fog attach="fog" args={[isNight ? '#11100E' : '#241F19', 48, 178]} />
       {isNight ? (
         <>
-          <ambientLight intensity={1.2} color="#1b2336" />
-          <hemisphereLight args={['#24324c', '#0c1018', 1.3]} />
-          <directionalLight position={[16, 38, 18]} intensity={2.2} color="#9ec5ff" />
+          <ambientLight intensity={0.45} color="#283044" />
+          <hemisphereLight args={['#586680', '#1E1A15', 0.72]} />
+          <directionalLight position={[16, 38, 18]} intensity={1.15} color="#C4D4EB" />
         </>
       ) : (
         <>
-          <ambientLight intensity={1.6} color="#faf7f0" />
-          <hemisphereLight args={['#ffffff', '#363028', 1.8]} />
-          <directionalLight position={[18, 45, 14]} intensity={3.2} color="#fffcf2" />
+          <ambientLight intensity={0.58} color="#EDE2CE" />
+          <hemisphereLight args={['#E0D3BC', '#3B3226', 0.95]} />
+          <directionalLight position={[18, 45, 14]} intensity={1.45} color="#FFF0D4" />
         </>
       )}
 
@@ -1910,33 +1911,37 @@ const MuseumRadar = React.memo(function MuseumRadar({
   if (isMinimized) {
     return (
       <button
+        type="button"
         onClick={() => setIsMinimized(false)}
-        className="px-3 py-2 bg-black/90 hover:bg-neutral-800 text-[#ffd700] border border-neutral-800 rounded-xl shadow-xl font-mono text-xs font-bold flex items-center gap-1.5 backdrop-blur-md cursor-pointer transition-colors"
-        title="Open Radar Map"
+        className="min-h-[38px] px-3.5 bg-[#0A0A0A]/95 hover:bg-[#FFD400] hover:text-[#0A0A0A] text-[#FFD400] border border-white/25 font-mono text-[10px] font-bold uppercase tracking-[0.18em] flex items-center gap-2 cursor-pointer transition-colors"
+        title="Open floor plan map"
       >
-        <span>🗺️</span>
-        <span>Radar</span>
+        <span className="w-1.5 h-1.5 bg-current" />
+        <span>Floor Plan</span>
       </button>
     );
   }
 
   return (
-    <div className="w-44 sm:w-48 h-52 sm:h-56 bg-black/90 border border-neutral-800 rounded-2xl shadow-xl p-2.5 flex flex-col justify-between backdrop-blur-md">
-      <div className="flex justify-between items-center text-[9px] font-mono text-[#ffd700] font-bold uppercase">
-        <span className="flex items-center gap-1">
-          <span>Radar</span>
+    <div className="w-44 sm:w-52 h-52 sm:h-56 bg-[#0A0A0A]/95 border border-white/20 p-3 flex flex-col justify-between">
+      <div className="flex justify-between items-center text-[9px] font-mono text-[#FFD400] font-bold uppercase tracking-[0.16em]">
+        <span className="flex items-center gap-1.5">
+          <span>Plan</span>
           <button
+            type="button"
             onClick={() => setIsMinimized(true)}
-            className="text-neutral-400 hover:text-white px-1 cursor-pointer font-bold"
-            title="Minimize Radar"
+            className="text-[#EDE9E0]/55 hover:text-[#EDE9E0] px-1 cursor-pointer"
+            title="Minimize map"
           >
-            —
+            [−]
           </button>
         </span>
-        <span>X:{radarCoords[0].toFixed(0)} Z:{radarCoords[1].toFixed(0)}</span>
+        <span className="text-[#EDE9E0]/55 tabular-nums">
+          {radarCoords[0].toFixed(0)} · {radarCoords[1].toFixed(0)}
+        </span>
       </div>
 
-      <div className="relative w-full flex-1 bg-neutral-950/80 rounded border border-neutral-800/80 my-1 overflow-hidden">
+      <div className="relative w-full flex-1 bg-[#111113] border border-white/12 my-1.5 overflow-hidden">
         {/* Exhibits blips (Click to glide to calibrated exhibit perspective) */}
         {HALL_SPECIMENS.map((hs) => {
           const xPercent = ((hs.pos[0] + 38) / 76) * 100;
@@ -1946,9 +1951,10 @@ const MuseumRadar = React.memo(function MuseumRadar({
           return (
             <button
               key={hs.entityId}
+              type="button"
               onClick={() => onGlideTo(vp.viewPos, vp.lookAt)}
-              className={`absolute w-2.5 h-2.5 rounded-full -translate-x-1/2 -translate-y-1/2 transition-transform hover:scale-150 cursor-pointer ${
-                isFound ? 'bg-emerald-400' : 'bg-[#ffd700]'
+              className={`absolute w-2 h-2 -translate-x-1/2 -translate-y-1/2 transition-transform hover:scale-150 cursor-pointer ${
+                isFound ? 'bg-[#EDE9E0]' : 'bg-[#FFD400]'
               }`}
               style={{ left: `${xPercent}%`, top: `${zPercent}%` }}
               title={`${hs.shortTitle} (Click to glide)`}
@@ -1958,7 +1964,7 @@ const MuseumRadar = React.memo(function MuseumRadar({
 
         {/* Central pool indicator */}
         <div
-          className="absolute border border-cyan-500/30 rounded-sm -translate-x-1/2 -translate-y-1/2 pointer-events-none"
+          className="absolute border border-white/25 -translate-x-1/2 -translate-y-1/2 pointer-events-none"
           style={{
             width: `${(11.6 / 76) * 100}%`,
             height: `${(22.6 / 168) * 100}%`,
@@ -1971,29 +1977,21 @@ const MuseumRadar = React.memo(function MuseumRadar({
         {[-17, 17].map((cx, cidx) => (
           <div
             key={cidx}
-            className="absolute w-[1px] h-full bg-neutral-700/30 pointer-events-none"
+            className="absolute w-[1px] h-full bg-white/12 pointer-events-none"
             style={{ left: `${((cx + 38) / 76) * 100}%` }}
           />
         ))}
 
-        {/* Visitor beacon with directional vision cone */}
+        {/* Visitor beacon with directional heading indicator */}
         <div
-          className="absolute w-3 h-3 bg-cyan-400/30 rounded-full -translate-x-1/2 -translate-y-1/2 pointer-events-none animate-ping"
-          style={{
-            left: `${((radarCoords[0] + 38) / 76) * 100}%`,
-            top: `${((radarCoords[1] + 84) / 168) * 100}%`,
-          }}
-        />
-        <div
-          className="absolute w-2 h-2 bg-cyan-400 border border-white rounded-full -translate-x-1/2 -translate-y-1/2 pointer-events-none"
+          className="absolute w-2 h-2 bg-[#FFD400] border border-[#0A0A0A] -translate-x-1/2 -translate-y-1/2 pointer-events-none"
           style={{
             left: `${((radarCoords[0] + 38) / 76) * 100}%`,
             top: `${((radarCoords[1] + 84) / 168) * 100}%`,
           }}
         >
-          {/* Directional Heading Vision Cone Indicator */}
           <div
-            className="absolute w-0 h-0 border-l-[4px] border-l-transparent border-r-[4px] border-r-transparent border-b-[9px] border-b-cyan-300 -top-3 -left-1 pointer-events-none origin-bottom"
+            className="absolute w-0 h-0 border-l-[4px] border-l-transparent border-r-[4px] border-r-transparent border-b-[9px] border-b-[#FFD400] -top-3 -left-1 pointer-events-none origin-bottom"
             style={{
               transform: `rotate(${-radarHeading * (180 / Math.PI) + 180}deg)`,
             }}
@@ -2001,9 +1999,9 @@ const MuseumRadar = React.memo(function MuseumRadar({
         </div>
       </div>
 
-      <div className="flex justify-between items-center text-[7.5px] font-mono text-neutral-400 uppercase">
-        <span>● {discoveredIds.length}/{HALL_SPECIMENS.length} Found</span>
-        <span>▲ Facing: {((-radarHeading * (180 / Math.PI)) % 360).toFixed(0)}°</span>
+      <div className="flex justify-between items-center text-[9px] font-mono text-[#EDE9E0]/55 uppercase tracking-[0.12em] tabular-nums">
+        <span>{discoveredIds.length}/{HALL_SPECIMENS.length} Logged</span>
+        <span>{((-radarHeading * (180 / Math.PI)) % 360).toFixed(0)}°</span>
       </div>
     </div>
   );
@@ -2214,11 +2212,16 @@ export function GrandMuseumHall3D() {
     const canvas = document.querySelector('canvas');
     if (!canvas) return;
 
-    if (document.pointerLockElement) {
-      document.exitPointerLock();
-    } else {
-      canvas.requestPointerLock();
-    }
+    try {
+      if (document.pointerLockElement) {
+        document.exitPointerLock();
+      } else {
+        const res = canvas.requestPointerLock() as unknown;
+        if (res && typeof (res as Promise<void>).catch === 'function') {
+          (res as Promise<void>).catch(() => {});
+        }
+      }
+    } catch {}
   }, []);
 
   useEffect(() => {
@@ -2260,10 +2263,10 @@ export function GrandMuseumHall3D() {
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [togglePointerLock, handleGlideTo]);
+  }, [togglePointerLock, handleGlideTo, activeEntity]);
 
   return (
-    <div className="relative w-full h-full bg-[#07080a] overflow-hidden select-none font-outfit">
+    <div className="relative w-full h-full bg-[#0A0A0A] overflow-hidden select-none font-sans">
       {/* 3D WebGL Canvas (Optimized: DPR=1 for buttery 60 FPS on any GPU) */}
       <Canvas
         shadows={false}
@@ -2356,290 +2359,294 @@ export function GrandMuseumHall3D() {
       </Canvas>
 
       {/* ═══════════════════════════════════════════════════════════
-          CINEMATIC MONOLITHIC ENTRANCE GATES
+          ARCHITECTURAL ENTRANCE SHUTTERS
           ═══════════════════════════════════════════════════════════ */}
       <div
-        className={`absolute inset-0 z-40 pointer-events-none transition-opacity duration-1000 ${
+        className={`absolute inset-0 z-40 pointer-events-none transition-opacity duration-700 ${
           isIntro ? 'opacity-100' : 'opacity-0 pointer-events-none'
         }`}
       >
-        {/* Left Shutter */}
         <div
-          className="absolute top-0 bottom-0 left-0 w-1/2 bg-[#09090b] border-r-4 border-[#ffd700] transition-transform duration-1000 ease-[cubic-bezier(0.77,0,0.175,1)] flex flex-col justify-between p-12 select-none"
+          className="absolute top-0 bottom-0 left-0 w-1/2 bg-[#0A0A0A] border-r border-[#FFD400] transition-transform duration-900 ease-[cubic-bezier(0.77,0,0.175,1)] flex flex-col justify-between p-8 sm:p-12 select-none"
           style={{ transform: doorsOpen ? 'translateX(-100%)' : 'translateX(0%)' }}
         >
-          <div className="font-mono text-xs text-[#ffd700] font-bold tracking-[0.25em] uppercase">
-            MUSEO // SEC-01 · MONUMENTAL ROTUNDA
+          <div className="font-mono text-[10px] text-[#FFD400] font-bold tracking-[0.22em] uppercase">
+            MUSEO · Wing B
           </div>
           <div className="text-right">
-            <span className="text-[120px] font-black text-neutral-900 font-outfit leading-none select-none">
+            <span className="font-sans text-[clamp(4rem,10vw,8rem)] font-extrabold text-[#EDE9E0]/[0.06] leading-none tracking-[-0.06em] select-none">
               MU
             </span>
           </div>
-          <div className="font-mono text-[10px] text-neutral-500 uppercase tracking-widest">
-            AUTHENTIC SPECIMEN ARCHIVE
+          <div className="font-mono text-[10px] text-[#EDE9E0]/45 uppercase tracking-[0.18em]">
+            Monumental Rotunda
           </div>
         </div>
 
-        {/* Right Shutter */}
         <div
-          className="absolute top-0 bottom-0 right-0 w-1/2 bg-[#09090b] border-l-4 border-[#ffd700] transition-transform duration-1000 ease-[cubic-bezier(0.77,0,0.175,1)] flex flex-col justify-between p-12 select-none"
+          className="absolute top-0 bottom-0 right-0 w-1/2 bg-[#0A0A0A] border-l border-[#FFD400] transition-transform duration-900 ease-[cubic-bezier(0.77,0,0.175,1)] flex flex-col justify-between p-8 sm:p-12 select-none"
           style={{ transform: doorsOpen ? 'translateX(100%)' : 'translateX(0%)' }}
         >
-          <div className="text-right font-mono text-xs text-[#ffd700] font-bold tracking-[0.25em] uppercase">
-            GRAND EXHIBITION HALL
+          <div className="text-right font-mono text-[10px] text-[#FFD400] font-bold tracking-[0.22em] uppercase">
+            Grand Hall
           </div>
           <div>
-            <span className="text-[120px] font-black text-neutral-900 font-outfit leading-none select-none">
+            <span className="font-sans text-[clamp(4rem,10vw,8rem)] font-extrabold text-[#EDE9E0]/[0.06] leading-none tracking-[-0.06em] select-none">
               SEO
             </span>
           </div>
-          <div className="text-right font-mono text-[10px] text-neutral-500 uppercase tracking-widest">
-            76M × 168M CLASSICAL GALLERIES
+          <div className="text-right font-mono text-[10px] text-[#EDE9E0]/45 uppercase tracking-[0.18em] tabular-nums">
+            76m × 168m Archive
           </div>
         </div>
 
-        {/* Center Intro Seal */}
         {isIntro && (
           <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-auto">
             <div
-              className={`flex flex-col items-center gap-4 transition-all duration-700 ${
-                doorsOpen ? 'opacity-0 scale-125' : 'opacity-100 scale-100'
+              className={`flex flex-col items-center gap-4 transition-all duration-600 ${
+                doorsOpen ? 'opacity-0 scale-110' : 'opacity-100 scale-100'
               }`}
             >
-              <div className="w-16 h-16 bg-[#ffd700] border-4 border-black flex items-center justify-center shadow-[6px_6px_0px_#000] rotate-45">
-                <span className="text-2xl font-black text-black -rotate-45 font-mono">✦</span>
+              <div className="w-12 h-12 bg-[#FFD400] flex items-center justify-center">
+                <span className="text-lg font-bold text-[#0A0A0A] font-mono">02</span>
               </div>
-              <div className="text-center font-mono">
-                <h1 className="text-3xl sm:text-4xl font-black text-white font-outfit uppercase tracking-tighter shadow-black">
-                  THE GRAND MUSEUM HALL
+              <div className="text-center">
+                <h1 className="font-sans text-3xl sm:text-5xl font-extrabold text-[#EDE9E0] uppercase tracking-[-0.045em] leading-none">
+                  Grand Museum Hall
                 </h1>
-                <p className="text-xs text-[#ffd700] tracking-[0.25em] uppercase font-bold mt-1">
-                  ENTER THE VAST 4.5 BILLION YEAR REPOSITORY
+                <p className="font-mono text-[10px] text-[#FFD400] tracking-[0.24em] uppercase font-bold mt-2">
+                  20 Mounted Specimens · Real-Time 3D
                 </p>
               </div>
             </div>
 
             <button
+              type="button"
               onClick={() => setIsIntro(false)}
-              className="absolute bottom-10 px-5 py-2.5 bg-black/90 hover:bg-[#ffd700] hover:text-black text-white border-2 border-neutral-700 font-mono text-xs font-bold uppercase tracking-widest shadow-[4px_4px_0px_#000] transition-colors cursor-pointer"
+              className="absolute bottom-10 min-h-[42px] px-5 bg-[#0A0A0A] hover:bg-[#FFD400] hover:text-[#0A0A0A] text-[#EDE9E0] border border-white/25 font-mono text-[10px] font-bold uppercase tracking-[0.2em] transition-colors cursor-pointer"
             >
-              Skip Intro [Space] ➔
+              Skip Intro [Space]
             </button>
           </div>
         )}
       </div>
 
-      {/* ─── HUD: MINIMAL MUSEUM GALLERY GUIDE TOP BAR ─── */}
-      <div className="absolute top-20 sm:top-22 left-4 sm:left-6 right-4 sm:right-6 z-20 flex items-start justify-between pointer-events-none gap-4">
-        {/* Left: Gallery Guide */}
-        <div className="bg-black/90 text-white border border-neutral-800 rounded-2xl p-3 sm:p-4 shadow-xl font-mono text-xs max-w-sm pointer-events-auto backdrop-blur-md transition-all">
-          <div className="flex items-center justify-between gap-2 mb-1.5">
+      {/* ─── HUD: ARCHITECTURAL GALLERY GUIDE TOP BAR ─── */}
+      <div className="absolute top-20 sm:top-24 left-4 sm:left-6 right-4 sm:right-6 z-20 flex items-start justify-between pointer-events-none gap-4">
+        <div className="bg-[#0A0A0A]/95 text-[#EDE9E0] border border-white/20 p-3 sm:p-3.5 font-mono text-xs max-w-md pointer-events-auto">
+          <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2">
-              <span className="w-2 h-2 rounded-full bg-[#ffd700] animate-pulse" />
-              <span className="font-bold text-[#ffd700] uppercase tracking-wider text-xs font-outfit">
-                MUSEO // GRAND HALL
+              <span className="w-1.5 h-1.5 bg-[#FFD400]" />
+              <span className="font-bold text-[#FFD400] uppercase tracking-[0.18em] text-[10px]">
+                Grand Hall
               </span>
             </div>
-            <div className="flex items-center gap-1">
+            <div className="flex flex-wrap items-center gap-1">
               <button
+                type="button"
                 onClick={() => setGuideCollapsed((prev) => !prev)}
-                className="px-2 py-0.5 rounded bg-neutral-800 hover:bg-[#ffd700] hover:text-black border border-neutral-700 font-bold text-[10px] cursor-pointer transition-colors"
+                className="min-h-[30px] px-2 bg-[#171717] hover:bg-[#FFD400] hover:text-[#0A0A0A] border border-white/15 font-bold text-[9px] uppercase tracking-[0.14em] cursor-pointer transition-colors"
                 title={guideCollapsed ? 'Expand Gallery Guide' : 'Collapse Gallery Guide'}
               >
-                {guideCollapsed ? '▼ Guide' : '▲'}
+                {guideCollapsed ? 'Wings +' : 'Hide −'}
               </button>
               <button
+                type="button"
                 onClick={() => setIsControlsModalOpen(true)}
-                className="px-2 py-0.5 rounded bg-neutral-800 hover:bg-[#ffd700] hover:text-black border border-neutral-700 font-bold text-[10px] cursor-pointer transition-colors"
-                title="Help & Controls Guide [H]"
+                className="min-h-[30px] px-2 bg-[#171717] hover:bg-[#FFD400] hover:text-[#0A0A0A] border border-white/15 font-bold text-[9px] uppercase tracking-[0.14em] cursor-pointer transition-colors"
+                title="Controls Guide [H]"
               >
-                Help [?]
+                Keys
               </button>
               <button
+                type="button"
                 onClick={togglePointerLock}
-                className={`px-2 py-0.5 rounded border font-bold text-[10px] cursor-pointer transition-colors ${
+                className={`min-h-[30px] px-2 border font-bold text-[9px] uppercase tracking-[0.14em] cursor-pointer transition-colors ${
                   isPointerLocked
-                    ? 'bg-emerald-400 text-black border-emerald-300'
-                    : 'bg-neutral-800 hover:bg-[#ffd700] hover:text-black text-neutral-300 border-neutral-700'
+                    ? 'bg-[#FFD400] text-[#0A0A0A] border-[#FFD400]'
+                    : 'bg-[#171717] hover:bg-[#FFD400] hover:text-[#0A0A0A] text-[#EDE9E0]/80 border-white/15'
                 }`}
                 title="FPS Mouse Look Mode [P]"
               >
-                {isPointerLocked ? '🎯' : 'FPS'}
+                {isPointerLocked ? 'Lock On' : 'FPS'}
               </button>
               <button
+                type="button"
                 onClick={handleReplayIntro}
-                className="px-2 py-0.5 rounded bg-neutral-800 hover:bg-[#ffd700] hover:text-black border border-neutral-700 font-bold text-[10px] cursor-pointer transition-colors hidden sm:inline-block"
-                title="Replay Entrance Fly-Through"
+                className="min-h-[30px] px-2 bg-[#171717] hover:bg-[#FFD400] hover:text-[#0A0A0A] border border-white/15 font-bold text-[9px] uppercase tracking-[0.14em] cursor-pointer transition-colors hidden sm:inline-flex items-center"
+                title="Replay Entrance"
               >
-                Intro ↺
+                Intro
               </button>
               <button
+                type="button"
                 onClick={() => {
                   playClick();
                   setIsNight(!isNight);
                 }}
-                className="px-2 py-0.5 rounded bg-neutral-800 hover:bg-[#ffd700] hover:text-black border border-neutral-700 font-bold text-[10px] cursor-pointer transition-colors"
-                title="Toggle Atmosphere"
+                className="min-h-[30px] px-2 bg-[#171717] hover:bg-[#FFD400] hover:text-[#0A0A0A] border border-white/15 font-bold text-[9px] uppercase tracking-[0.14em] cursor-pointer transition-colors"
+                title="Toggle Hall Lighting"
               >
-                {isNight ? '☀️' : '🌙'}
+                {isNight ? 'Day' : 'Night'}
               </button>
               <button
+                type="button"
                 onClick={() => {
                   playClick();
                   setFlashlightOn(!flashlightOn);
                 }}
-                className={`px-2 py-0.5 rounded border font-bold text-[10px] cursor-pointer transition-colors ${
+                className={`min-h-[30px] px-2 border font-bold text-[9px] uppercase tracking-[0.14em] cursor-pointer transition-colors ${
                   flashlightOn
-                    ? 'bg-amber-400 text-black border-amber-300'
-                    : 'bg-neutral-800 text-neutral-400 border-neutral-700'
+                    ? 'bg-[#FFD400] text-[#0A0A0A] border-[#FFD400]'
+                    : 'bg-[#171717] text-[#EDE9E0]/75 border-white/15 hover:border-[#FFD400]'
                 }`}
                 title="Toggle Torch [F]"
               >
-                🔦
+                Torch
               </button>
             </div>
           </div>
 
           {!guideCollapsed && (
-            <>
-              <p className="text-neutral-400 text-[11px] leading-relaxed mb-2.5 font-sans">
-                Drag to look around. Click marble floor to glide. Move with <kbd className="text-white bg-neutral-800 px-1 rounded border border-neutral-700">WASD</kbd>, sprint with <kbd className="text-white bg-neutral-800 px-1 rounded border border-neutral-700">Shift</kbd>. Inspect with <kbd className="text-[#ffd700] bg-neutral-800 px-1 rounded border border-neutral-700">E</kbd>.
+            <div className="mt-3 pt-3 border-t border-white/12">
+              <p className="text-[#EDE9E0]/65 text-[11px] leading-relaxed mb-3 font-sans">
+                Drag to look around. Click the floor to glide. Move with <kbd className="text-[#EDE9E0] bg-[#171717] px-1 border border-white/15 font-mono text-[10px]">WASD</kbd>, sprint with <kbd className="text-[#EDE9E0] bg-[#171717] px-1 border border-white/15 font-mono text-[10px]">Shift</kbd>, inspect with <kbd className="text-[#FFD400] bg-[#171717] px-1 border border-white/15 font-mono text-[10px]">E</kbd>.
               </p>
 
-              {/* Direct Wing Navigation */}
-              <div className="pt-2 border-t border-neutral-800">
-                <span className="block text-[9px] text-neutral-500 font-bold uppercase mb-1.5 font-mono">
-                  Direct Wing Navigation [1-4]:
-                </span>
-                <div className="grid grid-cols-2 gap-1.5 text-[10px]">
-                  {[
-                    { label: '🏛️ Paleontology', pos: [0, 2.05, -50] as [number, number, number], lookAt: [0, 2.7, -66] as [number, number, number] },
-                    { label: '📜 Antiquities', pos: [-20, 2.05, 0] as [number, number, number], lookAt: [-25.0, 2.3, -4] as [number, number, number] },
-                    { label: '🌊 Deep Time', pos: [20, 2.05, 0] as [number, number, number], lookAt: [25.0, 2.1, -32] as [number, number, number] },
-                    { label: '🦣 Megafauna', pos: [0, 2.05, 22] as [number, number, number], lookAt: [-9.5, 2.25, 12] as [number, number, number] },
-                  ].map((w, idx) => (
-                    <button
-                      key={idx}
-                      onClick={() => handleGlideTo(w.pos, w.lookAt)}
-                      className="p-1.5 rounded bg-neutral-900/90 hover:bg-[#ffd700] hover:text-black border border-neutral-800 font-bold truncate text-left transition-colors cursor-pointer"
-                    >
-                      {w.label}
-                    </button>
-                  ))}
-                </div>
+              <span className="block text-[9px] text-[#EDE9E0]/45 font-bold uppercase tracking-[0.18em] mb-2">
+                Direct Wing Jump [1–4]
+              </span>
+              <div className="grid grid-cols-2 gap-1.5 text-[10px]">
+                {[
+                  { label: '01 Paleontology', pos: [0, 2.05, -50] as [number, number, number], lookAt: [0, 2.7, -66] as [number, number, number] },
+                  { label: '02 Antiquities', pos: [-20, 2.05, 0] as [number, number, number], lookAt: [-25.0, 2.3, -4] as [number, number, number] },
+                  { label: '03 Deep Time', pos: [20, 2.05, 0] as [number, number, number], lookAt: [25.0, 2.1, -32] as [number, number, number] },
+                  { label: '04 Megafauna', pos: [0, 2.05, 22] as [number, number, number], lookAt: [-9.5, 2.25, 12] as [number, number, number] },
+                ].map((w, idx) => (
+                  <button
+                    key={idx}
+                    type="button"
+                    onClick={() => handleGlideTo(w.pos, w.lookAt)}
+                    className="min-h-[34px] px-2.5 bg-[#111113] hover:bg-[#FFD400] hover:text-[#0A0A0A] border border-white/15 font-bold uppercase tracking-[0.1em] truncate text-left transition-colors cursor-pointer"
+                  >
+                    {w.label}
+                  </button>
+                ))}
               </div>
-            </>
+            </div>
           )}
         </div>
 
         {/* Right: Archival Stamp Progress */}
-        <div className="bg-black/90 text-white border border-neutral-800 rounded-2xl p-3 shadow-xl font-mono text-xs pointer-events-auto backdrop-blur-md hidden sm:flex flex-col gap-1.5 min-w-[210px]">
-          <div className="flex justify-between items-center text-[10px] text-neutral-400 font-bold uppercase">
-            <span>Archival Log</span>
-            <span className="text-[#ffd700]">
+        <div className="bg-[#0A0A0A]/95 text-[#EDE9E0] border border-white/20 p-3 font-mono text-xs pointer-events-auto hidden sm:flex flex-col gap-2 min-w-[210px]">
+          <div className="flex justify-between items-center text-[10px] text-[#EDE9E0]/55 font-bold uppercase tracking-[0.16em]">
+            <span>Hall Log</span>
+            <span className="text-[#FFD400] tabular-nums">
               {discoveredIds.length} / {HALL_SPECIMENS.length}
             </span>
           </div>
-          <div className="w-full h-1.5 bg-neutral-800 overflow-hidden rounded-full">
+          <div className="w-full h-[2px] bg-white/15 overflow-hidden">
             <div
-              className="h-full bg-[#ffd700] transition-all duration-300"
+              className="h-full bg-[#FFD400] transition-all duration-300"
               style={{ width: `${(discoveredIds.length / HALL_SPECIMENS.length) * 100}%` }}
             />
           </div>
-          <div className="text-[9px] text-neutral-500 uppercase tracking-widest text-center mt-0.5">
+          <div className="text-[9px] text-[#EDE9E0]/45 uppercase tracking-[0.16em]">
             {discoveredIds.length === HALL_SPECIMENS.length
-              ? '✦ Full Exhibition Logged'
-              : 'Walk near exhibits to log stamps'}
+              ? 'Full Exhibition Logged'
+              : 'Approach exhibits to log'}
           </div>
         </div>
       </div>
 
-      {/* ─── HUD: DISCOVERY NOTIFICATION POPUP ─── */}
+      {/* ─── HUD: DISCOVERY NOTIFICATION ─── */}
       {recentDiscovery && (
-        <div className="absolute top-36 left-1/2 -translate-x-1/2 z-30 pointer-events-none animate-in fade-in slide-in-from-top-3 duration-300">
-          <div className="bg-[#ffd700] text-black border border-black px-4 py-2 rounded-full shadow-2xl font-mono text-xs font-bold uppercase tracking-wider flex items-center gap-2">
-            <span>✨ Exhibition Stamp Unlocked:</span>
-            <span className="font-bold underline">{recentDiscovery}</span>
+        <div className="absolute top-36 left-1/2 -translate-x-1/2 z-30 pointer-events-none">
+          <div className="bg-[#FFD400] text-[#0A0A0A] border border-[#0A0A0A] px-4 py-2 font-mono text-[10px] font-bold uppercase tracking-[0.18em] flex items-center gap-2">
+            <span>Stamp Unlocked:</span>
+            <span className="underline">{recentDiscovery}</span>
           </div>
         </div>
       )}
 
-      {/* ─── HUD: ON-SCREEN MOBILE & TOUCH CONTROLS (BOTTOM-LEFT) ─── */}
-      <div className="absolute bottom-4 sm:bottom-5 left-3 sm:left-5 z-20 flex flex-col gap-2 pointer-events-auto sm:opacity-90 hover:opacity-100 transition-opacity">
-        <div className="flex items-center gap-1.5 sm:gap-2">
-          {/* Sprint Toggle */}
+      {/* ─── HUD: MOBILE & TOUCH CONTROLS (BOTTOM-LEFT, clear of Next.js dev badge) ─── */}
+      <div className="absolute bottom-4 sm:bottom-5 left-16 sm:left-20 z-20 flex flex-col gap-2 pointer-events-auto">
+        <div className="flex items-center gap-1.5">
           <button
+            type="button"
             onPointerDown={() => setVirtualMove((prev) => ({ ...prev, sprint: !prev.sprint }))}
-            className={`w-10 h-10 sm:w-11 sm:h-11 rounded-xl flex items-center justify-center font-bold text-xs border backdrop-blur-md transition-all shadow-lg cursor-pointer ${
+            className={`min-h-[38px] px-3 font-mono text-[10px] font-bold uppercase tracking-[0.14em] border transition-colors cursor-pointer ${
               virtualMove.sprint
-                ? 'bg-amber-400 text-black border-amber-300 scale-105'
-                : 'bg-black/80 text-white border-neutral-700 hover:bg-neutral-800'
+                ? 'bg-[#FFD400] text-[#0A0A0A] border-[#FFD400]'
+                : 'bg-[#0A0A0A]/95 text-[#EDE9E0]/80 border-white/20 hover:border-[#FFD400]'
             }`}
-            title="Toggle Sprint Run"
+            title="Toggle Sprint"
           >
-            🏃⚡
+            Sprint
           </button>
-          {/* Torch Toggle */}
           <button
+            type="button"
             onClick={() => setFlashlightOn(!flashlightOn)}
-            className={`w-10 h-10 sm:w-11 sm:h-11 rounded-xl flex items-center justify-center font-bold text-xs border backdrop-blur-md transition-all shadow-lg cursor-pointer ${
+            className={`min-h-[38px] px-3 font-mono text-[10px] font-bold uppercase tracking-[0.14em] border transition-colors cursor-pointer ${
               flashlightOn
-                ? 'bg-amber-400 text-black border-amber-300'
-                : 'bg-black/80 text-white border-neutral-700 hover:bg-neutral-800'
+                ? 'bg-[#FFD400] text-[#0A0A0A] border-[#FFD400]'
+                : 'bg-[#0A0A0A]/95 text-[#EDE9E0]/80 border-white/20 hover:border-[#FFD400]'
             }`}
-            title="Toggle Flashlight [F]"
+            title="Toggle Torch [F]"
           >
-            🔦
+            Torch
           </button>
-          {/* D-Pad Toggle */}
           <button
+            type="button"
             onClick={() => setShowDpad((prev) => !prev)}
-            className={`w-10 h-10 sm:w-11 sm:h-11 rounded-xl flex items-center justify-center font-bold text-xs border backdrop-blur-md transition-all shadow-lg cursor-pointer ${
+            className={`min-h-[38px] px-3 font-mono text-[10px] font-bold uppercase tracking-[0.14em] border transition-colors cursor-pointer ${
               showDpad
-                ? 'bg-neutral-800 text-amber-300 border-neutral-700'
-                : 'bg-black/80 text-white border-neutral-700 hover:bg-neutral-800'
+                ? 'bg-[#EDE9E0] text-[#0A0A0A] border-[#EDE9E0]'
+                : 'bg-[#0A0A0A]/95 text-[#EDE9E0]/80 border-white/20 hover:border-[#FFD400]'
             }`}
-            title={showDpad ? 'Hide Virtual D-Pad' : 'Show Virtual D-Pad'}
+            title={showDpad ? 'Hide D-Pad' : 'Show D-Pad'}
           >
-            🎮
+            Pad
           </button>
         </div>
 
-        {/* Virtual D-Pad (collapsible to avoid screen overlap) */}
         {showDpad && (
-          <div className="grid grid-cols-3 gap-1.5 w-36 bg-black/75 p-2 rounded-2xl border border-neutral-800 backdrop-blur-md shadow-2xl animate-in fade-in duration-200">
+          <div className="grid grid-cols-3 gap-1 w-36 bg-[#0A0A0A]/95 p-1.5 border border-white/20">
             <div />
             <button
+              type="button"
               onPointerDown={() => setVirtualMove((prev) => ({ ...prev, forward: true }))}
               onPointerUp={() => setVirtualMove((prev) => ({ ...prev, forward: false }))}
               onPointerLeave={() => setVirtualMove((prev) => ({ ...prev, forward: false }))}
-              className="w-10 h-10 rounded-lg bg-neutral-800 active:bg-[#ffd700] active:text-black text-white font-bold flex items-center justify-center border border-neutral-700 select-none text-base cursor-pointer"
+              className="w-10 h-10 bg-[#171717] active:bg-[#FFD400] active:text-[#0A0A0A] text-[#EDE9E0] font-mono text-xs flex items-center justify-center border border-white/15 select-none cursor-pointer"
             >
               ▲
             </button>
             <div />
             <button
+              type="button"
               onPointerDown={() => setVirtualMove((prev) => ({ ...prev, left: true }))}
               onPointerUp={() => setVirtualMove((prev) => ({ ...prev, left: false }))}
               onPointerLeave={() => setVirtualMove((prev) => ({ ...prev, left: false }))}
-              className="w-10 h-10 rounded-lg bg-neutral-800 active:bg-[#ffd700] active:text-black text-white font-bold flex items-center justify-center border border-neutral-700 select-none text-base cursor-pointer"
+              className="w-10 h-10 bg-[#171717] active:bg-[#FFD400] active:text-[#0A0A0A] text-[#EDE9E0] font-mono text-xs flex items-center justify-center border border-white/15 select-none cursor-pointer"
             >
               ◄
             </button>
             <button
+              type="button"
               onPointerDown={() => setVirtualMove((prev) => ({ ...prev, backward: true }))}
               onPointerUp={() => setVirtualMove((prev) => ({ ...prev, backward: false }))}
               onPointerLeave={() => setVirtualMove((prev) => ({ ...prev, backward: false }))}
-              className="w-10 h-10 rounded-lg bg-neutral-800 active:bg-[#ffd700] active:text-black text-white font-bold flex items-center justify-center border border-neutral-700 select-none text-base cursor-pointer"
+              className="w-10 h-10 bg-[#171717] active:bg-[#FFD400] active:text-[#0A0A0A] text-[#EDE9E0] font-mono text-xs flex items-center justify-center border border-white/15 select-none cursor-pointer"
             >
               ▼
             </button>
             <button
+              type="button"
               onPointerDown={() => setVirtualMove((prev) => ({ ...prev, right: true }))}
               onPointerUp={() => setVirtualMove((prev) => ({ ...prev, right: false }))}
               onPointerLeave={() => setVirtualMove((prev) => ({ ...prev, right: false }))}
-              className="w-10 h-10 rounded-lg bg-neutral-800 active:bg-[#ffd700] active:text-black text-white font-bold flex items-center justify-center border border-neutral-700 select-none text-base cursor-pointer"
+              className="w-10 h-10 bg-[#171717] active:bg-[#FFD400] active:text-[#0A0A0A] text-[#EDE9E0] font-mono text-xs flex items-center justify-center border border-white/15 select-none cursor-pointer"
             >
               ►
             </button>
@@ -2647,107 +2654,101 @@ export function GrandMuseumHall3D() {
         )}
       </div>
 
-      {/* ─── HUD: SLEEK PROXIMITY CARD & MINIMIZED PILL (NON-OVERLAPPING DOCKED POSITIONING) ─── */}
+      {/* ─── HUD: PROXIMITY SPECIMEN DOCK ─── */}
       {activeEntity && activeConfig && dismissedCardId !== activeEntity.id && (
         isCardMinimized ? (
-          <div className="absolute bottom-3 sm:bottom-4 left-1/2 -translate-x-1/2 z-30 pointer-events-auto animate-in fade-in duration-200">
+          <div className="absolute bottom-4 left-1/2 -translate-x-1/2 z-30 pointer-events-auto">
             <button
+              type="button"
               onClick={() => {
                 playClick();
                 setIsCardMinimized(false);
               }}
-              className="flex items-center gap-2.5 px-4 py-2 rounded-full bg-black/92 hover:bg-black text-white border border-[#ffd700]/70 shadow-[0_4px_24px_rgba(0,0,0,0.85)] backdrop-blur-xl font-mono text-xs transition-all cursor-pointer group"
+              className="min-h-[40px] flex items-center gap-2.5 px-4 bg-[#0A0A0A]/95 hover:border-[#FFD400] text-[#EDE9E0] border border-[#FFD400]/65 font-mono text-[10px] uppercase tracking-[0.16em] transition-colors cursor-pointer"
             >
-              <span className="w-2 h-2 rounded-full bg-emerald-400 animate-ping inline-block" />
-              <span className="font-bold text-[#ffd700] uppercase tracking-wider">{activeEntity.name}</span>
-              <span className="text-neutral-400 text-[11px] hidden sm:inline">· Press E to Inspect</span>
-              <span className="px-2 py-0.5 rounded bg-[#ffd700]/20 text-[#ffd700] text-[10px] font-bold group-hover:bg-[#ffd700] group-hover:text-black transition-colors">
-                Details ▲
-              </span>
+              <span className="w-1.5 h-1.5 bg-[#FFD400]" />
+              <span className="font-bold text-[#FFD400]">{activeEntity.name}</span>
+              <span className="text-[#EDE9E0]/55 hidden sm:inline">· Press E</span>
+              <span className="text-[#FFD400] font-bold">Expand ▲</span>
             </button>
           </div>
         ) : (
-          <div className="absolute bottom-3 sm:bottom-4 left-1/2 -translate-x-1/2 z-30 w-[calc(100%-1.5rem)] max-w-2xl px-2 pointer-events-auto animate-in fade-in slide-in-from-bottom-2 duration-200">
-            <div className="bg-[#0b0c10]/95 text-white border border-[#caa04d]/40 rounded-2xl p-2.5 sm:p-3.5 shadow-[0_8px_32px_rgba(0,0,0,0.85)] flex flex-col gap-1.5 font-mono backdrop-blur-2xl ring-1 ring-white/10">
-              {/* Row 1: Badges + Title + Window Controls */}
+          <div className="absolute bottom-4 left-1/2 -translate-x-1/2 z-30 w-[calc(100%-1.5rem)] max-w-2xl px-2 pointer-events-auto">
+            <div className="bg-[#0A0A0A]/95 text-[#EDE9E0] border border-white/25 p-3.5 sm:p-4 flex flex-col gap-2.5 font-mono">
               <div className="flex items-center justify-between gap-2">
                 <div className="flex items-center gap-2 min-w-0">
-                  <span className="px-2 py-0.5 rounded bg-[#ffd700] text-black text-[9px] font-black uppercase tracking-wider shrink-0">
+                  <span className="px-2 py-0.5 bg-[#FFD400] text-[#0A0A0A] text-[9px] font-bold uppercase tracking-[0.16em] shrink-0">
                     {activeConfig.catalogNum}
                   </span>
-                  <span className="px-1.5 py-0.5 rounded bg-neutral-800 text-neutral-300 text-[9px] font-bold uppercase shrink-0 hidden xs:inline">
+                  <span className="px-2 py-0.5 border border-white/15 text-[#EDE9E0]/65 text-[9px] font-bold uppercase tracking-[0.14em] shrink-0 hidden sm:inline">
                     {activeConfig.era}
                   </span>
-                  <h3 className="text-sm sm:text-base font-black font-outfit uppercase text-white truncate tracking-tight">
+                  <h3 className="text-sm sm:text-base font-sans font-extrabold uppercase text-[#EDE9E0] truncate tracking-[-0.02em]">
                     {activeEntity.name}
                   </h3>
                 </div>
-                <div className="flex items-center gap-1 shrink-0">
-                  <span className="text-[10px] text-emerald-400 font-bold uppercase hidden sm:flex items-center gap-1 mr-1">
-                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping inline-block" />
-                    In Range [E]
-                  </span>
+                <div className="flex items-center gap-1.5 shrink-0">
                   <button
+                    type="button"
                     onClick={() => {
                       playClick();
                       setIsCardMinimized(true);
                     }}
-                    className="w-6 h-6 rounded-full bg-neutral-800/80 hover:bg-neutral-700 text-neutral-400 hover:text-white flex items-center justify-center text-xs transition-colors cursor-pointer"
-                    title="Minimize HUD Bar"
+                    className="w-7 h-7 bg-[#171717] hover:bg-white/15 text-[#EDE9E0]/70 hover:text-[#EDE9E0] flex items-center justify-center text-xs transition-colors cursor-pointer border border-white/15"
+                    title="Minimize"
                   >
-                    _
+                    −
                   </button>
                   <button
+                    type="button"
                     onClick={() => {
                       playClick();
                       setDismissedCardId(activeEntity.id);
                     }}
-                    className="w-6 h-6 rounded-full bg-neutral-800/80 hover:bg-neutral-700 text-neutral-400 hover:text-white flex items-center justify-center text-xs transition-colors cursor-pointer"
-                    title="Dismiss Card (Press E to inspect anytime)"
+                    className="w-7 h-7 bg-[#171717] hover:bg-white/15 text-[#EDE9E0]/70 hover:text-[#EDE9E0] flex items-center justify-center text-xs transition-colors cursor-pointer border border-white/15"
+                    title="Dismiss"
                   >
-                    ✕
+                    ×
                   </button>
                 </div>
               </div>
 
-              {/* Row 2: Subtitle / Provenance + Interactive Actions */}
-              <div className="flex items-center justify-between gap-2 pt-1 border-t border-neutral-800/80">
-                <p className="text-[10px] sm:text-[11px] text-[#caa04d] font-mono truncate flex-1 min-w-0 mr-2">
+              <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-white/12">
+                <p className="text-[10px] text-[#EDE9E0]/55 font-mono truncate flex-1 min-w-0">
                   {activeConfig.dating} · {activeConfig.location}
                 </p>
                 <div className="flex items-center gap-1.5 shrink-0">
                   <button
+                    type="button"
                     onClick={() => {
                       playClick();
                       setShowDossierDrawer(true);
                     }}
-                    className="px-2.5 py-1 rounded-lg bg-neutral-800 hover:bg-[#ffd700] hover:text-black text-neutral-300 font-bold text-xs uppercase border border-neutral-700 transition-all cursor-pointer flex items-center gap-1"
-                    title="Open Complete Specimen Details & Archival Story"
+                    className="min-h-[34px] px-3 border border-white/20 hover:border-[#FFD400] hover:text-[#FFD400] text-[#EDE9E0] font-bold text-[10px] uppercase tracking-[0.14em] transition-colors cursor-pointer"
                   >
-                    <span>📋</span>
-                    <span>Dossier</span>
+                    Dossier
                   </button>
                   <button
+                    type="button"
                     onClick={handleCuratorSpeak}
-                    className={`px-2.5 py-1 rounded-lg text-xs font-bold uppercase border border-neutral-700 transition-colors cursor-pointer flex items-center gap-1 ${
+                    className={`min-h-[34px] px-3 text-[10px] font-bold uppercase tracking-[0.14em] border transition-colors cursor-pointer ${
                       isNarrating
-                        ? 'bg-amber-400 text-black animate-pulse'
-                        : 'bg-neutral-800 hover:bg-neutral-700 text-white'
+                        ? 'bg-[#FFD400] text-[#0A0A0A] border-[#FFD400]'
+                        : 'border-white/20 hover:border-[#FFD400] text-[#EDE9E0]'
                     }`}
-                    title="Curator Audio Guide"
                   >
-                    <span>{isNarrating ? '⏹' : '🔊'}</span>
-                    <span className="hidden xs:inline">{isNarrating ? 'Stop' : 'Audio'}</span>
+                    {isNarrating ? 'Stop' : 'Audio'}
                   </button>
                   <button
+                    type="button"
                     onClick={() => {
                       playChime();
                       openEntityModal(activeEntity.id);
                     }}
-                    className="px-3.5 py-1 rounded-lg bg-[#ffd700] hover:bg-white text-black font-black text-xs uppercase border border-[#ffd700] transition-colors cursor-pointer font-outfit flex items-center gap-1 shadow-md"
+                    className="min-h-[34px] px-3.5 bg-[#FFD400] hover:bg-[#EDE9E0] text-[#0A0A0A] font-bold text-[10px] uppercase tracking-[0.14em] transition-colors cursor-pointer flex items-center gap-1.5"
                   >
                     <span>Inspect 3D</span>
-                    <kbd className="hidden sm:inline bg-black/15 px-1 rounded text-[9px]">[E]</kbd>
+                    <kbd className="hidden sm:inline bg-[#0A0A0A]/15 px-1 text-[9px]">E</kbd>
                   </button>
                 </div>
               </div>
@@ -2756,91 +2757,80 @@ export function GrandMuseumHall3D() {
         )
       )}
 
-      {/* ─── FULL CURATORIAL DOSSIER SLIDE-OVER DRAWER (COMPLETE INFO & DETAILS) ─── */}
+      {/* ─── CURATORIAL DOSSIER SLIDE-OVER DRAWER ─── */}
       {showDossierDrawer && activeEntity && activeConfig && (
         <>
-          {/* Backdrop */}
           <div
             onClick={() => setShowDossierDrawer(false)}
-            className="fixed inset-0 z-[99980] bg-black/50 backdrop-blur-sm transition-opacity duration-200"
+            className="fixed inset-0 z-[99980] bg-[#0A0A0A]/70 transition-opacity duration-200"
           />
 
-          {/* Slide-out Drawer */}
-          <div className="fixed top-0 right-0 bottom-0 z-[99990] w-full max-w-xl bg-[#0c0e12]/98 border-l border-neutral-700/80 shadow-2xl backdrop-blur-2xl flex flex-col font-mono text-white animate-in slide-in-from-right duration-250">
-            {/* Top Header */}
-            <div className="flex items-center justify-between px-6 py-4 border-b border-neutral-800/80 bg-black/60 shrink-0">
+          <div className="fixed top-0 right-0 bottom-0 z-[99990] w-full max-w-xl bg-[#0A0A0A] border-l border-white/20 flex flex-col font-mono text-[#EDE9E0]">
+            <div className="flex items-center justify-between px-6 py-4 border-b border-white/15 shrink-0">
               <div className="flex flex-wrap items-center gap-2">
-                <span className="px-2 py-0.5 rounded bg-[#ffd700] text-black text-[10px] font-bold uppercase tracking-wider">
+                <span className="px-2 py-0.5 bg-[#FFD400] text-[#0A0A0A] text-[10px] font-bold uppercase tracking-[0.16em]">
                   {activeConfig.catalogNum}
                 </span>
-                <span className="px-2 py-0.5 rounded bg-neutral-800 text-neutral-300 text-[10px] font-bold uppercase">
+                <span className="px-2 py-0.5 border border-white/20 text-[#EDE9E0]/70 text-[10px] font-bold uppercase tracking-[0.14em]">
                   {activeConfig.era}
-                </span>
-                <span className="text-[10px] text-emerald-400 font-bold uppercase flex items-center gap-1">
-                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
-                  Verified Scientific Record
                 </span>
               </div>
               <button
+                type="button"
                 onClick={() => {
                   playClick();
                   setShowDossierDrawer(false);
                 }}
-                className="w-8 h-8 rounded-full bg-neutral-800 hover:bg-neutral-700 text-neutral-300 hover:text-white flex items-center justify-center text-sm transition-colors cursor-pointer"
+                className="w-8 h-8 border border-white/20 hover:border-[#FFD400] hover:text-[#FFD400] text-[#EDE9E0] flex items-center justify-center text-sm transition-colors cursor-pointer"
                 title="Close Dossier (Esc)"
               >
-                ✕
+                ×
               </button>
             </div>
 
-            {/* Scrollable Dossier Content */}
-            <div className="flex-1 overflow-y-auto px-6 py-6 space-y-6 text-neutral-200">
-              {/* Specimen Title & Origin */}
+            <div className="flex-1 overflow-y-auto px-6 py-6 space-y-6 text-[#EDE9E0]/85">
               <div>
-                <span className="text-[11px] text-yellow-400 uppercase tracking-widest font-bold">
+                <span className="text-[10px] text-[#FFD400] uppercase tracking-[0.2em] font-bold">
                   {activeEntity.periodLabel} · {activeEntity.category}
                 </span>
-                <h2 className="text-2xl sm:text-3xl font-extrabold font-outfit uppercase text-white tracking-tight mt-1 mb-2">
+                <h2 className="text-2xl sm:text-3xl font-extrabold font-sans uppercase text-[#EDE9E0] tracking-[-0.035em] mt-1.5 mb-2">
                   {activeEntity.name}
                 </h2>
-                <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-neutral-400">
-                  <span>⏳ {activeConfig.dating}</span>
-                  <span>•</span>
-                  <span>📍 {activeConfig.location}</span>
-                  <span>•</span>
-                  <span>🏛️ {activeEntity.currentLocation}</span>
+                <div className="flex flex-wrap gap-x-3 gap-y-1 text-[11px] text-[#EDE9E0]/55">
+                  <span>{activeConfig.dating}</span>
+                  <span>·</span>
+                  <span>{activeConfig.location}</span>
+                  <span>·</span>
+                  <span>{activeEntity.currentLocation}</span>
                 </div>
               </div>
 
-              {/* Hook */}
               {activeEntity.hook && (
-                <div className="p-3.5 rounded-xl bg-amber-500/10 border-l-4 border-[#ffd700] text-sm text-yellow-100 italic font-sans leading-relaxed">
+                <div className="p-4 bg-[#171717]/60 border-l-2 border-[#FFD400] text-sm text-[#EDE9E0] font-sans leading-relaxed">
                   &ldquo;{activeEntity.hook}&rdquo;
                 </div>
               )}
 
-              {/* Complete Archival Story & Discovery */}
               <div>
-                <h3 className="text-xs uppercase tracking-widest text-[#ffd700] font-bold mb-2 pb-1 border-b border-neutral-800 flex items-center gap-1.5">
-                  <span>📜</span>
-                  <span>Archival Story & Discovery</span>
+                <h3 className="text-[10px] uppercase tracking-[0.2em] text-[#FFD400] font-bold mb-2 pb-1.5 border-b border-white/15">
+                  Archival Record
                 </h3>
-                <p className="text-sm font-sans text-neutral-300 leading-relaxed font-normal">
+                <p className="text-sm font-sans text-[#EDE9E0]/75 leading-relaxed">
                   {activeEntity.story || activeEntity.significance}
                 </p>
               </div>
 
-              {/* Verified Scientific Key Facts */}
               {activeEntity.facts && activeEntity.facts.length > 0 && (
                 <div>
-                  <h3 className="text-xs uppercase tracking-widest text-[#ffd700] font-bold mb-2 pb-1 border-b border-neutral-800 flex items-center gap-1.5">
-                    <span>✦</span>
-                    <span>Verified Scientific Facts</span>
+                  <h3 className="text-[10px] uppercase tracking-[0.2em] text-[#FFD400] font-bold mb-2 pb-1.5 border-b border-white/15">
+                    Key Findings
                   </h3>
                   <ul className="space-y-2">
                     {activeEntity.facts.map((fact: string, idx: number) => (
-                      <li key={idx} className="flex items-start gap-2.5 text-xs text-neutral-300 font-sans">
-                        <span className="text-[#ffd700] font-bold shrink-0 mt-0.5">✦</span>
+                      <li key={idx} className="flex items-start gap-2.5 text-xs text-[#EDE9E0]/75 font-sans">
+                        <span className="text-[#FFD400] font-mono font-bold shrink-0 mt-0.5 tabular-nums">
+                          {String(idx + 1).padStart(2, '0')}
+                        </span>
                         <span>{fact}</span>
                       </li>
                     ))}
@@ -2848,98 +2838,94 @@ export function GrandMuseumHall3D() {
                 </div>
               )}
 
-              {/* Curatorial Physical Metrics & Specifications */}
               <div>
-                <h3 className="text-xs uppercase tracking-widest text-[#ffd700] font-bold mb-2 pb-1 border-b border-neutral-800 flex items-center gap-1.5">
-                  <span>📐</span>
-                  <span>Curatorial Physical Specifications</span>
+                <h3 className="text-[10px] uppercase tracking-[0.2em] text-[#FFD400] font-bold mb-2 pb-1.5 border-b border-white/15">
+                  Physical Specifications
                 </h3>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs bg-neutral-900/80 p-4 rounded-xl border border-neutral-800">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs bg-[#171717]/40 p-4 border border-white/15">
                   <div>
-                    <span className="text-neutral-500 block text-[10px] uppercase font-bold">Dimensions</span>
-                    <span className="text-white font-bold">{activeEntity.dimensions || 'Archival 1:1 Metric Standard'}</span>
+                    <span className="text-[#EDE9E0]/45 block text-[9px] uppercase tracking-[0.18em] mb-0.5">Dimensions</span>
+                    <span className="text-[#EDE9E0] font-bold">{activeEntity.dimensions || 'Archival 1:1 Standard'}</span>
                   </div>
                   <div>
-                    <span className="text-neutral-500 block text-[10px] uppercase font-bold">Material Matrix</span>
-                    <span className="text-white font-bold">{activeEntity.material || 'Permineralized Natural Matrix'}</span>
+                    <span className="text-[#EDE9E0]/45 block text-[9px] uppercase tracking-[0.18em] mb-0.5">Material</span>
+                    <span className="text-[#EDE9E0] font-bold">{activeEntity.material || 'Permineralized Matrix'}</span>
                   </div>
                   <div>
-                    <span className="text-neutral-500 block text-[10px] uppercase font-bold">Taxon / Classification</span>
-                    <span className="text-white font-bold">{('species' in activeEntity && (activeEntity as any).species) || activeEntity.name}</span>
+                    <span className="text-[#EDE9E0]/45 block text-[9px] uppercase tracking-[0.18em] mb-0.5">Taxon</span>
+                    <span className="text-[#EDE9E0] font-bold">{('species' in activeEntity && (activeEntity as { species?: string }).species) || activeEntity.name}</span>
                   </div>
                   <div>
-                    <span className="text-neutral-500 block text-[10px] uppercase font-bold">Condition & Authenticity</span>
-                    <span className="text-emerald-400 font-bold">{activeEntity.condition || 'Excellent'} · {activeEntity.authenticity || 'Authentic'}</span>
+                    <span className="text-[#EDE9E0]/45 block text-[9px] uppercase tracking-[0.18em] mb-0.5">Condition</span>
+                    <span className="text-[#FFD400] font-bold">{activeEntity.condition || 'Preserved'} · {activeEntity.authenticity || 'Authentic'}</span>
                   </div>
                 </div>
               </div>
 
-              {/* Significance */}
               {activeEntity.whyItMatters && (
                 <div>
-                  <h3 className="text-xs uppercase tracking-widest text-[#ffd700] font-bold mb-2 pb-1 border-b border-neutral-800 flex items-center gap-1.5">
-                    <span>🔬</span>
-                    <span>Why It Matters</span>
+                  <h3 className="text-[10px] uppercase tracking-[0.2em] text-[#FFD400] font-bold mb-2 pb-1.5 border-b border-white/15">
+                    Why It Matters
                   </h3>
-                  <p className="text-xs font-sans text-neutral-400 leading-relaxed">
+                  <p className="text-xs font-sans text-[#EDE9E0]/65 leading-relaxed">
                     {activeEntity.whyItMatters}
                   </p>
                 </div>
               )}
             </div>
 
-            {/* Bottom Action Bar */}
-            <div className="p-4 border-t border-neutral-800 bg-black/80 flex flex-wrap items-center justify-between gap-2 shrink-0">
+            <div className="p-4 border-t border-white/15 bg-[#0A0A0A] flex flex-wrap items-center gap-2 shrink-0">
               <button
+                type="button"
                 onClick={handleCuratorSpeak}
-                className={`px-3 py-2 rounded-xl text-xs font-bold uppercase transition-colors flex items-center gap-1.5 cursor-pointer ${
+                className={`min-h-[38px] px-3 text-[10px] font-bold uppercase tracking-[0.14em] border transition-colors cursor-pointer ${
                   isNarrating
-                    ? 'bg-amber-400 text-black animate-pulse'
-                    : 'bg-neutral-800 hover:bg-neutral-700 text-white border border-neutral-700'
+                    ? 'bg-[#FFD400] text-[#0A0A0A] border-[#FFD400]'
+                    : 'bg-[#171717] hover:border-[#FFD400] text-[#EDE9E0] border-white/20'
                 }`}
               >
-                <span>{isNarrating ? '⏹' : '🔊'}</span>
-                <span>{isNarrating ? 'Stop Audio' : 'Audio Guide'}</span>
+                {isNarrating ? 'Stop' : 'Audio'}
               </button>
               <button
+                type="button"
                 onClick={() => {
                   playChime();
                   openEntityModal(activeEntity.id);
                 }}
-                className="px-3.5 py-2 rounded-xl bg-[#ffd700] hover:bg-white text-black font-bold text-xs uppercase border border-[#ffd700] transition-colors cursor-pointer flex items-center gap-1 shadow-md"
+                className="min-h-[38px] px-3.5 bg-[#FFD400] hover:bg-[#EDE9E0] text-[#0A0A0A] font-bold text-[10px] uppercase tracking-[0.14em] transition-colors cursor-pointer"
               >
-                <span>Inspect 3D</span>
-                <kbd className="bg-black/15 px-1 rounded text-[9px]">[E]</kbd>
+                Inspect 3D [E]
               </button>
               <button
+                type="button"
                 onClick={() => {
                   playStamp();
                   toggleStamp(activeEntity.id);
                 }}
-                className={`px-3 py-2 rounded-xl text-xs font-bold uppercase transition-colors cursor-pointer border flex items-center gap-1 ${
+                className={`min-h-[38px] px-3 text-[10px] font-bold uppercase tracking-[0.14em] transition-colors cursor-pointer border ${
                   stamps.includes(activeEntity.id)
-                    ? 'bg-[#ffd700] text-black border-[#ffd700]'
-                    : 'bg-neutral-800 hover:bg-neutral-700 text-neutral-300 border-neutral-700 hover:text-white'
+                    ? 'bg-[#FFD400] text-[#0A0A0A] border-[#FFD400]'
+                    : 'bg-[#171717] hover:border-[#FFD400] text-[#EDE9E0] border-white/20'
                 }`}
               >
-                <span>{stamps.includes(activeEntity.id) ? '✓ In Passport' : '✦ Stamp Passport'}</span>
+                {stamps.includes(activeEntity.id) ? 'Stamped' : 'Stamp'}
               </button>
               <button
+                type="button"
                 onClick={() => {
                   playClick();
                   setIsCertModalOpen(true);
                 }}
-                className="px-3 py-2 rounded-xl bg-neutral-800 hover:bg-neutral-700 text-neutral-300 hover:text-white font-bold text-xs uppercase border border-neutral-700 transition-colors cursor-pointer"
-                title="Mint Official Specimen Certificate"
+                className="min-h-[38px] px-3 bg-[#171717] hover:border-[#FFD400] text-[#EDE9E0] font-bold text-[10px] uppercase tracking-[0.14em] border border-white/20 transition-colors cursor-pointer"
               >
-                📜 Mint Cert
+                Certificate
               </button>
               <Link
                 href={`/museum/${activeEntity.id}`}
                 onClick={() => playClick()}
-                className="px-3 py-2 rounded-xl bg-neutral-800 hover:bg-neutral-700 text-[#ffd700] font-bold text-xs uppercase border border-neutral-700 transition-colors"
+                className="min-h-[38px] px-3 inline-flex items-center border border-white/20 hover:border-[#FFD400] text-[#FFD400] font-bold text-[10px] uppercase tracking-[0.14em] transition-colors"
               >
-                Dossier ↗
+                Full Page ↗
               </Link>
             </div>
           </div>
@@ -2955,7 +2941,7 @@ export function GrandMuseumHall3D() {
         />
       )}
 
-      {/* ─── HUD: MINIMALIST RADAR MAP WITH DIRECTIONAL HEADING (BOTTOM RIGHT) ─── */}
+      {/* ─── FLOOR PLAN MAP (BOTTOM RIGHT) ─── */}
       <div className="absolute bottom-4 sm:bottom-5 right-3 sm:right-5 z-20 pointer-events-auto">
         <MuseumRadar
           visitorPosRef={visitorPosRef}
@@ -2965,63 +2951,49 @@ export function GrandMuseumHall3D() {
         />
       </div>
 
-      {/* ─── CONTROLS GUIDE MODAL (H / [?]) ─── */}
+      {/* ─── CONTROLS GUIDE MODAL (H / Keys) ─── */}
       {isControlsModalOpen && (
-        <div className="fixed inset-0 z-[99992] flex items-center justify-center p-4 bg-black/80 backdrop-blur-md animate-in fade-in duration-200">
-          <div className="bg-[#0e1015] border border-neutral-700 rounded-3xl max-w-lg w-full p-6 text-white font-mono shadow-2xl relative">
+        <div className="fixed inset-0 z-[99992] flex items-center justify-center p-4 bg-[#0A0A0A]/85">
+          <div className="bg-[#0A0A0A] border border-white/25 max-w-lg w-full p-6 sm:p-8 text-[#EDE9E0] font-mono relative">
             <button
+              type="button"
               onClick={() => setIsControlsModalOpen(false)}
-              className="absolute top-5 right-5 w-8 h-8 rounded-full bg-neutral-800 hover:bg-[#ffd700] hover:text-black flex items-center justify-center font-bold text-xs transition-colors cursor-pointer"
+              className="absolute top-5 right-5 w-8 h-8 border border-white/20 hover:bg-[#FFD400] hover:text-[#0A0A0A] flex items-center justify-center font-bold text-xs transition-colors cursor-pointer"
             >
-              ✕
+              ×
             </button>
 
-            <div className="flex items-center gap-2 mb-4">
-              <span className="w-2.5 h-2.5 rounded-full bg-[#ffd700]" />
-              <h2 className="text-xl font-bold font-outfit uppercase tracking-tight text-[#ffd700]">
-                Grand Museum Hall Controls
+            <div className="flex items-center gap-2.5 mb-5">
+              <span className="w-2 h-2 bg-[#FFD400]" />
+              <h2 className="text-xl font-extrabold font-sans uppercase tracking-[-0.03em] text-[#EDE9E0]">
+                Hall Controls
               </h2>
             </div>
 
-            <div className="space-y-3 text-xs text-neutral-300 font-sans">
-              <div className="flex justify-between py-1.5 border-b border-neutral-800 font-mono">
-                <span className="text-neutral-400">Walk / Navigate</span>
-                <span className="text-white font-bold">W, A, S, D or Arrow Keys</span>
-              </div>
-              <div className="flex justify-between py-1.5 border-b border-neutral-800 font-mono">
-                <span className="text-neutral-400">Sprint (Fast Walk)</span>
-                <span className="text-white font-bold">Shift (Hold) or 🏃 On-screen</span>
-              </div>
-              <div className="flex justify-between py-1.5 border-b border-neutral-800 font-mono">
-                <span className="text-neutral-400">Camera Rotation</span>
-                <span className="text-white font-bold">Click & Drag (Mouse/Touch)</span>
-              </div>
-              <div className="flex justify-between py-1.5 border-b border-neutral-800 font-mono">
-                <span className="text-neutral-400">FPS Mouse Look Mode</span>
-                <span className="text-white font-bold">Press P or click 🎯 FPS</span>
-              </div>
-              <div className="flex justify-between py-1.5 border-b border-neutral-800 font-mono">
-                <span className="text-neutral-400">Click-to-Glide</span>
-                <span className="text-white font-bold">Click marble floor / radar blip</span>
-              </div>
-              <div className="flex justify-between py-1.5 border-b border-neutral-800 font-mono">
-                <span className="text-neutral-400">Inspect Specimen</span>
-                <span className="text-[#ffd700] font-bold">Press E or click exhibit</span>
-              </div>
-              <div className="flex justify-between py-1.5 border-b border-neutral-800 font-mono">
-                <span className="text-neutral-400">Curator Flashlight</span>
-                <span className="text-white font-bold">Press F or click 🔦</span>
-              </div>
-              <div className="flex justify-between py-1.5 border-b border-neutral-800 font-mono">
-                <span className="text-neutral-400">Direct Wing Teleport</span>
-                <span className="text-white font-bold">Keys 1, 2, 3, 4</span>
-              </div>
+            <div className="divide-y divide-white/12 text-xs">
+              {[
+                ['Walk / Navigate', 'W, A, S, D or Arrow Keys'],
+                ['Sprint', 'Shift (Hold) or Sprint button'],
+                ['Look Around', 'Click & Drag (Mouse / Touch)'],
+                ['FPS Mouse Look', 'Key P or FPS button'],
+                ['Click-to-Glide', 'Click floor or map blip'],
+                ['Inspect Specimen', 'Key E or click exhibit'],
+                ['Open Dossier', 'Key I'],
+                ['Curator Torch', 'Key F'],
+                ['Wing Jump', 'Keys 1, 2, 3, 4'],
+              ].map(([action, key]) => (
+                <div key={action} className="flex justify-between gap-4 py-2.5">
+                  <span className="text-[#EDE9E0]/55 uppercase tracking-[0.12em] text-[10px]">{action}</span>
+                  <span className="text-[#EDE9E0] font-bold text-right">{key}</span>
+                </div>
+              ))}
             </div>
 
             <div className="mt-6 flex justify-end">
               <button
+                type="button"
                 onClick={() => setIsControlsModalOpen(false)}
-                className="px-5 py-2 rounded-xl bg-[#ffd700] hover:bg-white text-black font-bold text-xs uppercase transition-colors cursor-pointer font-outfit"
+                className="min-h-[40px] px-5 bg-[#FFD400] hover:bg-[#EDE9E0] text-[#0A0A0A] font-bold text-[10px] uppercase tracking-[0.18em] transition-colors cursor-pointer"
               >
                 Close [Esc]
               </button>

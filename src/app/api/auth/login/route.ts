@@ -1,16 +1,24 @@
+import crypto from 'node:crypto';
 import { NextResponse } from 'next/server';
+import { SESSION_COOKIE_NAME, createSessionToken, type SessionUser } from '@/lib/session';
 
 const DEMO_EMAIL = 'yashrajdesai044@gmail.com';
 const DEMO_ALT = 'yashraj';
 const DEMO_PASS = 'museo2025';
+const GUEST_MAX_AGE = 7 * 24 * 60 * 60;
 
 export async function POST(request: Request) {
   try {
     const body = await request.json().catch(() => ({}));
-    const { email, password, rememberMe, isGuest } = body || {};
+    const { email, password, rememberMe, isGuest } = (body && typeof body === 'object' ? body : {}) as {
+      email?: unknown;
+      password?: unknown;
+      rememberMe?: unknown;
+      isGuest?: unknown;
+    };
 
-    const cleanEmail = (email || '').trim().toLowerCase();
-    const cleanPass = (password || '').trim();
+    const cleanEmail = typeof email === 'string' ? email.trim().toLowerCase().slice(0, 160) : '';
+    const cleanPass = typeof password === 'string' ? password.trim().slice(0, 160) : '';
 
     // Guest Admission: instant visitor pass
     const isGuestRequest =
@@ -20,8 +28,8 @@ export async function POST(request: Request) {
       cleanEmail === 'visitor';
 
     if (isGuestRequest) {
-      const guestProfile = {
-        id: 'usr_guest_' + Date.now().toString(36),
+      const guestProfile: SessionUser = {
+        id: 'usr_guest_' + crypto.randomBytes(6).toString('hex'),
         name: 'Visiting Explorer',
         username: 'visiting_explorer',
         email: 'guest@museo.archive',
@@ -29,20 +37,20 @@ export async function POST(request: Request) {
         avatar: '🧭',
       };
 
-      const token = 'guest_session_' + Date.now();
+      const token = createSessionToken(guestProfile, GUEST_MAX_AGE);
       const response = NextResponse.json({
         success: true,
         user: guestProfile,
       });
 
       response.cookies.set({
-        name: 'museo_session',
+        name: SESSION_COOKIE_NAME,
         value: token,
         httpOnly: true,
         secure: process.env.NODE_ENV === 'production',
         sameSite: 'lax',
         path: '/',
-        maxAge: 7 * 24 * 60 * 60, // 7 days for guest
+        maxAge: GUEST_MAX_AGE,
       });
 
       return response;
@@ -69,7 +77,7 @@ export async function POST(request: Request) {
       (cleanEmail === DEMO_EMAIL || cleanEmail === DEMO_ALT || cleanEmail === 'curator@museo.archive') &&
       cleanPass === DEMO_PASS;
 
-    let userProfile;
+    let userProfile: SessionUser;
 
     if (isDemoCurator) {
       userProfile = {
@@ -90,16 +98,17 @@ export async function POST(request: Request) {
         : cleanEmail.replace(/\b\w/g, (c: string) => c.toUpperCase());
 
       userProfile = {
-        id: 'usr_patron_' + Date.now().toString(36),
-        name: displayName || 'Distinguished Patron',
-        username: cleanEmail.replace(/[^a-zA-Z0-9_]/g, '_'),
+        id: 'usr_patron_' + crypto.randomBytes(6).toString('hex'),
+        name: displayName.slice(0, 80) || 'Distinguished Patron',
+        username: cleanEmail.replace(/[^a-zA-Z0-9_]/g, '_').slice(0, 40),
         email: cleanEmail.includes('@') ? cleanEmail : `${cleanEmail}@museo.archive`,
         role: 'Verified Museum Patron',
         avatar: '🎟️',
       };
     }
 
-    const token = 'session_' + Date.now() + '_' + Math.random().toString(36).slice(2, 8);
+    const maxAge = rememberMe === true ? 30 * 24 * 60 * 60 : 24 * 60 * 60;
+    const token = createSessionToken(userProfile, maxAge);
 
     const response = NextResponse.json({
       success: true,
@@ -107,13 +116,13 @@ export async function POST(request: Request) {
     });
 
     response.cookies.set({
-      name: 'museo_session',
+      name: SESSION_COOKIE_NAME,
       value: token,
       httpOnly: true,
       secure: process.env.NODE_ENV === 'production',
       sameSite: 'lax',
       path: '/',
-      maxAge: rememberMe ? 30 * 24 * 60 * 60 : 24 * 60 * 60, // 30 days or 1 day
+      maxAge,
     });
 
     return response;

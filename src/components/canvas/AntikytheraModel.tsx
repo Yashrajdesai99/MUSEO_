@@ -1,9 +1,9 @@
 'use client';
 
 import React, { useRef, useMemo } from 'react';
-import { useGLTF } from '@react-three/drei';
-import { useThree, useFrame } from '@react-three/fiber';
+import { useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
+import { useMuseoGLTF } from '@/components/landing/stage/gltfConfig';
 
 // Scene converted to compressed Draco binary GLB (1.3MB)
 // Note: Lazy loading on demand - loaded with Draco decoder
@@ -13,7 +13,7 @@ interface AntikytheraModelProps {
 }
 
 export function AntikytheraModel({ factor = 0.5, ...props }: AntikytheraModelProps) {
-  const { scene } = useGLTF('/models/scene.glb', '/draco/');
+  const { scene } = useMuseoGLTF('/models/scene.glb');
   // Clone to prevent shared-state side effects across multiple renders
   const clonedScene = useMemo(() => scene.clone(), [scene]);
   const { viewport } = useThree();

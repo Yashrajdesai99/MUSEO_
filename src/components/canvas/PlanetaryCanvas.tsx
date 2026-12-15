@@ -27,7 +27,7 @@ export function PlanetaryCanvas() {
       <Suspense fallback={<PlanetaryLoader />}>
         <Canvas
           dpr={[1, 1.5]}
-          camera={{ position: [0, 0, 7.2], fov: 42, near: 0.1, far: 500 }}
+          camera={{ position: [0, 0, 9.4], fov: 42, near: 0.1, far: 500 }}
           gl={{
             powerPreference: 'high-performance',
             antialias: true,

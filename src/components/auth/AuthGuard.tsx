@@ -13,10 +13,19 @@ function AuthGuardInternal({ children }: { children: React.ReactNode }) {
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
   const checkSession = useAuthStore((s) => s.checkSession);
 
-  // Hydrate & check session on mount (handles F5 page refresh state restoration)
+  // Hydrate & check session on mount (skip unauthenticated /api/auth/me probe on public landing /)
   useEffect(() => {
+    if (pathname === '/') {
+      const admitted = typeof window !== 'undefined' && localStorage.getItem('museo_admitted') === 'true';
+      if (admitted) {
+        checkSession();
+      } else {
+        useAuthStore.setState({ isInitializing: false });
+      }
+      return;
+    }
     checkSession();
-  }, [checkSession]);
+  }, [pathname, checkSession]);
 
   // Route protection redirect check
   useEffect(() => {

@@ -86,7 +86,7 @@ export function TiltedCard({
   return (
     <div
       style={{ perspective: `${perspective}px` }}
-      className="inline-block"
+      className="block w-full"
     >
       <motion.div
         ref={ref}

@@ -4,7 +4,7 @@ import { useAuthStore } from '@/stores/useAuthStore';
  * Universal fetch wrapper with global 401 Unauthorized interceptor.
  * Automatically catches expired sessions, resets user state, and redirects to /login with ?redirectTo.
  */
-export async function apiFetch<T = any>(
+export async function apiFetch<T = unknown>(
   input: RequestInfo | URL,
   init?: RequestInit
 ): Promise<T> {
@@ -23,5 +23,10 @@ export async function apiFetch<T = any>(
     throw new Error('Session expired. Please log in again.');
   }
 
-  return response.json();
+  if (!response.ok) {
+    const errorText = await response.text().catch(() => '');
+    throw new Error(errorText || `Request failed with status ${response.status}`);
+  }
+
+  return response.json() as Promise<T>;
 }

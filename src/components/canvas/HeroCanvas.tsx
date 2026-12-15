@@ -5,7 +5,6 @@ import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { Float } from '@react-three/drei';
 import * as THREE from 'three';
 import { useRouter } from 'next/navigation';
-import gsap from 'gsap';
 import { useAppStore } from '@/stores/useAppStore';
 import { usePerformanceTier } from '@/hooks/usePerformanceTier';
 import { EarthModel } from './EarthModel';
@@ -248,12 +247,10 @@ export function HeroCanvas() {
   const containerRef = useRef<HTMLDivElement>(null);
   const inspectBadgeRef = useRef<HTMLDivElement>(null);
   const spinNoticeRef = useRef<HTMLDivElement>(null);
+  const spinRedirectTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [isVisible, setIsVisible] = React.useState(true);
 
   React.useEffect(() => {
-    // Ensure GSAP global timeline is locked at standard 1.0x velocity
-    gsap.globalTimeline.timeScale(1.0);
-
     const el = containerRef.current;
     if (!el) return;
 
@@ -267,7 +264,10 @@ export function HeroCanvas() {
     observer.observe(el);
     return () => {
       observer.disconnect();
-      gsap.globalTimeline.timeScale(1.0);
+      if (spinRedirectTimerRef.current) {
+        clearTimeout(spinRedirectTimerRef.current);
+        spinRedirectTimerRef.current = null;
+      }
     };
   }, []);
 
@@ -284,16 +284,20 @@ export function HeroCanvas() {
     }
   };
 
-  const handleSpinTrigger = () => {
+  const handleSpinTrigger = React.useCallback(() => {
     if (spinNoticeRef.current) {
       spinNoticeRef.current.style.display = 'block';
     }
-    setTimeout(() => {
+    if (spinRedirectTimerRef.current) {
+      clearTimeout(spinRedirectTimerRef.current);
+    }
+    spinRedirectTimerRef.current = setTimeout(() => {
       router.push('/museum/trex-sue');
     }, 400);
-  };
+  }, [router]);
 
-  const particleCount = Math.floor(80 * particleMultiplier);
+  const effectiveMaxDpr = Math.min(maxDpr, 1.25);
+  const particleCount = Math.max(16, Math.floor(40 * particleMultiplier));
 
   return (
     <div
@@ -306,7 +310,7 @@ export function HeroCanvas() {
       {/* Inspect Mode Badge Cue */}
       <div
         ref={inspectBadgeRef}
-        className="inspect-mode-badge absolute top-6 right-6 z-30 opacity-0 pointer-events-none transition-opacity duration-300 bg-white/90 backdrop-blur-md text-neutral-900 font-mono text-[11px] font-bold border border-neutral-300 px-3.5 py-1.5 rounded-full shadow-[0_4px_16px_rgba(0,0,0,0.06)]"
+        className="inspect-mode-badge absolute top-6 right-6 z-30 opacity-0 pointer-events-none transition-opacity duration-300 bg-white/95 text-neutral-900 font-mono text-[11px] font-bold border border-neutral-300 px-3.5 py-1.5 rounded-full shadow-[0_4px_16px_rgba(0,0,0,0.06)]"
       >
         [ INSPECT MODE — 10% TIME DILATION ]
       </div>
@@ -315,7 +319,7 @@ export function HeroCanvas() {
       <div
         ref={spinNoticeRef}
         style={{ display: 'none' }}
-        className="absolute top-24 left-1/2 -translate-x-1/2 z-50 bg-white/95 backdrop-blur-xl text-neutral-950 font-mono font-bold text-xs uppercase px-6 py-2.5 border border-neutral-300 shadow-[0_10px_30px_rgba(0,0,0,0.1)] animate-bounce rounded-full"
+        className="absolute top-24 left-1/2 -translate-x-1/2 z-50 bg-white text-neutral-950 font-mono font-bold text-xs uppercase px-6 py-2.5 border border-neutral-300 shadow-[0_10px_30px_rgba(0,0,0,0.1)] animate-bounce rounded-full"
       >
         ⚡ INERTIA OVERDRIVE DETECTED — ROUTING TO T-REX ARCHIVE...
       </div>
@@ -323,7 +327,7 @@ export function HeroCanvas() {
       {/* Isolated Three.js Canvas */}
       <IsolatedCanvas
         isHighQuality={isHighQuality}
-        maxDpr={maxDpr}
+        maxDpr={effectiveMaxDpr}
         particleCount={particleCount}
         onSpinTrigger={handleSpinTrigger}
         isVisible={isVisible}

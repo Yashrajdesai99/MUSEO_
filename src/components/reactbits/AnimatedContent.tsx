@@ -51,7 +51,6 @@ export function AnimatedContent({
         x: initialX,
         y: initialY,
         scale,
-        filter: 'blur(4px)',
       }}
       animate={
         isInView
@@ -60,7 +59,6 @@ export function AnimatedContent({
               x: 0,
               y: 0,
               scale: 1,
-              filter: 'blur(0px)',
             }
           : undefined
       }

@@ -1,23 +1,21 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useAuthStore } from '@/stores/useAuthStore';
-import { entities } from '@/data/entities';
 import { TicketStubGenerator } from '@/components/certificate/TicketStubGenerator';
 import { MuseumCollectorPassport } from '@/components/collector/MuseumCollectorPassport';
 import { useCollectorStore, getCuratorRank } from '@/stores/useCollectorStore';
 
-const AVATAR_OPTIONS = [
-  { symbol: '🏛️', name: 'Museum' },
-  { symbol: '🦖', name: 'T-Rex Sue' },
-  { symbol: '🏺', name: 'Relic' },
-  { symbol: '🌌', name: 'Cosmos' },
-  { symbol: '💎', name: 'Gemstone' },
-  { symbol: '📜', name: 'Parchment' },
-  { symbol: '⚙️', name: 'Antikythera' },
-  { symbol: '🗿', name: 'Monolith' },
+const MONOGRAM_OPTIONS = [
+  { symbol: 'M01', label: 'Archive' },
+  { symbol: 'T·R', label: 'Theropod' },
+  { symbol: 'R·S', label: 'Stele' },
+  { symbol: 'A·M', label: 'Mechanism' },
+  { symbol: 'K·P', label: 'Stratum' },
+  { symbol: 'C·M', label: 'Cambrian' },
+  { symbol: 'J·R', label: 'Jurassic' },
+  { symbol: 'H·A', label: 'Antiquity' },
 ];
 
 export default function ProfilePage() {
@@ -29,7 +27,7 @@ export default function ProfilePage() {
   const [name, setName] = useState('');
   const [username, setUsername] = useState('');
   const [email, setEmail] = useState('');
-  const [avatar, setAvatar] = useState('🏛️');
+  const [avatar, setAvatar] = useState('M01');
 
   const [isEditing, setIsEditing] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
@@ -37,20 +35,18 @@ export default function ProfilePage() {
   const [toastMsg, setToastMsg] = useState<string | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
-  // Passport Stamps from unified Collector Store
   const { stamps, init } = useCollectorStore();
 
   useEffect(() => {
     init();
   }, [init]);
 
-  // Sync state with user profile
   useEffect(() => {
     if (user) {
       setName(user.name || '');
       setUsername(user.username || '@curator');
       setEmail(user.email || '');
-      setAvatar(user.avatar || '🏛️');
+      setAvatar(user.avatar || 'M01');
     }
   }, [user]);
 
@@ -58,14 +54,12 @@ export default function ProfilePage() {
     e.preventDefault();
     setIsSaving(true);
     setErrorMsg(null);
-
     const res = await updateProfile({ name, username, email, avatar });
     setIsSaving(false);
-
     if (res.success) {
       setIsEditing(false);
-      setToastMsg('[ PROFILE UPDATED SUCCESSFULLY ]');
-      setTimeout(() => setToastMsg(null), 3500);
+      setToastMsg('Profile updated');
+      setTimeout(() => setToastMsg(null), 3200);
     } else {
       setErrorMsg(res.error || 'Failed to update profile.');
     }
@@ -77,185 +71,175 @@ export default function ProfilePage() {
     router.replace('/login');
   };
 
-  const stampCount = stamps.length;
-  const rank = getCuratorRank(stampCount).title;
+  const rank = getCuratorRank(stamps.length).title;
 
   return (
-    <div className="min-h-screen bg-[#f5f0e8] text-[#1a1a1a] pt-28 pb-20 px-4 md:px-8 font-space flex flex-col items-center">
-      <div className="max-w-4xl w-full">
-        {/* Header Pill */}
-        <div className="inline-block px-3 py-1 bg-yellow-400 text-black border-2 border-black font-mono text-xs font-bold uppercase shadow-[3px_3px_0px_#000] mb-4">
-          [ CURATOR PASSPORT // PERSONAL SPACE ARCHIVE ]
-        </div>
+    <main className="min-h-screen bg-[#0A0A0A] text-[#EDE9E0] pt-28 sm:pt-32 pb-24 px-5 sm:px-8 lg:px-12">
+      <div className="max-w-5xl mx-auto">
+        <header className="pb-10 border-b border-white/15 mb-10">
+          <div className="flex items-center gap-2.5 font-mono text-[10px] uppercase tracking-[0.22em] text-[#FFD400] mb-4">
+            <span className="w-1.5 h-1.5 bg-[#FFD400]" />
+            <span>Curator Passport · Personal Archive</span>
+          </div>
+          <h1 className="font-sans text-[clamp(2.4rem,5.6vw,4.8rem)] font-extrabold uppercase tracking-[-0.045em] leading-[0.92] text-[#EDE9E0] mb-3">
+            Identity &amp; Pass
+          </h1>
+          <p className="font-sans text-sm sm:text-base text-[#EDE9E0]/62 max-w-[54ch]">
+            Official visitor credentials, stamped discovery records, and shareable admission pass across MUSEO.
+          </p>
+        </header>
 
-        <h1 className="text-3xl md:text-5xl font-bold uppercase tracking-tight font-space mb-2 text-[#0E0E0E]">
-          Curator Identity & Exit Pass
-        </h1>
-        <p className="text-sm font-mono text-[#0E0E0E]/70 mb-8">
-          Official credentials, specimen discovery stamps, and personal ticket stub across the MUSEO archives.
-        </p>
-
-        {/* ── Act 04: Exit & Memory Shareable Ticket Stub ── */}
-        <div className="mb-10">
-          <TicketStubGenerator />
-        </div>
-
-        {/* Current User Specimen Card */}
-        <div className="bg-white border-3 border-black p-6 mb-8 shadow-[6px_6px_0px_#000] flex flex-col sm:flex-row items-center justify-between gap-6">
-          <div className="flex flex-col sm:flex-row items-center gap-6 flex-1 w-full">
-            <div className="w-20 h-20 bg-yellow-400 border-3 border-black flex items-center justify-center text-4xl shadow-[3px_3px_0px_#000] shrink-0">
-              {avatar}
+        {/* Identity Row */}
+        <section className="bg-[#171717]/40 border border-white/15 p-6 mb-8 flex flex-col sm:flex-row sm:items-center justify-between gap-6">
+          <div className="flex items-center gap-5 min-w-0">
+            <div className="w-16 h-16 border border-[#FFD400] bg-[#0A0A0A] text-[#FFD400] flex items-center justify-center font-mono text-sm font-bold tracking-wider shrink-0">
+              {avatar.length <= 3 ? avatar : 'M01'}
             </div>
-            <div className="flex-1 text-center sm:text-left">
-              <div className="text-xs font-mono font-bold uppercase text-yellow-700 mb-1 flex items-center gap-2">
-                <span>SPECIMEN ID: {user?.id || 'USR_MUSEO_01'}</span>
-                <span className="bg-black text-[#ffd700] px-2 py-0.5 text-[9px] uppercase font-bold">
-                  {rank}
-                </span>
+            <div className="min-w-0">
+              <div className="flex flex-wrap items-center gap-2.5 font-mono text-[10px] uppercase tracking-[0.18em] mb-1">
+                <span className="text-[#EDE9E0]/50">ID: {user?.id || 'USR_MUSEO_01'}</span>
+                <span className="bg-[#FFD400] text-[#0A0A0A] px-2 py-0.5 font-bold">{rank}</span>
               </div>
-              <h2 className="text-2xl font-extrabold uppercase font-outfit text-black">{name || 'Yashraj Desai'}</h2>
-              <div className="text-xs font-mono text-neutral-600 font-bold">
-                {username || '@curator'} • {email || 'yashrajdesai044@gmail.com'}
-              </div>
+              <h2 className="font-sans text-2xl font-extrabold uppercase tracking-[-0.025em] text-[#EDE9E0] truncate">
+                {name || 'Visiting Curator'}
+              </h2>
+              <p className="font-mono text-[11px] text-[#EDE9E0]/55 truncate">
+                {username || '@curator'} · {email || 'guest@museo.archive'}
+              </p>
             </div>
           </div>
 
-          <div className="flex items-center gap-3">
-            <button
-              type="button"
-              onClick={() => setIsEditing(!isEditing)}
-              className="px-4 py-2 bg-[#ffd700] text-black border-2 border-black font-mono text-xs font-bold uppercase shadow-[2px_2px_0px_#000] hover:bg-yellow-300 active:translate-x-[1px] active:translate-y-[1px] transition-all flex items-center gap-1.5 shrink-0 cursor-pointer"
-            >
-              <span>{isEditing ? 'CANCEL EDIT' : 'EDIT PROFILE'}</span>
-            </button>
-          </div>
-        </div>
+          <button
+            type="button"
+            onClick={() => setIsEditing((v) => !v)}
+            className="min-h-[44px] px-5 border border-white/25 text-[#EDE9E0] hover:border-[#FFD400] hover:text-[#FFD400] font-mono text-[11px] font-bold uppercase tracking-[0.16em] transition-colors cursor-pointer shrink-0"
+          >
+            {isEditing ? 'Cancel' : 'Edit Profile'}
+          </button>
+        </section>
 
-        {/* Success Toast */}
         {toastMsg && (
-          <div className="mb-6 p-3 bg-yellow-400 text-black border-2 border-black font-mono text-xs font-bold uppercase shadow-[3px_3px_0px_#000] animate-bounce">
-            ⚡ {toastMsg}
+          <div role="status" className="mb-6 p-3.5 border border-[#FFD400] bg-[#0A0A0A] text-[#FFD400] font-mono text-xs uppercase tracking-[0.16em]">
+            {toastMsg}
           </div>
         )}
 
-        {/* Error Toast */}
         {errorMsg && (
-          <div className="mb-6 p-3 bg-red-500 text-white border-2 border-black font-mono text-xs font-bold uppercase shadow-[3px_3px_0px_#000]">
-            ✖ [ ERROR // {errorMsg} ]
+          <div role="alert" className="mb-6 p-3.5 border border-[#B3261E] bg-[#0A0A0A] text-[#EDE9E0] font-mono text-xs uppercase tracking-[0.14em]">
+            {errorMsg}
           </div>
         )}
 
-        {/* Edit Form */}
         {isEditing && (
-          <form onSubmit={handleSave} className="bg-white border-3 border-black p-6 md:p-8 shadow-[6px_6px_0px_#000] space-y-6 mb-12">
-            <div className="text-sm font-mono font-bold uppercase tracking-widest text-[#0055ff] border-b-2 border-black pb-2">
-              // EDIT PROFILE DETAILS
-            </div>
+          <form onSubmit={handleSave} className="bg-[#171717]/40 border border-white/15 p-6 sm:p-8 space-y-6 mb-10">
+            <span className="block font-mono text-[10px] uppercase tracking-[0.22em] text-[#FFD400] border-b border-white/12 pb-3">
+              Update Curator Record
+            </span>
 
-            {/* Avatar Selector */}
             <div>
-              <label className="block text-xs font-mono font-bold uppercase mb-2 text-black">
-                SELECT AVATAR EMBLEM
+              <label className="block font-mono text-[10px] uppercase tracking-[0.18em] text-[#EDE9E0]/55 mb-2.5">
+                Archive Monogram
               </label>
               <div className="grid grid-cols-4 sm:grid-cols-8 gap-2">
-                {AVATAR_OPTIONS.map((opt) => (
+                {MONOGRAM_OPTIONS.map((opt) => (
                   <button
                     key={opt.symbol}
                     type="button"
                     onClick={() => setAvatar(opt.symbol)}
-                    className={`h-12 border-2 border-black flex flex-col items-center justify-center text-xl transition-transform cursor-pointer ${
+                    title={opt.label}
+                    className={`h-12 border font-mono text-xs font-bold transition-colors cursor-pointer ${
                       avatar === opt.symbol
-                        ? 'bg-yellow-400 scale-105 shadow-[2px_2px_0px_#000]'
-                        : 'bg-[#f5f0e8] hover:bg-yellow-200'
+                        ? 'border-[#FFD400] bg-[#FFD400] text-[#0A0A0A]'
+                        : 'border-white/15 bg-[#0A0A0A] text-[#EDE9E0]/75 hover:border-white/40'
                     }`}
-                    title={opt.name}
                   >
-                    <span>{opt.symbol}</span>
+                    {opt.symbol}
                   </button>
                 ))}
               </div>
             </div>
 
-            {/* Name Field */}
-            <div>
-              <label className="block text-xs font-mono font-bold uppercase mb-1 text-black">
-                FULL NAME
-              </label>
-              <input
-                type="text"
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                required
-                className="w-full px-4 py-3 bg-[#f5f0e8] text-black border-2 border-black text-sm font-mono font-bold uppercase focus:outline-none focus:ring-3 focus:ring-yellow-400 shadow-[2px_2px_0px_#000]"
-              />
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label className="block font-mono text-[10px] uppercase tracking-[0.18em] text-[#EDE9E0]/55 mb-1.5">
+                  Full Name
+                </label>
+                <input
+                  type="text"
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  required
+                  className="w-full px-4 py-3 bg-[#0A0A0A] text-[#EDE9E0] border border-white/20 text-xs font-mono focus:border-[#FFD400] focus:outline-none"
+                />
+              </div>
+              <div>
+                <label className="block font-mono text-[10px] uppercase tracking-[0.18em] text-[#EDE9E0]/55 mb-1.5">
+                  Username
+                </label>
+                <input
+                  type="text"
+                  value={username}
+                  onChange={(e) => setUsername(e.target.value)}
+                  required
+                  className="w-full px-4 py-3 bg-[#0A0A0A] text-[#EDE9E0] border border-white/20 text-xs font-mono focus:border-[#FFD400] focus:outline-none"
+                />
+              </div>
             </div>
 
-            {/* Username Field */}
             <div>
-              <label className="block text-xs font-mono font-bold uppercase mb-1 text-black">
-                USERNAME
-              </label>
-              <input
-                type="text"
-                value={username}
-                onChange={(e) => setUsername(e.target.value)}
-                required
-                className="w-full px-4 py-3 bg-[#f5f0e8] text-black border-2 border-black text-sm font-mono font-bold focus:outline-none focus:ring-3 focus:ring-yellow-400 shadow-[2px_2px_0px_#000]"
-              />
-            </div>
-
-            {/* Email Address Field */}
-            <div>
-              <label className="block text-xs font-mono font-bold uppercase mb-1 text-black">
-                EMAIL ADDRESS
+              <label className="block font-mono text-[10px] uppercase tracking-[0.18em] text-[#EDE9E0]/55 mb-1.5">
+                Email Address
               </label>
               <input
                 type="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 required
-                className="w-full px-4 py-3 bg-[#f5f0e8] text-black border-2 border-black text-sm font-mono font-bold focus:outline-none focus:ring-3 focus:ring-yellow-400 shadow-[2px_2px_0px_#000]"
+                className="w-full px-4 py-3 bg-[#0A0A0A] text-[#EDE9E0] border border-white/20 text-xs font-mono focus:border-[#FFD400] focus:outline-none"
               />
             </div>
 
-            {/* Actions: Save / Cancel */}
-            <div className="flex flex-col sm:flex-row gap-3">
+            <div className="flex flex-wrap gap-3">
               <button
                 type="submit"
                 disabled={isSaving}
-                className="flex-1 py-4 bg-yellow-400 text-black border-2 border-black font-mono text-sm font-bold uppercase shadow-[4px_4px_0px_#000] hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-[2px_2px_0px_#000] transition-all disabled:opacity-50 cursor-pointer"
+                className="min-h-[46px] px-7 bg-[#FFD400] text-[#0A0A0A] hover:bg-[#EDE9E0] font-mono text-xs font-bold uppercase tracking-[0.18em] transition-colors disabled:opacity-50 cursor-pointer"
               >
-                {isSaving ? 'SAVING CHANGES...' : 'SAVE PROFILE CHANGES ↗'}
+                {isSaving ? 'Saving...' : 'Save Changes'}
               </button>
               <button
                 type="button"
                 onClick={() => setIsEditing(false)}
-                disabled={isSaving}
-                className="py-4 px-6 bg-white text-black border-2 border-black font-mono text-sm font-bold uppercase shadow-[4px_4px_0px_#000] hover:bg-neutral-200 transition-all cursor-pointer"
+                className="min-h-[46px] px-6 border border-white/25 text-[#EDE9E0] hover:border-[#EDE9E0] font-mono text-xs font-bold uppercase tracking-[0.18em] transition-colors cursor-pointer"
               >
-                CANCEL
+                Cancel
               </button>
             </div>
           </form>
         )}
 
-        {/* ─── MUSEUM EXPLORER PASSPORT & COLLECTOR VAULT ─── */}
+        {/* Shareable Ticket Stub */}
+        <div className="mb-10">
+          <TicketStubGenerator />
+        </div>
+
+        {/* Discovery Passport Vault */}
         <div className="mb-12">
           <MuseumCollectorPassport />
         </div>
 
-        {/* Sign Out Button */}
-        <div className="pt-6 border-t-3 border-black text-center">
+        {/* Sign Out */}
+        <div className="pt-8 border-t border-white/15 flex justify-end">
           <button
             type="button"
             onClick={handleSignOut}
             disabled={isSigningOut}
-            className="w-full py-4 bg-red-600 hover:bg-black text-white border-3 border-black font-mono text-sm font-extrabold uppercase shadow-[4px_4px_0px_#000] hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-[2px_2px_0px_#000] transition-all flex items-center justify-center gap-2 cursor-pointer"
+            className="min-h-[46px] px-6 border border-white/25 text-[#EDE9E0]/75 hover:border-[#B3261E] hover:bg-[#B3261E] hover:text-[#EDE9E0] font-mono text-xs font-bold uppercase tracking-[0.18em] transition-colors cursor-pointer"
           >
-            <span>{isSigningOut ? 'TERMINATING SESSION...' : 'SIGN OUT & EXIT MUSEUM'}</span>
+            {isSigningOut ? 'Signing Out...' : 'Sign Out'}
           </button>
         </div>
       </div>
-    </div>
+    </main>
   );
 }

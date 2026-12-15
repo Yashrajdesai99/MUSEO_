@@ -51,27 +51,6 @@ export const useAuthStore = create<AuthState>((set, get) => ({
   },
 
   checkSession: async () => {
-    // Check demo admission in localStorage (design.md v2 locked decision)
-    if (typeof window !== 'undefined') {
-      const isAdmitted = localStorage.getItem('museo_admitted') === 'true';
-      if (isAdmitted) {
-        set({
-          user: {
-            id: 'patron-4600',
-            name: 'Distinguished Patron',
-            username: 'deeptime_patron',
-            email: 'patron@museo.archive',
-            role: 'Verified Explorer',
-            avatar: '🎟️',
-          },
-          isAuthenticated: true,
-          isInitializing: false,
-          error: null,
-        });
-        return true;
-      }
-    }
-
     try {
       set({ isInitializing: true });
       const res = await fetch('/api/auth/me', {
@@ -87,7 +66,25 @@ export const useAuthStore = create<AuthState>((set, get) => ({
         }
       }
     } catch {
-      // Fallback cleanly
+      // Fallback cleanly to local demo admission pass below
+    }
+
+    // Fall back to demo ticket admission in localStorage (design.md v2 locked decision)
+    if (typeof window !== 'undefined' && localStorage.getItem('museo_admitted') === 'true') {
+      set({
+        user: {
+          id: 'patron-4600',
+          name: 'Distinguished Patron',
+          username: 'deeptime_patron',
+          email: 'patron@museo.archive',
+          role: 'Verified Explorer',
+          avatar: '🎟️',
+        },
+        isAuthenticated: true,
+        isInitializing: false,
+        error: null,
+      });
+      return true;
     }
 
     set({ user: null, isAuthenticated: false, isInitializing: false });
