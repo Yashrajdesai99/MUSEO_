@@ -15,6 +15,7 @@ export {
 } from './explorer3DBuilder';
 export { createExplorerTextures, type ExplorerTextureSet } from './explorerTextures';
 export { ExplorerAvatarBadge } from './ExplorerAvatarBadge';
+export { PexelbabaSprite, type PexelbabaSpriteProps } from './PexelbabaSprite';
 export { ALL_EXPRESSIONS, EXPRESSION_CONFIGS } from './explorerExpressions';
 export {
   ALL_ENTRANCES,

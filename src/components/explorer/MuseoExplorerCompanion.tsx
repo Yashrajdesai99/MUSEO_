@@ -13,6 +13,7 @@ import { useAppStore } from '@/stores/useAppStore';
 import { useGlobalSound } from '@/hooks/useGlobalSound';
 import { ExplorerGLBStage } from './ExplorerGLBStage';
 import { ExplorerAvatarBadge } from './ExplorerAvatarBadge';
+import { PexelbabaSprite } from './PexelbabaSprite';
 import {
   ALL_EXPRESSIONS,
   EXPRESSION_CONFIGS,
@@ -68,6 +69,14 @@ export function MuseoExplorerCompanion({
   const shortcutsModalOpen = useAppStore((s) => s.shortcutsModalOpen);
   const activeEntityId = useAppStore((s) => s.activeEntityId);
   const openSearchModal = useAppStore((s) => s.openSearchModal);
+  const aiTutor = useAppStore((s) => s.aiTutor);
+  const hydrateAiTutor = useAppStore((s) => s.hydrateAiTutor);
+  const isPexelbaba = aiTutor === 'pexelbaba';
+  const tutorName = isPexelbaba ? 'Pexelbaba' : 'Explorer';
+
+  useEffect(() => {
+    hydrateAiTutor();
+  }, [hydrateAiTutor]);
 
   const pageContext = useMemo(
     () => resolvePageContext(pathname, activeEntityId),
@@ -241,6 +250,19 @@ export function MuseoExplorerCompanion({
     setExpression('excited');
     setGesture('none');
   }, [hiddenOnRoute, modalObstructing, state]);
+
+  // Complete ARRIVING / GOODBYE transitions when Pexelbaba 2D sprite stage is active
+  useEffect(() => {
+    if (!isPexelbaba) return;
+    if (state === 'ARRIVING') {
+      const t = window.setTimeout(handleArrivalComplete, reducedMotion ? 80 : 450);
+      return () => window.clearTimeout(t);
+    }
+    if (state === 'GOODBYE') {
+      const t = window.setTimeout(handleGoodbyeComplete, reducedMotion ? 80 : 320);
+      return () => window.clearTimeout(t);
+    }
+  }, [isPexelbaba, state, reducedMotion, handleArrivalComplete, handleGoodbyeComplete]);
 
   // Keep conversation scrolled to newest reply
   useEffect(() => {
@@ -459,18 +481,22 @@ export function MuseoExplorerCompanion({
           ref={launcherRef}
           type="button"
           onClick={handleSummon}
-          aria-label="Summon MUSEO Master Explorer"
+          aria-label={`Summon MUSEO ${tutorName}`}
           className="pointer-events-auto group flex items-center gap-2.5 min-h-[48px] pl-1.5 pr-4 py-1.5 bg-[#0A0A0A]/96 hover:bg-[#171717] text-[#EDE9E0] border border-white/25 hover:border-[#FFD400] transition-colors cursor-pointer"
         >
           <span className="w-9 h-9 bg-[#171717] border border-white/15 flex items-center justify-center shrink-0 overflow-hidden">
-            <ExplorerAvatarBadge className="w-9 h-9" />
+            {isPexelbaba ? (
+              <PexelbabaSprite size={36} reducedMotion={reducedMotion} />
+            ) : (
+              <ExplorerAvatarBadge className="w-9 h-9" />
+            )}
           </span>
           <span className="flex flex-col items-start leading-none text-left">
             <span className="font-mono text-[10px] font-bold uppercase tracking-[0.18em] text-[#FFD400]">
-              Explorer
+              {tutorName}
             </span>
             <span className="font-mono text-[9px] uppercase tracking-[0.14em] text-[#EDE9E0]/65 mt-1 group-hover:text-[#EDE9E0]">
-              Ask Guide
+              {isPexelbaba ? 'Ask Tutor' : 'Ask Guide'}
             </span>
           </span>
           <span aria-hidden="true" className="w-1.5 h-1.5 bg-[#FFD400] ml-1 shrink-0" />
@@ -516,28 +542,51 @@ export function MuseoExplorerCompanion({
             {/* Wide canvas during Jeep/Rope/Walk/Goodbye so nothing ever clips */}
             <div
               className={`relative flex items-end justify-end ${
-                !expanded || state === 'ARRIVING' || state === 'GOODBYE'
+                isPexelbaba
+                  ? expanded
+                    ? 'w-[196px] h-[196px]'
+                    : 'w-[256px] h-[256px]'
+                  : !expanded || state === 'ARRIVING' || state === 'GOODBYE'
                   ? 'w-[min(430px,calc(100vw-24px))] h-[min(322px,62vh)] sm:w-[460px] sm:h-[345px]'
                   : 'w-[186px] h-[222px] sm:w-[216px] sm:h-[260px]'
               }`}
             >
-              <ExplorerGLBStage
-                state={state}
-                entranceType={entranceType}
-                expression={expression}
-                gesture={gesture}
-                isSpeakingAudio={voice.isSpeaking}
-                isSpeechTextPulse={isSpeechTextPulse}
-                lipSyncPulse={lipSyncPulse}
-                pointerEnabled={state !== 'GOODBYE' && !modalObstructing}
-                reducedMotion={reducedMotion}
-                wideStage={
-                  !expanded || state === 'ARRIVING' || state === 'GOODBYE'
-                }
-                onArrivalComplete={handleArrivalComplete}
-                onGoodbyeComplete={handleGoodbyeComplete}
-                className="w-full h-full"
-              />
+              {isPexelbaba ? (
+                <div
+                  className={`flex items-center justify-center ${
+                    !reducedMotion ? 'explorer-idle-float' : ''
+                  } ${
+                    state === 'ARRIVING'
+                      ? 'explorer-panel-enter'
+                      : state === 'GOODBYE'
+                      ? 'opacity-0 scale-95 transition-all duration-300'
+                      : ''
+                  }`}
+                >
+                  <PexelbabaSprite
+                    size={expanded ? 196 : 256}
+                    reducedMotion={reducedMotion}
+                  />
+                </div>
+              ) : (
+                <ExplorerGLBStage
+                  state={state}
+                  entranceType={entranceType}
+                  expression={expression}
+                  gesture={gesture}
+                  isSpeakingAudio={voice.isSpeaking}
+                  isSpeechTextPulse={isSpeechTextPulse}
+                  lipSyncPulse={lipSyncPulse}
+                  pointerEnabled={state !== 'GOODBYE' && !modalObstructing}
+                  reducedMotion={reducedMotion}
+                  wideStage={
+                    !expanded || state === 'ARRIVING' || state === 'GOODBYE'
+                  }
+                  onArrivalComplete={handleArrivalComplete}
+                  onGoodbyeComplete={handleGoodbyeComplete}
+                  className="w-full h-full"
+                />
+              )}
 
               {/* Tight clickable hitbox strictly over the standing explorer (never blocks museum 3D!) */}
               <button
@@ -553,12 +602,14 @@ export function MuseoExplorerCompanion({
                 }}
                 aria-label={
                   expanded
-                    ? 'Say hello to MUSEO Explorer'
-                    : 'Open MUSEO Explorer Companion'
+                    ? `Say hello to MUSEO ${tutorName}`
+                    : `Open MUSEO ${tutorName} Companion`
                 }
                 title={`State: ${state} · Expression: ${EXPRESSION_CONFIGS[expression].label}`}
                 className={`pointer-events-auto absolute bottom-4 bg-transparent border-0 p-0 cursor-pointer focus:outline-none focus-visible:ring-1 focus-visible:ring-[#FFD400] ${
-                  !expanded || state === 'ARRIVING' || state === 'GOODBYE'
+                  isPexelbaba
+                    ? 'inset-2'
+                    : !expanded || state === 'ARRIVING' || state === 'GOODBYE'
                     ? 'right-[14%] w-[34%] h-[78%]'
                     : 'inset-x-6 top-4'
                 }`}
@@ -574,7 +625,11 @@ export function MuseoExplorerCompanion({
                   onClick={handleOpenPanel}
                   className="font-mono text-[9px] font-bold uppercase tracking-[0.16em] text-[#EDE9E0] hover:text-[#FFD400] cursor-pointer"
                 >
-                  {state === 'ARRIVING' ? ENTRANCE_LABELS[entranceType] : 'Ask Explorer'}
+                  {state === 'ARRIVING'
+                    ? isPexelbaba
+                      ? 'Pip Arriving'
+                      : ENTRANCE_LABELS[entranceType]
+                    : `Ask ${tutorName}`}
                 </button>
                 <button
                   type="button"
@@ -609,29 +664,31 @@ export function MuseoExplorerCompanion({
                     }`}
                   />
                   <span className="font-mono text-[10px] font-bold uppercase tracking-[0.18em] truncate">
-                    Explorer
+                    {tutorName}
                   </span>
                   <span className="font-mono text-[8px] uppercase tracking-[0.14em] px-1.5 py-0.5 bg-[#171717] border border-white/12 text-[#FFD400]">
-                    {EXPRESSION_CONFIGS[expression].label}
+                    {isPexelbaba ? 'Pip · Pixel' : EXPRESSION_CONFIGS[expression].label}
                   </span>
                 </div>
 
                 <div className="flex items-center gap-1">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      playClick();
-                      setShowRigControls((v) => !v);
-                    }}
-                    title="Animation & expression controls"
-                    className={`min-h-[32px] px-2 border font-mono text-[9px] uppercase tracking-[0.12em] cursor-pointer transition-colors ${
-                      showRigControls
-                        ? 'bg-[#FFD400] text-[#0A0A0A] border-[#FFD400]'
-                        : 'bg-[#171717] text-[#EDE9E0]/70 border-white/15 hover:border-[#FFD400]'
-                    }`}
-                  >
-                    Rig
-                  </button>
+                  {!isPexelbaba && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        playClick();
+                        setShowRigControls((v) => !v);
+                      }}
+                      title="Animation & expression controls"
+                      className={`min-h-[32px] px-2 border font-mono text-[9px] uppercase tracking-[0.12em] cursor-pointer transition-colors ${
+                        showRigControls
+                          ? 'bg-[#FFD400] text-[#0A0A0A] border-[#FFD400]'
+                          : 'bg-[#171717] text-[#EDE9E0]/70 border-white/15 hover:border-[#FFD400]'
+                      }`}
+                    >
+                      Rig
+                    </button>
+                  )}
                   <button
                     type="button"
                     onClick={handleMinimize}

@@ -1,10 +1,14 @@
 import { create } from 'zustand';
 
 export type PerformanceMode = 'high' | 'performance';
+export type AiTutorId = 'explorer' | 'pexelbaba';
+
+const AI_TUTOR_STORAGE_KEY = 'museo_ai_tutor';
 
 interface AppState {
   audioMuted: boolean;
   performanceMode: PerformanceMode;
+  aiTutor: AiTutorId;
   searchModalOpen: boolean;
   shortcutsModalOpen: boolean;
   activeEntityId: string | null;
@@ -12,6 +16,8 @@ interface AppState {
   soundBoost: boolean;
   toggleAudio: () => void;
   setAudioMuted: (muted: boolean) => void;
+  setAiTutor: (tutor: AiTutorId) => void;
+  hydrateAiTutor: () => void;
   toggleSoundBoost: () => void;
   setSoundBoost: (boost: boolean) => void;
   setPerformanceMode: (mode: PerformanceMode) => void;
@@ -31,9 +37,32 @@ export const useAppStore = create<AppState>((set) => ({
   audioMuted: true,
   soundBoost: false,
   performanceMode: 'high',
+  aiTutor: 'explorer',
   searchModalOpen: false,
   shortcutsModalOpen: false,
   activeEntityId: null,
+
+  setAiTutor: (aiTutor) => {
+    if (typeof window !== 'undefined') {
+      try {
+        localStorage.setItem(AI_TUTOR_STORAGE_KEY, aiTutor);
+      } catch {
+        /* ignore */
+      }
+    }
+    set({ aiTutor });
+  },
+  hydrateAiTutor: () => {
+    if (typeof window === 'undefined') return;
+    try {
+      const saved = localStorage.getItem(AI_TUTOR_STORAGE_KEY);
+      if (saved === 'explorer' || saved === 'pexelbaba') {
+        set({ aiTutor: saved });
+      }
+    } catch {
+      /* ignore */
+    }
+  },
 
   toggleAudio: () =>
     set((s) => {

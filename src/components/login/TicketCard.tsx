@@ -4,6 +4,9 @@ import React, { useRef, useEffect, useCallback, useState } from 'react';
 import Link from 'next/link';
 import { gsap } from '@/lib/gsap';
 import { useLoginStore } from '@/stores/useLoginStore';
+import { useAppStore, type AiTutorId } from '@/stores/useAppStore';
+import { ExplorerAvatarBadge } from '@/components/explorer/ExplorerAvatarBadge';
+import { PexelbabaSprite } from '@/components/explorer/PexelbabaSprite';
 import InkEffect from './InkEffect';
 import {
   AnimatedCompassIcon,
@@ -37,14 +40,18 @@ export default function TicketCard() {
   const setScene = useLoginStore((s) => s.setScene);
   const reducedMotion = useLoginStore((s) => s.reducedMotion);
   const hydrateRememberMe = useLoginStore((s) => s.hydrateRememberMe);
+  const aiTutor = useAppStore((s) => s.aiTutor);
+  const setAiTutor = useAppStore((s) => s.setAiTutor);
+  const hydrateAiTutor = useAppStore((s) => s.hydrateAiTutor);
 
   const [isLoading, setIsLoading] = useState(false);
   const [forgotMsg, setForgotMsg] = useState(false);
 
-  // Hydrate Remember Me email from storage on mount
+  // Hydrate Remember Me email and saved AI tutor preference from storage on mount
   useEffect(() => {
     hydrateRememberMe();
-  }, [hydrateRememberMe]);
+    hydrateAiTutor();
+  }, [hydrateRememberMe, hydrateAiTutor]);
 
   // 3D Mouse Parallax & Paper Tilt Physics
   useEffect(() => {
@@ -219,6 +226,73 @@ export default function TicketCard() {
             placeholder="Enter password (e.g. museo2025)"
             label="ARCHIVAL PASSWORD"
           />
+
+          {/* Choose AI Avatar / Tutor */}
+          <div className="pt-0.5">
+            <div className="flex items-center justify-between mb-1.5">
+              <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-black">
+                CHOOSE AI AVATAR / TUTOR
+              </span>
+              <span className="font-mono text-[9px] font-bold uppercase tracking-wider text-neutral-600">
+                {aiTutor === 'pexelbaba' ? 'PIP · PEXELBABA' : 'MASTER EXPLORER'}
+              </span>
+            </div>
+            <div className="grid grid-cols-2 gap-2" role="radiogroup" aria-label="Choose AI avatar or tutor">
+              {(
+                [
+                  {
+                    id: 'explorer' as AiTutorId,
+                    name: 'Explorer',
+                    role: '3D Field Guide',
+                  },
+                  {
+                    id: 'pexelbaba' as AiTutorId,
+                    name: 'Pexelbaba',
+                    role: 'Pip Pixel Tutor',
+                  },
+                ] as const
+              ).map((option) => {
+                const selected = aiTutor === option.id;
+                return (
+                  <button
+                    key={option.id}
+                    type="button"
+                    role="radio"
+                    aria-checked={selected}
+                    disabled={isDisabled}
+                    onClick={() => setAiTutor(option.id)}
+                    className={`flex items-center gap-2 p-1.5 text-left border-2 transition-all cursor-pointer ${
+                      selected
+                        ? 'bg-[#ffd700] border-black shadow-[2px_2px_0px_#000]'
+                        : 'bg-white border-black/35 hover:border-black'
+                    }`}
+                  >
+                    <span className="w-10 h-10 bg-[#12110E] border border-black flex items-center justify-center shrink-0 overflow-hidden">
+                      {option.id === 'pexelbaba' ? (
+                        <PexelbabaSprite size={40} reducedMotion={reducedMotion} />
+                      ) : (
+                        <ExplorerAvatarBadge className="w-10 h-10" />
+                      )}
+                    </span>
+                    <span className="min-w-0 flex-1 leading-tight">
+                      <span className="block font-mono text-[10px] font-black uppercase tracking-wider text-black truncate">
+                        {option.name}
+                      </span>
+                      <span className="block font-mono text-[8px] font-bold uppercase tracking-wider text-neutral-700 truncate mt-0.5">
+                        {option.role}
+                      </span>
+                    </span>
+                    {selected && (
+                      <span
+                        aria-hidden="true"
+                        className="w-2 h-2 bg-black shrink-0 mr-0.5"
+                      />
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
 
           {/* Remember Me & Demo Shortcut Row */}
           <div className="flex items-center justify-between pt-0.5 pb-0.5 font-mono text-[11px] font-bold uppercase">
