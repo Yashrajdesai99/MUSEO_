@@ -1,5 +1,9 @@
 export { MuseoExplorerCompanion, type MuseoExplorerCompanionProps } from './MuseoExplorerCompanion';
 export {
+  ExplorerGLBStage,
+  type ExplorerGLBStageProps,
+} from './ExplorerGLBStage';
+export {
   Explorer25DStage,
   type Explorer25DStageProps,
 } from './Explorer25DStage';

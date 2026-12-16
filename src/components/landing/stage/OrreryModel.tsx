@@ -95,15 +95,15 @@ export function OrreryModel({
             cloned.envMapIntensity = 0.72;
           } else if (matName === 'stars') {
             cloned.metalness = 0.04;
-            cloned.roughness = 0.5;
-            cloned.emissiveIntensity = 1.35;
-            cloned.aoMapIntensity = 0.75;
+            cloned.roughness = 0.48;
+            cloned.emissiveIntensity = 1.55;
+            cloned.aoMapIntensity = 0.72;
             cloned.envMapIntensity = 0.65;
           } else if (matName === 'material') {
             // Central Sun sphere
             cloned.metalness = 0.0;
             cloned.roughness = 0.62;
-            cloned.emissiveIntensity = 1.48;
+            cloned.emissiveIntensity = 1.38;
             cloned.envMapIntensity = 0.35;
           } else if (matName === 'saturnrings') {
             cloned.side = THREE.DoubleSide;

@@ -258,10 +258,10 @@ export function OrrerySection() {
         </div>
       </div>
 
-      {/* Right Seamless Obsidian Persistent 3D Stage Aperture (sticky on mobile) */}
+      {/* Right Seamless Obsidian Persistent 3D Stage Aperture (no stacking context so z-[5] Canvas paints above bg/poster & below z-20 badges on mobile AND desktop) */}
       <div
         data-stage-slot="orrery"
-        className="order-1 lg:order-2 sticky top-16 z-10 lg:relative lg:top-auto lg:z-auto lg:col-span-7 h-[40vh] min-h-[270px] max-h-[340px] lg:h-full lg:min-h-0 lg:max-h-none bg-[#0A0A0A] overflow-hidden"
+        className="order-1 lg:order-2 relative z-auto lg:col-span-7 h-[310px] sm:h-[360px] lg:h-full lg:min-h-0 lg:max-h-none bg-[#0A0A0A] overflow-hidden"
       >
         {/* Static high-resolution poster fallback */}
         <div

@@ -149,7 +149,7 @@ export const STAGE_CANONICAL_CAMERA: Record<
   strata: [0, 0.25, 5.25],
   pedestal: [0, 0.24, 4.55],
   antikythera: [0.18, 0.24, 4.55],
-  orrery: [0.0, 1.85, 3.85],
+  orrery: [0.0, 2.25, 3.65],
 };
 
 export const STAGE_CANONICAL_FOV = 38;

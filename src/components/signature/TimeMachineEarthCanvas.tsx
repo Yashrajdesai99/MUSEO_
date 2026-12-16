@@ -409,7 +409,7 @@ function TimeMachineSceneContent({
   const clusterRef = useRef<THREE.Group>(null);
   const userDraggingRef = useRef(false);
   const lastDragEndRef = useRef(-10);
-  const lastStageModeRef = useRef<TimeMachineStageMode>(stageMode);
+  const lastStageModeRef = useRef<TimeMachineStageMode | null>(null);
   const sprite = useMemo(() => createStarSpriteTexture(), []);
   const sunLightRef = useRef<THREE.DirectionalLight>(null);
   const targetSunColor = useMemo(() => new THREE.Color(), []);
@@ -422,10 +422,10 @@ function TimeMachineSceneContent({
   const isWide = size.width >= 1024;
   const isOrrery = stageMode === 'orrery';
   const targetOffsetX = isWide ? (isOrrery ? 0.94 : 1.06) : 0.0;
-  const targetOffsetY = isWide ? (isOrrery ? -0.14 : 0.04) : isOrrery ? 0.14 : 0.22;
+  const targetOffsetY = isWide ? (isOrrery ? -0.10 : 0.04) : isOrrery ? 0.0 : 0.0;
   const targetCamDist = isOrrery
-    ? Math.max(3.6, Math.min(6.8, (isWide ? 4.55 : 5.3) + zoomOffset))
-    : Math.max(4.0, Math.min(6.9, cameraDistance + 1.65 + zoomOffset));
+    ? Math.max(3.6, Math.min(6.8, (isWide ? 4.55 : 4.25) + zoomOffset))
+    : Math.max(4.0, Math.min(6.9, (isWide ? cameraDistance + 1.65 : cameraDistance + 1.35) + zoomOffset));
 
   // Snap to an elevated 3/4 observatory framing when toggling between Earth and Solar Orrery
   useEffect(() => {
@@ -433,7 +433,11 @@ function TimeMachineSceneContent({
     lastStageModeRef.current = stageMode;
     lastDragEndRef.current = -10;
     if (stageMode === 'orrery') {
-      camera.position.set(targetOffsetX + 0.35, targetOffsetY + 2.05, isWide ? 4.05 : 4.8);
+      camera.position.set(
+        targetOffsetX + (isWide ? 0.35 : 0.0),
+        targetOffsetY + (isWide ? 2.3 : 2.15),
+        isWide ? 3.85 : 3.65
+      );
     } else {
       camera.position.set(targetOffsetX, targetOffsetY + 0.2, 5.45);
     }
@@ -551,7 +555,7 @@ function TimeMachineSceneContent({
                 speed={orrerySpeed}
                 selectedPlanetId={orrerySelectedPlanet}
                 motionEnabled={motionEnabled}
-                scale={isWide ? 1.12 : 0.86}
+                scale={isWide ? 1.08 : 0.92}
                 autoDrift={false}
                 onReady={onOrreryReady}
               />

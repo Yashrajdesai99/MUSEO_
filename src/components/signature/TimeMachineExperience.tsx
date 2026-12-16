@@ -236,7 +236,7 @@ export function TimeMachineExperience() {
       {/* ─── FULL-BLEED OBSIDIAN ORBITAL OBSERVATORY ─── */}
       <section
         aria-label="Interactive planetary Time Machine stage"
-        className="relative w-full h-[calc(100vh-64px)] md:h-[calc(100vh-72px)] min-h-[640px] max-h-[860px] overflow-hidden bg-[#0A0A0A] border-b border-white/15 flex flex-col justify-between"
+        className="relative w-full h-auto lg:h-[calc(100vh-72px)] min-h-[calc(100svh-64px)] lg:min-h-[640px] lg:max-h-[860px] overflow-hidden bg-[#0A0A0A] border-b border-white/15 flex flex-col justify-between"
       >
         {/* Subtle 3D-Scene-Keyed Atmospheric Backlight (behind canvas) */}
         <div
@@ -258,7 +258,7 @@ export function TimeMachineExperience() {
         {/* High-Resolution Static Poster + Sharp Square Reticle while 3D scene initializes */}
         <div
           aria-hidden="true"
-          className={`pointer-events-none absolute inset-0 z-[8] transition-opacity duration-700 ${
+          className={`pointer-events-none absolute top-0 inset-x-0 h-[440px] lg:inset-0 lg:h-auto z-[8] transition-opacity duration-700 ${
             (isOrrery ? orreryReady : earthReady) ? 'opacity-0' : 'opacity-100'
           }`}
         >
@@ -271,7 +271,7 @@ export function TimeMachineExperience() {
             className="object-cover opacity-35"
           />
           <div className="absolute inset-0 flex items-center justify-center lg:justify-end lg:pr-[18%]">
-            <div className="relative w-56 h-56 border border-white/20 bg-[#0A0A0A]/55 flex flex-col items-center justify-center gap-2">
+            <div className="relative w-52 h-52 lg:w-56 lg:h-56 border border-white/20 bg-[#0A0A0A]/55 flex flex-col items-center justify-center gap-2">
               <span className="w-2 h-2 bg-[#FFD400]" />
               <span className="font-mono text-[10px] uppercase tracking-[0.22em] text-[#EDE9E0]/80">
                 {isOrrery ? 'Initializing Orrery' : 'Initializing Globe'}
@@ -280,8 +280,8 @@ export function TimeMachineExperience() {
           </div>
         </div>
 
-        {/* Single Persistent Interactive 3D Planetary / Solar Orrery Canvas */}
-        <div className="absolute inset-0 z-10 cursor-grab active:cursor-grabbing">
+        {/* Single Persistent Interactive 3D Planetary / Solar Orrery Canvas (dedicated unobstructed mobile aperture above copy, full-bleed on desktop) */}
+        <div className="order-2 relative w-full h-[300px] sm:h-[360px] lg:order-none lg:absolute lg:inset-0 lg:h-full z-10 cursor-grab active:cursor-grabbing shrink-0">
           <TimeMachineEarthCanvas
             stageMode={stageMode}
             earthEra={era.earthEra}
@@ -310,14 +310,14 @@ export function TimeMachineExperience() {
           />
         </div>
 
-        {/* Directional Contrast Scrims (guaranteeing >= 7:1 text contrast on limestone) */}
+        {/* Directional Contrast Scrims (desktop only — mobile separates canvas & copy cleanly!) */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 z-[12] bg-gradient-to-r from-[#0A0A0A]/94 via-[#0A0A0A]/60 lg:via-[#0A0A0A]/36 to-transparent"
+          className="hidden lg:block pointer-events-none absolute inset-0 z-[12] bg-gradient-to-r from-[#0A0A0A]/94 via-[#0A0A0A]/36 to-transparent"
         />
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 bottom-0 h-44 z-[12] bg-gradient-to-t from-[#0A0A0A] via-[#0A0A0A]/75 to-transparent"
+          className="hidden lg:block pointer-events-none absolute inset-x-0 bottom-0 h-44 z-[12] bg-gradient-to-t from-[#0A0A0A] via-[#0A0A0A]/75 to-transparent"
         />
 
         {/* Framed 0px Exhibition Plate Overlay for Human History Eras (keeps live night-lights Earth behind) */}
@@ -360,7 +360,7 @@ export function TimeMachineExperience() {
         </AnimatePresence>
 
         {/* ─── Top Bar Controls (all >= 44×44px per MUSEO rules) ─── */}
-        <div className="relative z-20 w-full px-5 sm:px-8 lg:px-14 pt-6 sm:pt-8 flex flex-wrap items-center justify-between gap-3 pointer-events-none">
+        <div className="order-1 lg:order-none relative z-20 w-full px-5 sm:px-8 lg:px-14 pt-5 sm:pt-7 pb-2 lg:pb-0 flex flex-wrap items-center justify-between gap-2.5 lg:gap-3 pointer-events-none">
           <div className="pointer-events-auto flex items-center gap-2.5 flex-wrap">
             <span className="font-mono text-[10px] sm:text-[11px] font-bold uppercase tracking-[0.22em] text-[#FFD400] tabular-nums">
               {isOrrery ? 'SOLAR SYSTEM ORRERY · 08 TRACKS' : `THE TIME MACHINE · ${era.index} / 07`}
@@ -490,7 +490,7 @@ export function TimeMachineExperience() {
         </div>
 
         {/* ─── Hero Editorial Overlay Copy (Swiss-Bauhaus Geist Display) ─── */}
-        <div className="relative z-20 w-full px-5 sm:px-8 lg:px-14 my-auto pointer-events-none">
+        <div className="order-3 lg:order-none relative z-20 w-full px-5 sm:px-8 lg:px-14 pt-3 pb-5 lg:py-0 lg:my-auto max-lg:bg-[#0A0A0A] max-lg:border-t max-lg:border-white/12 pointer-events-none">
           <div className="max-w-[460px]">
             <AnimatePresence mode="wait" initial={false}>
               {isOrrery ? (
@@ -663,7 +663,7 @@ export function TimeMachineExperience() {
         </div>
 
         {/* ─── Bottom Orbital Telemetry Console ─── */}
-        <div className="relative z-20 w-full bg-[#0A0A0A] border-t border-white/15 px-5 sm:px-8 lg:px-14 py-3.5">
+        <div className="order-4 lg:order-none relative z-20 w-full bg-[#0A0A0A] border-t border-white/15 px-5 sm:px-8 lg:px-14 pt-3.5 pb-16 lg:py-3.5">
           {isOrrery ? (
             <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-4 lg:gap-6">
               <div>

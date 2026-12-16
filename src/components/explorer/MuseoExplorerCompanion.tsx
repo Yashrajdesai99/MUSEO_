@@ -11,7 +11,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useAppStore } from '@/stores/useAppStore';
 import { useGlobalSound } from '@/hooks/useGlobalSound';
-import { Explorer25DStage } from './Explorer25DStage';
+import { ExplorerGLBStage } from './ExplorerGLBStage';
 import { ExplorerAvatarBadge } from './ExplorerAvatarBadge';
 import {
   ALL_EXPRESSIONS,
@@ -521,7 +521,7 @@ export function MuseoExplorerCompanion({
                   : 'w-[186px] h-[222px] sm:w-[216px] sm:h-[260px]'
               }`}
             >
-              <Explorer25DStage
+              <ExplorerGLBStage
                 state={state}
                 entranceType={entranceType}
                 expression={expression}
@@ -686,14 +686,15 @@ export function MuseoExplorerCompanion({
                     <span className="block font-mono text-[8px] uppercase tracking-[0.16em] text-[#EDE9E0]/55 mb-1">
                       Actions
                     </span>
-                    <div className="grid grid-cols-5 gap-1">
+                    <div className="grid grid-cols-3 gap-1">
                       {(
                         [
                           ['wave', 'Wave'],
                           ['salute', 'Salute'],
-                          ['photo-snap', 'Snap'],
-                          ['inspect-glass', 'Inspect'],
+                          ['point', 'Point'],
+                          ['clap-cheer', 'Cheer'],
                           ['chin-think', 'Think'],
+                          ['shrug', 'Shrug'],
                         ] as const
                       ).map(([gKey, gLabel]) => (
                         <button
@@ -701,12 +702,16 @@ export function MuseoExplorerCompanion({
                           type="button"
                           onClick={() => {
                             playClick();
-                            setState('REACTING');
+                            setState(gKey === 'clap-cheer' ? 'CELEBRATING' : 'REACTING');
                             applyExpression(
                               gKey === 'chin-think'
                                 ? 'thinking'
-                                : gKey === 'inspect-glass'
+                                : gKey === 'point'
                                 ? 'curious'
+                                : gKey === 'shrug'
+                                ? 'confused'
+                                : gKey === 'clap-cheer'
+                                ? 'excited'
                                 : gKey === 'salute'
                                 ? 'encouraging'
                                 : 'happy',
