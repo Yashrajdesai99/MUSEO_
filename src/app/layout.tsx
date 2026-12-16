@@ -11,7 +11,9 @@ import { ArchivalHUD } from '@/components/ArchivalHUD';
 import { ShortcutsModal } from '@/components/ShortcutsModal';
 import { GlobalSoundProvider } from '@/components/GlobalSoundProvider';
 import { BlockWipeTransition } from '@/components/animations/BlockWipeTransition';
+import { MuseoScrollProgress } from '@/components/animations/MuseoScrollProgress';
 import Footer from '@/components/Footer';
+import { MuseoExplorerCompanion } from '@/components/explorer';
 
 const geistSans = Geist({
   subsets: ['latin'],
@@ -86,6 +88,7 @@ export default function RootLayout({
             <CursorEffect />
             <ArchivalHUD />
             <Navbar />
+            <MuseoScrollProgress />
             <SearchModal />
             <ShortcutsModal />
             <EntityDetailModal />
@@ -95,6 +98,7 @@ export default function RootLayout({
               </div>
             </BlockWipeTransition>
             <Footer />
+            <MuseoExplorerCompanion />
           </AuthGuard>
         </SmoothScrollProvider>
       </body>

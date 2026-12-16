@@ -1,25 +1,94 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useRef } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { motion, AnimatePresence } from 'framer-motion';
+import { gsap, useGSAP, MUSEO_EASE } from '@/lib/gsap';
 import { TIME_MACHINE_ERAS } from './timeMachineData';
 import { ArrowRightIcon, ArrowUpRightIcon } from '@/components/landing/LandingIcons';
 
 export function TimeMachineSection() {
   const [eraIdx, setEraIdx] = useState(0);
+  const sectionRef = useRef<HTMLElement>(null);
+  const plateParallaxRef = useRef<HTMLDivElement>(null);
   const era = TIME_MACHINE_ERAS[eraIdx];
+
+  // Outer-container GSAP choreography (disjoint from inner Framer AnimatePresence swaps)
+  useGSAP(
+    () => {
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+      const headerItems = gsap.utils.toArray<HTMLElement>('.tm-sec-reveal');
+      if (headerItems.length) {
+        gsap.fromTo(
+          headerItems,
+          { y: 24 },
+          {
+            y: 0,
+            duration: 0.65,
+            stagger: 0.06,
+            ease: MUSEO_EASE,
+            scrollTrigger: {
+              trigger: sectionRef.current,
+              start: 'top 84%',
+              once: true,
+            },
+          }
+        );
+      }
+
+      if (plateParallaxRef.current) {
+        gsap.fromTo(
+          plateParallaxRef.current,
+          { yPercent: -5, scale: 1.07 },
+          {
+            yPercent: 5,
+            scale: 1.0,
+            ease: 'none',
+            scrollTrigger: {
+              trigger: plateParallaxRef.current.parentElement,
+              start: 'top bottom',
+              end: 'bottom top',
+              scrub: true,
+            },
+          }
+        );
+      }
+
+      const barSegs = gsap.utils.toArray<HTMLElement>('.tm-sec-bar-seg');
+      if (barSegs.length) {
+        gsap.fromTo(
+          barSegs,
+          { scaleY: 0 },
+          {
+            scaleY: 1,
+            transformOrigin: 'bottom',
+            duration: 0.55,
+            stagger: 0.05,
+            ease: MUSEO_EASE,
+            scrollTrigger: {
+              trigger: barSegs[0],
+              start: 'top 90%',
+              once: true,
+            },
+          }
+        );
+      }
+    },
+    { scope: sectionRef }
+  );
 
   return (
     <section
+      ref={sectionRef}
       id="time-machine"
       aria-label="The Time Machine — 4.54 Billion Years Interactive Preview"
       className="scroll-mt-[72px] w-full bg-[#0A0A0A] text-[#EDE9E0] border-y border-white/15 overflow-hidden"
     >
       {/* ─── Swiss-Bauhaus Section Header ─── */}
       <div className="px-5 sm:px-8 lg:px-12 pt-14 sm:pt-20 pb-8 border-b border-white/15 flex flex-col lg:flex-row lg:items-end justify-between gap-6">
-        <div>
+        <div className="tm-sec-reveal">
           <p className="font-mono text-[11px] font-bold uppercase tracking-[0.22em] text-[#FFD400] mb-3">
             Interactive Exhibition · 4.54 Billion Years · 7 Chapters
           </p>
@@ -30,7 +99,7 @@ export function TimeMachineSection() {
 
         <Link
           href={`/time-machine?era=${era.id}`}
-          className="inline-flex items-center justify-center gap-3 min-h-[48px] px-6 bg-[#FFD400] text-[#0A0A0A] font-mono text-[11px] font-bold uppercase tracking-[0.18em] hover:bg-[#EDE9E0] transition-colors shrink-0 self-start lg:self-end"
+          className="tm-sec-reveal inline-flex items-center justify-center gap-3 min-h-[48px] px-6 bg-[#FFD400] text-[#0A0A0A] font-mono text-[11px] font-bold uppercase tracking-[0.18em] hover:bg-[#EDE9E0] transition-colors shrink-0 self-start lg:self-end"
         >
           <span>Launch 3D Time Machine</span>
           <ArrowRightIcon className="w-4 h-4 shrink-0" />
@@ -39,27 +108,29 @@ export function TimeMachineSection() {
 
       {/* ─── High-Contrast Split Showcase (Zero Extra WebGL Context on /) ─── */}
       <div className="grid grid-cols-1 lg:grid-cols-12 border-b border-white/15">
-        {/* Left Atmospheric Visual Plate + Architectural Hairline Crosshair */}
+        {/* Left Atmospheric Visual Plate + GSAP Parallax Wrapper */}
         <div className="lg:col-span-7 relative min-h-[380px] sm:min-h-[460px] lg:min-h-[540px] bg-[#0A0A0A] overflow-hidden border-b lg:border-b-0 lg:border-r border-white/15">
-          <AnimatePresence mode="wait" initial={false}>
-            <motion.div
-              key={era.id}
-              initial={{ opacity: 0, scale: 1.03 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
-              className="absolute inset-0 z-[2]"
-            >
-              <Image
-                src={era.image}
-                alt={era.imageAlt}
-                fill
-                loading="eager"
-                sizes="(max-width: 1024px) 100vw, 58vw"
-                className="object-cover"
-              />
-            </motion.div>
-          </AnimatePresence>
+          <div ref={plateParallaxRef} className="absolute -inset-y-[6%] inset-x-0 z-[2] will-change-transform">
+            <AnimatePresence mode="wait" initial={false}>
+              <motion.div
+                key={era.id}
+                initial={{ opacity: 0, scale: 1.03 }}
+                animate={{ opacity: 1, scale: 1 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
+                className="absolute inset-0"
+              >
+                <Image
+                  src={era.image}
+                  alt={era.imageAlt}
+                  fill
+                  loading="eager"
+                  sizes="(max-width: 1024px) 100vw, 58vw"
+                  className="object-cover"
+                />
+              </motion.div>
+            </AnimatePresence>
+          </div>
 
           <div
             aria-hidden="true"
@@ -199,7 +270,7 @@ export function TimeMachineSection() {
                 type="button"
                 aria-label={`Preview ${item.title}`}
                 onClick={() => setEraIdx(idx)}
-                className="h-full transition-opacity cursor-pointer"
+                className="tm-sec-bar-seg h-full transition-opacity cursor-pointer"
                 style={{
                   width: isMicro ? undefined : `${item.durationPct}%`,
                   minWidth: isMicro ? '9px' : undefined,

@@ -6,11 +6,20 @@ import Image from 'next/image';
 import dynamic from 'next/dynamic';
 import { motion, AnimatePresence } from 'framer-motion';
 import { TIME_MACHINE_ERAS } from './timeMachineData';
-import type { EarthViewMode } from './TimeMachineEarthCanvas';
+import type { EarthViewMode, TimeMachineStageMode } from './TimeMachineEarthCanvas';
+import {
+  ORRERY_ATTRIBUTION,
+  ORRERY_PLANETS,
+  ORRERY_POSTER_URL,
+  ORRERY_SPEED_PRESETS,
+  type OrreryPlanetId,
+} from '@/components/landing/stage/orreryData';
 import { getSpecimenPlate } from '@/lib/specimenPlates';
 import { getEntityById } from '@/data/entities';
 import { isFossil, isCulturalArtifact } from '@/types/museum';
 import { getMuseumProvenance } from '@/utils/museumLinks';
+import { gsap, useGSAP, MUSEO_EASE } from '@/lib/gsap';
+import { scrollToTarget } from '@/lib/lenis';
 import { ArrowUpRightIcon, ArrowRightIcon } from '@/components/landing/LandingIcons';
 
 const TimeMachineEarthCanvas = dynamic(
@@ -29,16 +38,71 @@ const VIEW_MODES: { id: EarthViewMode; label: string }[] = [
 export function TimeMachineExperience() {
   const [eraIdx, setEraIdx] = useState(0);
   const [selectedSpecimenId, setSelectedSpecimenId] = useState<string>(TIME_MACHINE_ERAS[0].specimens[0]?.id ?? '');
+  const [stageMode, setStageMode] = useState<TimeMachineStageMode>('earth');
   const [viewMode, setViewMode] = useState<EarthViewMode>('natural');
   const [zoomOffset, setZoomOffset] = useState(0);
   const [isPlaying, setIsPlaying] = useState(false);
   const [earthReady, setEarthReady] = useState(false);
+  const [orreryReady, setOrreryReady] = useState(false);
+  const [orreryPlaying, setOrreryPlaying] = useState(true);
+  const [orrerySpeed, setOrrerySpeed] = useState<number>(1);
+  const [orrerySelectedPlanet, setOrrerySelectedPlanet] = useState<OrreryPlanetId>('earth');
   const [motionEnabled, setMotionEnabled] = useState(true);
   const [voyageProgress, setVoyageProgress] = useState(0);
   const railRef = useRef<HTMLDivElement>(null);
+  const pageRef = useRef<HTMLDivElement>(null);
 
   const era = TIME_MACHINE_ERAS[eraIdx];
-  const isHybridPlate = era.visualType === 'hybrid-plate';
+  const isOrrery = stageMode === 'orrery';
+  const isHybridPlate = !isOrrery && era.visualType === 'hybrid-plate';
+  const activePlanet =
+    ORRERY_PLANETS.find((p) => p.id === orrerySelectedPlanet) || ORRERY_PLANETS[2];
+
+  // Scoped GSAP ScrollTrigger choreography on deep-time bar & dossier milestones
+  useGSAP(
+    () => {
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+      const line = pageRef.current?.querySelector('.tm-milestone-line');
+      if (line) {
+        gsap.fromTo(
+          line,
+          { scaleY: 0 },
+          {
+            scaleY: 1,
+            transformOrigin: 'top',
+            ease: 'none',
+            scrollTrigger: {
+              trigger: line.parentElement,
+              start: 'top 78%',
+              end: 'bottom 68%',
+              scrub: 0.45,
+            },
+          }
+        );
+      }
+
+      const cards = gsap.utils.toArray<HTMLElement>('.tm-milestone-card');
+      if (cards.length) {
+        gsap.fromTo(
+          cards,
+          { x: 22 },
+          {
+            x: 0,
+            duration: 0.58,
+            stagger: 0.08,
+            ease: MUSEO_EASE,
+            scrollTrigger: {
+              trigger: cards[0],
+              start: 'top 88%',
+              once: true,
+            },
+          }
+        );
+      }
+    },
+    { scope: pageRef, dependencies: [eraIdx], revertOnUpdate: true }
+  );
 
   // Sync active dossier specimen whenever era changes
   useEffect(() => {
@@ -68,6 +132,9 @@ export function TimeMachineExperience() {
     if (reqEra) {
       const idx = TIME_MACHINE_ERAS.findIndex((item) => item.id === reqEra);
       if (idx >= 0) setEraIdx(idx);
+    }
+    if (params.get('view') === 'orrery') {
+      setStageMode('orrery');
     }
 
     return () => mq.removeEventListener('change', onMq);
@@ -106,28 +173,45 @@ export function TimeMachineExperience() {
         return;
       }
       if (e.key === 'ArrowRight') {
-        setIsPlaying(false);
-        setEraIdx((i) => Math.min(TIME_MACHINE_ERAS.length - 1, i + 1));
+        if (stageMode === 'orrery') {
+          setOrrerySelectedPlanet((curr) => {
+            const i = ORRERY_PLANETS.findIndex((p) => p.id === curr);
+            return ORRERY_PLANETS[(i + 1) % ORRERY_PLANETS.length].id;
+          });
+        } else {
+          setIsPlaying(false);
+          setEraIdx((i) => Math.min(TIME_MACHINE_ERAS.length - 1, i + 1));
+        }
       } else if (e.key === 'ArrowLeft') {
-        setIsPlaying(false);
-        setEraIdx((i) => Math.max(0, i - 1));
+        if (stageMode === 'orrery') {
+          setOrrerySelectedPlanet((curr) => {
+            const i = ORRERY_PLANETS.findIndex((p) => p.id === curr);
+            return ORRERY_PLANETS[(i - 1 + ORRERY_PLANETS.length) % ORRERY_PLANETS.length].id;
+          });
+        } else {
+          setIsPlaying(false);
+          setEraIdx((i) => Math.max(0, i - 1));
+        }
       } else if (e.key === ' ') {
         e.preventDefault();
-        setIsPlaying((p) => !p);
+        if (stageMode === 'orrery') setOrreryPlaying((p) => !p);
+        else setIsPlaying((p) => !p);
       } else if (e.key === 'Escape') {
         setIsPlaying(false);
         setZoomOffset(0);
       } else if (e.key >= '1' && e.key <= '7') {
         setIsPlaying(false);
+        setStageMode('earth');
         setEraIdx(Number(e.key) - 1);
       }
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, []);
+  }, [stageMode]);
 
   const selectEra = useCallback((idx: number) => {
     setIsPlaying(false);
+    setStageMode('earth');
     setEraIdx(Math.max(0, Math.min(TIME_MACHINE_ERAS.length - 1, idx)));
     if (railRef.current) {
       const btn = railRef.current.children[idx] as HTMLElement | undefined;
@@ -139,8 +223,12 @@ export function TimeMachineExperience() {
     setEarthReady(true);
   }, []);
 
+  const handleOrreryReady = useCallback(() => {
+    setOrreryReady(true);
+  }, []);
+
   return (
-    <div className="min-h-screen w-full bg-[#0A0A0A] text-[#EDE9E0] pt-16 md:pt-[72px] overflow-x-hidden">
+    <div ref={pageRef} className="min-h-screen w-full bg-[#0A0A0A] text-[#EDE9E0] pt-16 md:pt-[72px] overflow-x-hidden">
       <div className="sr-only" aria-live="polite">
         Era {era.index} of 7: {era.title}, {era.dateRange}.
       </div>
@@ -167,15 +255,15 @@ export function TimeMachineExperience() {
           <div className="absolute bottom-[90px] right-6 w-6 h-6 border-b border-r border-white/20" />
         </div>
 
-        {/* High-Resolution Static Poster + Sharp Square Reticle while 2K NASA Textures resolve */}
+        {/* High-Resolution Static Poster + Sharp Square Reticle while 3D scene initializes */}
         <div
           aria-hidden="true"
           className={`pointer-events-none absolute inset-0 z-[8] transition-opacity duration-700 ${
-            earthReady ? 'opacity-0' : 'opacity-100'
+            (isOrrery ? orreryReady : earthReady) ? 'opacity-0' : 'opacity-100'
           }`}
         >
           <Image
-            src={era.image}
+            src={isOrrery ? ORRERY_POSTER_URL : era.image}
             alt=""
             fill
             loading="eager"
@@ -186,15 +274,16 @@ export function TimeMachineExperience() {
             <div className="relative w-56 h-56 border border-white/20 bg-[#0A0A0A]/55 flex flex-col items-center justify-center gap-2">
               <span className="w-2 h-2 bg-[#FFD400]" />
               <span className="font-mono text-[10px] uppercase tracking-[0.22em] text-[#EDE9E0]/80">
-                Initializing Globe
+                {isOrrery ? 'Initializing Orrery' : 'Initializing Globe'}
               </span>
             </div>
           </div>
         </div>
 
-        {/* Single Persistent Interactive 3D Planetary Canvas */}
+        {/* Single Persistent Interactive 3D Planetary / Solar Orrery Canvas */}
         <div className="absolute inset-0 z-10 cursor-grab active:cursor-grabbing">
           <TimeMachineEarthCanvas
+            stageMode={stageMode}
             earthEra={era.earthEra}
             showClouds={era.showClouds}
             showCityLights={era.showCityLights}
@@ -207,9 +296,17 @@ export function TimeMachineExperience() {
             debrisIntensity={era.debrisIntensity}
             zoomOffset={zoomOffset}
             motionEnabled={motionEnabled}
-            fallbackImage={era.image}
-            fallbackAlt={era.imageAlt}
+            orreryPlaying={orreryPlaying}
+            orrerySpeed={orrerySpeed}
+            orrerySelectedPlanet={orrerySelectedPlanet}
+            fallbackImage={isOrrery ? ORRERY_POSTER_URL : era.image}
+            fallbackAlt={
+              isOrrery
+                ? 'Brass and mahogany mechanical solar system orrery with eight orbiting planets'
+                : era.imageAlt
+            }
             onEarthReady={handleEarthReady}
+            onOrreryReady={handleOrreryReady}
           />
         </div>
 
@@ -266,49 +363,115 @@ export function TimeMachineExperience() {
         <div className="relative z-20 w-full px-5 sm:px-8 lg:px-14 pt-6 sm:pt-8 flex flex-wrap items-center justify-between gap-3 pointer-events-none">
           <div className="pointer-events-auto flex items-center gap-2.5 flex-wrap">
             <span className="font-mono text-[10px] sm:text-[11px] font-bold uppercase tracking-[0.22em] text-[#FFD400] tabular-nums">
-              THE TIME MACHINE · {era.index} / 07
+              {isOrrery ? 'SOLAR SYSTEM ORRERY · 08 TRACKS' : `THE TIME MACHINE · ${era.index} / 07`}
             </span>
             <span
               className={`font-mono text-[10px] uppercase tracking-[0.2em] px-2.5 py-1 border ${
-                era.domain === 'Geological Time'
+                !isOrrery && era.domain === 'Geological Time'
                   ? 'border-white/25 bg-[#0A0A0A] text-[#EDE9E0]/82'
                   : 'border-[#FFD400] bg-[#FFD400] text-[#0A0A0A] font-bold'
               }`}
             >
-              {era.domain}
+              {isOrrery ? 'Heliocentric' : era.domain}
             </span>
           </div>
 
           <div className="pointer-events-auto flex items-center gap-2 flex-wrap">
+            {/* Primary Earth Globe vs Solar Orrery Switch */}
             <div
               role="group"
-              aria-label="Planetary visualization mode"
-              className="flex border border-white/20 bg-[#0A0A0A]"
+              aria-label="Observatory 3D view"
+              className="flex border border-white/25 bg-[#0A0A0A]"
             >
-              {VIEW_MODES.map((m) => {
-                const active = viewMode === m.id;
-                return (
-                  <button
-                    key={m.id}
-                    type="button"
-                    aria-pressed={active}
-                    onClick={() => setViewMode(m.id)}
-                    className={`min-h-[44px] px-3 sm:px-3.5 font-mono text-[10px] uppercase tracking-[0.16em] transition-colors cursor-pointer ${
-                      active
-                        ? 'bg-[#FFD400] text-[#0A0A0A] font-bold'
-                        : 'text-[#EDE9E0]/75 hover:text-[#FFD400]'
-                    }`}
-                  >
-                    {m.label}
-                  </button>
-                );
-              })}
+              <button
+                type="button"
+                aria-pressed={!isOrrery}
+                onClick={() => {
+                  setStageMode('earth');
+                  setZoomOffset(0);
+                }}
+                className={`min-h-[44px] px-3 sm:px-3.5 font-mono text-[10px] uppercase tracking-[0.16em] transition-colors cursor-pointer ${
+                  !isOrrery
+                    ? 'bg-[#FFD400] text-[#0A0A0A] font-bold'
+                    : 'text-[#EDE9E0]/78 hover:text-[#FFD400]'
+                }`}
+              >
+                Earth Globe
+              </button>
+              <button
+                type="button"
+                aria-pressed={isOrrery}
+                onClick={() => {
+                  setIsPlaying(false);
+                  setStageMode('orrery');
+                  setZoomOffset(0);
+                }}
+                className={`min-h-[44px] px-3 sm:px-3.5 border-l border-white/20 font-mono text-[10px] uppercase tracking-[0.16em] transition-colors cursor-pointer ${
+                  isOrrery
+                    ? 'bg-[#FFD400] text-[#0A0A0A] font-bold'
+                    : 'text-[#EDE9E0]/78 hover:text-[#FFD400]'
+                }`}
+              >
+                Solar Orrery
+              </button>
             </div>
+
+            {isOrrery ? (
+              <div
+                role="group"
+                aria-label="Orrery speed multiplier"
+                className="flex border border-white/20 bg-[#0A0A0A]"
+              >
+                {ORRERY_SPEED_PRESETS.map((preset) => {
+                  const active = orrerySpeed === preset;
+                  return (
+                    <button
+                      key={preset}
+                      type="button"
+                      aria-pressed={active}
+                      onClick={() => setOrrerySpeed(preset)}
+                      className={`min-h-[44px] min-w-[44px] px-2.5 font-mono text-[10px] tabular-nums transition-colors cursor-pointer ${
+                        active
+                          ? 'bg-[#EDE9E0] text-[#0A0A0A] font-bold'
+                          : 'text-[#EDE9E0]/75 hover:text-[#FFD400]'
+                      }`}
+                    >
+                      {preset}×
+                    </button>
+                  );
+                })}
+              </div>
+            ) : (
+              <div
+                role="group"
+                aria-label="Planetary visualization mode"
+                className="flex border border-white/20 bg-[#0A0A0A]"
+              >
+                {VIEW_MODES.map((m) => {
+                  const active = viewMode === m.id;
+                  return (
+                    <button
+                      key={m.id}
+                      type="button"
+                      aria-pressed={active}
+                      onClick={() => setViewMode(m.id)}
+                      className={`min-h-[44px] px-3 sm:px-3.5 font-mono text-[10px] uppercase tracking-[0.16em] transition-colors cursor-pointer ${
+                        active
+                          ? 'bg-[#FFD400] text-[#0A0A0A] font-bold'
+                          : 'text-[#EDE9E0]/75 hover:text-[#FFD400]'
+                      }`}
+                    >
+                      {m.label}
+                    </button>
+                  );
+                })}
+              </div>
+            )}
 
             <div className="hidden sm:flex border border-white/20 bg-[#0A0A0A]">
               <button
                 type="button"
-                aria-label="Zoom closer to Earth"
+                aria-label={isOrrery ? 'Zoom closer to orrery' : 'Zoom closer to Earth'}
                 onClick={() => setZoomOffset((z) => Math.max(-1.05, z - 0.35))}
                 className="w-11 h-11 font-mono text-base text-[#EDE9E0] hover:text-[#FFD400] cursor-pointer transition-colors"
               >
@@ -316,7 +479,7 @@ export function TimeMachineExperience() {
               </button>
               <button
                 type="button"
-                aria-label="Zoom out from Earth"
+                aria-label={isOrrery ? 'Zoom out from orrery' : 'Zoom out from Earth'}
                 onClick={() => setZoomOffset((z) => Math.min(1.1, z + 0.35))}
                 className="w-11 h-11 border-l border-white/20 font-mono text-base text-[#EDE9E0] hover:text-[#FFD400] cursor-pointer transition-colors"
               >
@@ -330,119 +493,264 @@ export function TimeMachineExperience() {
         <div className="relative z-20 w-full px-5 sm:px-8 lg:px-14 my-auto pointer-events-none">
           <div className="max-w-[460px]">
             <AnimatePresence mode="wait" initial={false}>
-              <motion.div
-                key={era.id}
-                initial={{ opacity: 0, y: 12 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -10 }}
-                transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
-              >
-                <div className="flex items-center gap-3 mb-3">
-                  <span aria-hidden="true" className="w-5 h-[2px] bg-[#FFD400]" />
-                  <span className="font-mono text-xs sm:text-[13px] font-bold uppercase tracking-[0.2em] text-[#FFD400] tabular-nums">
-                    {era.dateRange}
-                  </span>
-                </div>
+              {isOrrery ? (
+                <motion.div
+                  key="orrery-hero"
+                  initial={{ opacity: 0, y: 12 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -10 }}
+                  transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+                >
+                  <div className="flex items-center gap-3 mb-3">
+                    <span aria-hidden="true" className="w-5 h-[2px] bg-[#FFD400]" />
+                    <span className="font-mono text-xs sm:text-[13px] font-bold uppercase tracking-[0.2em] text-[#FFD400] tabular-nums">
+                      Harmonic 1 : 2 : 4 … 128
+                    </span>
+                  </div>
 
-                <h1 className="font-sans text-[clamp(2.5rem,5.4vw,4.6rem)] font-extrabold uppercase tracking-[-0.045em] leading-[0.9] text-[#EDE9E0] mb-4">
-                  {era.title}
-                </h1>
+                  <h1 className="font-sans text-[clamp(2.4rem,5vw,4.35rem)] font-extrabold uppercase tracking-[-0.045em] leading-[0.9] text-[#EDE9E0] mb-4">
+                    Solar Orrery
+                  </h1>
 
-                <p className="font-sans text-base sm:text-lg font-semibold text-[#EDE9E0]/92 leading-snug mb-2.5 max-w-[42ch]">
-                  {era.headline}
-                </p>
+                  <p className="font-sans text-base sm:text-lg font-semibold text-[#EDE9E0]/92 leading-snug mb-2 max-w-[42ch]">
+                    {activePlanet.name} · {activePlanet.periodLabel} · {activePlanet.distanceAU}
+                  </p>
 
-                <p className="font-sans text-sm text-[#EDE9E0]/72 leading-relaxed max-w-[44ch] mb-6 hidden sm:block">
-                  {era.summary}
-                </p>
-              </motion.div>
+                  <p className="font-sans text-sm text-[#EDE9E0]/72 leading-relaxed max-w-[44ch] mb-4 hidden sm:block">
+                    {activePlanet.note}
+                  </p>
+
+                  <div
+                    role="group"
+                    aria-label="Highlight planetary orbit in orrery"
+                    className="pointer-events-auto grid grid-cols-4 border border-white/20 bg-[#0A0A0A]/90 divide-x divide-y divide-white/12 mb-4"
+                  >
+                    {ORRERY_PLANETS.map((planet) => {
+                      const active = planet.id === activePlanet.id;
+                      return (
+                        <button
+                          key={planet.id}
+                          type="button"
+                          aria-pressed={active}
+                          onClick={() => setOrrerySelectedPlanet(planet.id)}
+                          className={`min-h-[44px] px-2 font-mono text-[10px] uppercase tracking-[0.1em] transition-colors cursor-pointer flex items-center justify-center gap-1.5 ${
+                            active
+                              ? 'bg-[#FFD400] text-[#0A0A0A] font-bold'
+                              : 'text-[#EDE9E0]/78 hover:text-[#FFD400]'
+                          }`}
+                        >
+                          <span
+                            aria-hidden="true"
+                            className="w-1.5 h-1.5 shrink-0"
+                            style={{ backgroundColor: active ? '#0A0A0A' : planet.swatch }}
+                          />
+                          <span className="truncate">{planet.name}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </motion.div>
+              ) : (
+                <motion.div
+                  key={era.id}
+                  initial={{ opacity: 0, y: 12 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -10 }}
+                  transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+                >
+                  <div className="flex items-center gap-3 mb-3">
+                    <span aria-hidden="true" className="w-5 h-[2px] bg-[#FFD400]" />
+                    <span className="font-mono text-xs sm:text-[13px] font-bold uppercase tracking-[0.2em] text-[#FFD400] tabular-nums">
+                      {era.dateRange}
+                    </span>
+                  </div>
+
+                  <h1 className="font-sans text-[clamp(2.5rem,5.4vw,4.6rem)] font-extrabold uppercase tracking-[-0.045em] leading-[0.9] text-[#EDE9E0] mb-4">
+                    {era.title}
+                  </h1>
+
+                  <p className="font-sans text-base sm:text-lg font-semibold text-[#EDE9E0]/92 leading-snug mb-2.5 max-w-[42ch]">
+                    {era.headline}
+                  </p>
+
+                  <p className="font-sans text-sm text-[#EDE9E0]/72 leading-relaxed max-w-[44ch] mb-6 hidden sm:block">
+                    {era.summary}
+                  </p>
+                </motion.div>
+              )}
             </AnimatePresence>
 
-            {/* Primary Stage Navigation & Auto-Voyage Control (all >= 44px) */}
-            <div className="pointer-events-auto flex items-center gap-2 whitespace-nowrap">
-              <button
-                type="button"
-                onClick={() => setIsPlaying((p) => !p)}
-                aria-pressed={isPlaying}
-                className="min-h-[44px] px-4 sm:px-5 bg-[#FFD400] text-[#0A0A0A] font-mono text-[10px] sm:text-[11px] font-bold uppercase tracking-[0.16em] hover:bg-[#EDE9E0] transition-colors cursor-pointer inline-flex items-center gap-2 shrink-0"
-              >
-                <span aria-hidden="true" className="text-[10px]">
-                  {isPlaying ? '❚❚' : '▶'}
-                </span>
-                <span>{isPlaying ? 'Pause' : 'Play Voyage'}</span>
-              </button>
+            {/* Primary Stage Navigation & Playback Control (all >= 44px) */}
+            {isOrrery ? (
+              <div className="pointer-events-auto flex flex-wrap items-center gap-2 whitespace-nowrap">
+                <button
+                  type="button"
+                  onClick={() => setOrreryPlaying((p) => !p)}
+                  aria-pressed={orreryPlaying}
+                  className="min-h-[44px] px-4 sm:px-5 bg-[#FFD400] text-[#0A0A0A] font-mono text-[10px] sm:text-[11px] font-bold uppercase tracking-[0.16em] hover:bg-[#EDE9E0] transition-colors cursor-pointer inline-flex items-center gap-2 shrink-0"
+                >
+                  <span aria-hidden="true" className="text-[10px]">
+                    {orreryPlaying ? '❚❚' : '▶'}
+                  </span>
+                  <span>{orreryPlaying ? 'Pause Orbits' : 'Play Orbits'}</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setStageMode('earth');
+                    setZoomOffset(0);
+                  }}
+                  className="min-h-[44px] px-4 border border-white/20 bg-[#0A0A0A] font-mono text-[10px] sm:text-[11px] uppercase tracking-[0.14em] text-[#EDE9E0] hover:border-[#FFD400] hover:text-[#FFD400] transition-colors cursor-pointer shrink-0"
+                >
+                  ← Return to Earth
+                </button>
+              </div>
+            ) : (
+              <div className="pointer-events-auto flex items-center gap-2 whitespace-nowrap">
+                <button
+                  type="button"
+                  onClick={() => setIsPlaying((p) => !p)}
+                  aria-pressed={isPlaying}
+                  className="min-h-[44px] px-4 sm:px-5 bg-[#FFD400] text-[#0A0A0A] font-mono text-[10px] sm:text-[11px] font-bold uppercase tracking-[0.16em] hover:bg-[#EDE9E0] transition-colors cursor-pointer inline-flex items-center gap-2 shrink-0"
+                >
+                  <span aria-hidden="true" className="text-[10px]">
+                    {isPlaying ? '❚❚' : '▶'}
+                  </span>
+                  <span>{isPlaying ? 'Pause' : 'Play Voyage'}</span>
+                </button>
 
-              <button
-                type="button"
-                disabled={eraIdx === 0}
-                onClick={() => selectEra(eraIdx - 1)}
-                aria-label="Previous era"
-                className="min-h-[44px] min-w-[44px] px-3 sm:px-4 border border-white/20 bg-[#0A0A0A] font-mono text-[10px] sm:text-[11px] uppercase tracking-[0.14em] text-[#EDE9E0] hover:border-[#FFD400] hover:text-[#FFD400] disabled:opacity-35 disabled:pointer-events-none transition-colors cursor-pointer shrink-0"
-              >
-                ← <span className="hidden sm:inline">Earlier</span>
-              </button>
+                <button
+                  type="button"
+                  disabled={eraIdx === 0}
+                  onClick={() => selectEra(eraIdx - 1)}
+                  aria-label="Previous era"
+                  className="min-h-[44px] min-w-[44px] px-3 sm:px-4 border border-white/20 bg-[#0A0A0A] font-mono text-[10px] sm:text-[11px] uppercase tracking-[0.14em] text-[#EDE9E0] hover:border-[#FFD400] hover:text-[#FFD400] disabled:opacity-35 disabled:pointer-events-none transition-colors cursor-pointer shrink-0"
+                >
+                  ← <span className="hidden sm:inline">Earlier</span>
+                </button>
 
-              <button
-                type="button"
-                disabled={eraIdx === TIME_MACHINE_ERAS.length - 1}
-                onClick={() => selectEra(eraIdx + 1)}
-                aria-label="Next era"
-                className="min-h-[44px] min-w-[44px] px-3 sm:px-4 border border-white/20 bg-[#0A0A0A] font-mono text-[10px] sm:text-[11px] uppercase tracking-[0.14em] text-[#EDE9E0] hover:border-[#FFD400] hover:text-[#FFD400] disabled:opacity-35 disabled:pointer-events-none transition-colors cursor-pointer shrink-0"
-              >
-                <span className="hidden sm:inline">Later</span> →
-              </button>
-            </div>
+                <button
+                  type="button"
+                  disabled={eraIdx === TIME_MACHINE_ERAS.length - 1}
+                  onClick={() => selectEra(eraIdx + 1)}
+                  aria-label="Next era"
+                  className="min-h-[44px] min-w-[44px] px-3 sm:px-4 border border-white/20 bg-[#0A0A0A] font-mono text-[10px] sm:text-[11px] uppercase tracking-[0.14em] text-[#EDE9E0] hover:border-[#FFD400] hover:text-[#FFD400] disabled:opacity-35 disabled:pointer-events-none transition-colors cursor-pointer shrink-0"
+                >
+                  <span className="hidden sm:inline">Later</span> →
+                </button>
+              </div>
+            )}
 
             <p className="hidden lg:block font-mono text-[10px] uppercase tracking-[0.18em] text-[#EDE9E0]/60 mt-4 whitespace-nowrap">
-              Drag to spin · Keys ← → · 1–7 · Space to play · Esc to reset
+              {isOrrery ? (
+                <>
+                  Drag to orbit ·{' '}
+                  <a
+                    href={ORRERY_ATTRIBUTION.sourceUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="pointer-events-auto underline underline-offset-2 hover:text-[#FFD400]"
+                  >
+                    “{ORRERY_ATTRIBUTION.title}” by {ORRERY_ATTRIBUTION.author}
+                  </a>{' '}
+                  ({ORRERY_ATTRIBUTION.license})
+                </>
+              ) : (
+                'Drag to spin · Keys ← → · 1–7 · Space to play · Esc to reset'
+              )}
             </p>
           </div>
         </div>
 
         {/* ─── Bottom Orbital Telemetry Console ─── */}
         <div className="relative z-20 w-full bg-[#0A0A0A] border-t border-white/15 px-5 sm:px-8 lg:px-14 py-3.5">
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-4 lg:gap-6">
-            <div>
-              <span className="block font-mono text-[10px] uppercase tracking-[0.18em] text-[#EDE9E0]/58 mb-0.5">
-                Surface Temp
-              </span>
-              <span className="font-mono text-xs sm:text-sm font-bold text-[#EDE9E0] tabular-nums">
-                {era.telemetry.surfaceTemp}
-              </span>
+          {isOrrery ? (
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-4 lg:gap-6">
+              <div>
+                <span className="block font-mono text-[10px] uppercase tracking-[0.18em] text-[#EDE9E0]/58 mb-0.5">
+                  Selected Body
+                </span>
+                <span className="font-mono text-xs sm:text-sm font-bold text-[#FFD400]">
+                  {activePlanet.name}
+                </span>
+              </div>
+              <div>
+                <span className="block font-mono text-[10px] uppercase tracking-[0.18em] text-[#EDE9E0]/58 mb-0.5">
+                  Orbital Period
+                </span>
+                <span className="font-mono text-xs sm:text-sm font-bold text-[#EDE9E0] tabular-nums">
+                  {activePlanet.periodLabel}
+                </span>
+              </div>
+              <div className="hidden sm:block">
+                <span className="block font-mono text-[10px] uppercase tracking-[0.18em] text-[#EDE9E0]/58 mb-0.5">
+                  Mean Distance
+                </span>
+                <span className="font-mono text-xs sm:text-sm font-bold text-[#EDE9E0] tabular-nums">
+                  {activePlanet.distanceAU}
+                </span>
+              </div>
+              <div className="hidden sm:block">
+                <span className="block font-mono text-[10px] uppercase tracking-[0.18em] text-[#EDE9E0]/58 mb-0.5">
+                  Diameter
+                </span>
+                <span className="font-mono text-xs sm:text-sm font-bold text-[#EDE9E0] tabular-nums">
+                  {activePlanet.diameterKm}
+                </span>
+              </div>
+              <div className="hidden lg:block">
+                <span className="block font-mono text-[10px] uppercase tracking-[0.18em] text-[#EDE9E0]/58 mb-0.5">
+                  Gear Harmonic
+                </span>
+                <span className="font-mono text-xs sm:text-sm font-bold text-[#EDE9E0] tabular-nums">
+                  {activePlanet.turnsPerLoop} rev / loop · {orrerySpeed}×
+                </span>
+              </div>
             </div>
-            <div>
-              <span className="block font-mono text-[10px] uppercase tracking-[0.18em] text-[#EDE9E0]/58 mb-0.5">
-                Atmospheric O₂
-              </span>
-              <span className="font-mono text-xs sm:text-sm font-bold text-[#EDE9E0] tabular-nums">
-                {era.telemetry.oxygen}
-              </span>
+          ) : (
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-4 lg:gap-6">
+              <div>
+                <span className="block font-mono text-[10px] uppercase tracking-[0.18em] text-[#EDE9E0]/58 mb-0.5">
+                  Surface Temp
+                </span>
+                <span className="font-mono text-xs sm:text-sm font-bold text-[#EDE9E0] tabular-nums">
+                  {era.telemetry.surfaceTemp}
+                </span>
+              </div>
+              <div>
+                <span className="block font-mono text-[10px] uppercase tracking-[0.18em] text-[#EDE9E0]/58 mb-0.5">
+                  Atmospheric O₂
+                </span>
+                <span className="font-mono text-xs sm:text-sm font-bold text-[#EDE9E0] tabular-nums">
+                  {era.telemetry.oxygen}
+                </span>
+              </div>
+              <div className="hidden sm:block">
+                <span className="block font-mono text-[10px] uppercase tracking-[0.18em] text-[#EDE9E0]/58 mb-0.5">
+                  Length of Day
+                </span>
+                <span className="font-mono text-xs sm:text-sm font-bold text-[#EDE9E0] tabular-nums">
+                  {era.telemetry.dayLength}
+                </span>
+              </div>
+              <div className="hidden sm:block">
+                <span className="block font-mono text-[10px] uppercase tracking-[0.18em] text-[#EDE9E0]/58 mb-0.5">
+                  Moon Distance
+                </span>
+                <span className="font-mono text-xs sm:text-sm font-bold text-[#EDE9E0] tabular-nums">
+                  {era.telemetry.moonDistanceKm}
+                </span>
+              </div>
+              <div className="hidden lg:block">
+                <span className="block font-mono text-[10px] uppercase tracking-[0.18em] text-[#EDE9E0]/58 mb-0.5">
+                  Dominant Life
+                </span>
+                <span className="font-mono text-xs sm:text-sm font-bold text-[#FFD400]">
+                  {era.telemetry.lifeForm}
+                </span>
+              </div>
             </div>
-            <div className="hidden sm:block">
-              <span className="block font-mono text-[10px] uppercase tracking-[0.18em] text-[#EDE9E0]/58 mb-0.5">
-                Length of Day
-              </span>
-              <span className="font-mono text-xs sm:text-sm font-bold text-[#EDE9E0] tabular-nums">
-                {era.telemetry.dayLength}
-              </span>
-            </div>
-            <div className="hidden sm:block">
-              <span className="block font-mono text-[10px] uppercase tracking-[0.18em] text-[#EDE9E0]/58 mb-0.5">
-                Moon Distance
-              </span>
-              <span className="font-mono text-xs sm:text-sm font-bold text-[#EDE9E0] tabular-nums">
-                {era.telemetry.moonDistanceKm}
-              </span>
-            </div>
-            <div className="hidden lg:block">
-              <span className="block font-mono text-[10px] uppercase tracking-[0.18em] text-[#EDE9E0]/58 mb-0.5">
-                Dominant Life
-              </span>
-              <span className="font-mono text-xs sm:text-sm font-bold text-[#FFD400]">
-                {era.telemetry.lifeForm}
-              </span>
-            </div>
-          </div>
+          )}
         </div>
       </section>
 
@@ -582,9 +890,13 @@ export function TimeMachineExperience() {
             <p className="font-mono text-[10px] uppercase tracking-[0.22em] text-[#EDE9E0]/62 mb-5">
               Landmark Milestones · {era.dateRange}
             </p>
-            <div className="relative pl-6 border-l border-white/20 space-y-5">
+            <div className="relative pl-6 space-y-5">
+              <span
+                aria-hidden="true"
+                className="tm-milestone-line absolute left-0 inset-y-0 w-px bg-white/25 will-change-transform"
+              />
               {era.milestones.map((m) => (
-                <div key={m.title} className="relative bg-[#171717] border border-white/15 p-5 sm:p-6">
+                <div key={m.title} className="tm-milestone-card relative bg-[#171717] border border-white/15 p-5 sm:p-6">
                   <span
                     aria-hidden="true"
                     className="absolute -left-[29px] top-7 w-2.5 h-2.5 bg-[#FFD400] border border-[#0A0A0A]"
@@ -643,7 +955,12 @@ export function TimeMachineExperience() {
                   key={sp.id}
                   type="button"
                   aria-pressed={isSelected}
-                  onClick={() => setSelectedSpecimenId(sp.id)}
+                  onClick={() => {
+                    setSelectedSpecimenId(sp.id);
+                    window.requestAnimationFrame(() => {
+                      scrollToTarget('#era-artifact-dossier', { offset: -88, duration: 0.9 });
+                    });
+                  }}
                   className={`group flex flex-col border text-left transition-colors overflow-hidden cursor-pointer ${
                     isSelected
                       ? 'border-[#FFD400] bg-[#171717]'

@@ -1,9 +1,9 @@
 'use client';
 
-import React, { useRef, useState, useEffect } from 'react';
+import React, { useRef, useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
-import { motion, useScroll, useTransform } from 'framer-motion';
+import { gsap, useGSAP } from '@/lib/gsap';
 import { ArrowUpRightIcon } from './LandingIcons';
 
 interface GalleryPlate {
@@ -105,36 +105,88 @@ export function HorizontalGalleryWall() {
   const wrapperRef = useRef<HTMLElement>(null);
   const viewportRef = useRef<HTMLDivElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
-  const [maxPanPx, setMaxPanPx] = useState(1200);
+  const progressBarRef = useRef<HTMLDivElement>(null);
+  const [activeNum, setActiveNum] = useState('01');
 
-  useEffect(() => {
-    const updateDistance = () => {
-      const container = viewportRef.current;
-      const track = trackRef.current;
-      if (!container || !track) return;
-      const dist = Math.max(0, track.scrollWidth - container.clientWidth);
-      setMaxPanPx(dist);
-    };
+  useGSAP(
+    () => {
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
-    updateDistance();
-    const ro = new ResizeObserver(updateDistance);
-    if (viewportRef.current) ro.observe(viewportRef.current);
-    if (trackRef.current) ro.observe(trackRef.current);
-    window.addEventListener('resize', updateDistance, { passive: true });
-    return () => {
-      ro.disconnect();
-      window.removeEventListener('resize', updateDistance);
-    };
-  }, []);
+      const mm = gsap.matchMedia();
+      mm.add('(min-width: 1024px)', () => {
+        const wrapper = wrapperRef.current;
+        const viewport = viewportRef.current;
+        const track = trackRef.current;
+        if (!wrapper || !viewport || !track) return;
 
-  const { scrollYProgress } = useScroll({
-    target: wrapperRef,
-    offset: ['start start', 'end end'],
-  });
+        const getPanDistance = () => Math.max(0, track.scrollWidth - viewport.clientWidth);
 
-  // Measured horizontal overflow distance (no hardcoded percentage clipping)
-  const x = useTransform(scrollYProgress, [0, 1], [0, -maxPanPx]);
-  const progressScale = useTransform(scrollYProgress, [0, 1], [0.06, 1]);
+        // Velocity-reactive micro-skew via gsap.quickTo (silky oiled-rail gallery feel)
+        const skewTo = gsap.quickTo(track, 'skewX', {
+          duration: 0.45,
+          ease: 'power3.out',
+        });
+
+        let resetTimer: number | null = null;
+        let lastIdx = -1;
+
+        const panTween = gsap.to(track, {
+          x: () => -getPanDistance(),
+          ease: 'none',
+          scrollTrigger: {
+            trigger: wrapper,
+            start: 'top top',
+            end: 'bottom bottom',
+            scrub: 0.45,
+            invalidateOnRefresh: true,
+            onUpdate: (self) => {
+              const clamped = Math.max(-2.2, Math.min(2.2, self.getVelocity() / -950));
+              skewTo(clamped);
+              if (resetTimer !== null) window.clearTimeout(resetTimer);
+              resetTimer = window.setTimeout(() => skewTo(0), 110);
+
+              if (progressBarRef.current) {
+                gsap.set(progressBarRef.current, { scaleX: Math.max(0.06, self.progress) });
+              }
+              const idx = Math.min(PLATES.length - 1, Math.floor(self.progress * PLATES.length));
+              if (idx !== lastIdx) {
+                lastIdx = idx;
+                setActiveNum(String(idx + 1).padStart(2, '0'));
+              }
+            },
+          },
+        });
+
+        // Subtle inner-image horizontal counter-parallax inside each gliding gallery frame
+        const innerImgs = gsap.utils.toArray<HTMLElement>('.gallery-plate-inner');
+        innerImgs.forEach((img) => {
+          gsap.fromTo(
+            img,
+            { xPercent: -5 },
+            {
+              xPercent: 5,
+              ease: 'none',
+              scrollTrigger: {
+                trigger: img,
+                containerAnimation: panTween,
+                start: 'left right',
+                end: 'right left',
+                scrub: true,
+              },
+            }
+          );
+        });
+
+        return () => {
+          if (resetTimer !== null) window.clearTimeout(resetTimer);
+          skewTo(0);
+        };
+      });
+
+      return () => mm.revert();
+    },
+    { scope: wrapperRef }
+  );
 
   return (
     <section
@@ -149,16 +201,20 @@ export function HorizontalGalleryWall() {
           <h2 className="font-sans text-5xl xl:text-6xl font-extrabold uppercase tracking-[-0.045em] leading-[0.9] text-[#EDE9E0]">
             A World of Discoveries
           </h2>
-          <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-[#EDE9E0]/60 max-w-[38ch] text-right">
-            Scroll downward to walk the gallery wall — six cataloged plates from microbial chert to bronze computation.
-          </p>
+          <div className="flex flex-col items-end gap-2">
+            <span className="font-mono text-xs font-bold tracking-[0.2em] text-[#FFD400] tabular-nums">
+              PLATE {activeNum} / 0{PLATES.length}
+            </span>
+            <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-[#EDE9E0]/60 max-w-[38ch] text-right">
+              Scroll downward to walk the gallery wall — six cataloged plates from microbial chert to bronze computation.
+            </p>
+          </div>
         </div>
 
         {/* Horizontal Exhibition Track */}
         <div ref={viewportRef} className="w-full overflow-hidden pl-12">
-          <motion.div
+          <div
             ref={trackRef}
-            style={{ x }}
             className="flex items-start gap-8 xl:gap-10 w-max pr-12 will-change-transform"
           >
             {PLATES.map((plate) => (
@@ -176,14 +232,16 @@ export function HorizontalGalleryWall() {
                 </div>
 
                 <div className={`relative ${plate.aspectClass} w-full overflow-hidden bg-[#171717]`}>
-                  <Image
-                    src={plate.image}
-                    alt={plate.alt}
-                    fill
-                    loading="lazy"
-                    sizes="34vw"
-                    className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.06]"
-                  />
+                  <div className="gallery-plate-inner absolute -inset-x-[7%] inset-y-0 will-change-transform">
+                    <Image
+                      src={plate.image}
+                      alt={plate.alt}
+                      fill
+                      loading="eager"
+                      sizes="34vw"
+                      className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.06]"
+                    />
+                  </div>
                   <div className="absolute inset-0 bg-[#0A0A0A]/0 group-hover:bg-[#0A0A0A]/20 transition-colors duration-300" />
                   <span className="absolute bottom-4 right-4 w-11 h-11 bg-[#FFD400] text-[#0A0A0A] flex items-center justify-center translate-y-2 opacity-0 group-hover:translate-y-0 group-hover:opacity-100 transition-all duration-300">
                     <ArrowUpRightIcon className="w-5 h-5" />
@@ -200,7 +258,7 @@ export function HorizontalGalleryWall() {
                 </p>
               </Link>
             ))}
-          </motion.div>
+          </div>
         </div>
 
         {/* Bottom Calibrated Timeline Ruler */}
@@ -210,9 +268,10 @@ export function HorizontalGalleryWall() {
             <span>2.15 KA — Hellenistic Antiquity</span>
           </div>
           <div className="relative w-full h-[2px] bg-white/15 overflow-hidden">
-            <motion.div
-              style={{ scaleX: progressScale }}
+            <div
+              ref={progressBarRef}
               className="absolute inset-0 origin-left bg-[#FFD400] will-change-transform"
+              style={{ transform: 'scaleX(0.06)' }}
             />
           </div>
         </div>

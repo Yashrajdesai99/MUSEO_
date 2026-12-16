@@ -1,15 +1,19 @@
 'use client';
 
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import Image from 'next/image';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { OrbitControls } from '@react-three/drei';
 import * as THREE from 'three';
 import { ProceduralEarthSphere } from '@/components/canvas/ProceduralEarthSphere';
 import { ModelErrorBoundary } from '@/components/canvas/ModelErrorBoundary';
+import { MuseumEnvironment } from '@/components/landing/stage/MuseumEnvironment';
+import { OrreryModel } from '@/components/landing/stage/OrreryModel';
+import type { OrreryPlanetId } from '@/components/landing/stage/orreryData';
 import { useThreeTimer } from '@/components/landing/stage/useThreeTimer';
 
 export type EarthViewMode = 'natural' | 'thermal' | 'biosphere';
+export type TimeMachineStageMode = 'earth' | 'orrery';
 
 function createStarSpriteTexture(): THREE.CanvasTexture {
   const size = 64;
@@ -362,6 +366,7 @@ function OrbitingMoon({
 }
 
 function TimeMachineSceneContent({
+  stageMode,
   earthEra,
   showClouds,
   showCityLights,
@@ -374,8 +379,13 @@ function TimeMachineSceneContent({
   debrisIntensity,
   zoomOffset,
   motionEnabled,
+  orreryPlaying,
+  orrerySpeed,
+  orrerySelectedPlanet,
   onEarthReady,
+  onOrreryReady,
 }: {
+  stageMode: TimeMachineStageMode;
   earthEra: number;
   showClouds: boolean;
   showCityLights: boolean;
@@ -388,13 +398,18 @@ function TimeMachineSceneContent({
   debrisIntensity: number;
   zoomOffset: number;
   motionEnabled: boolean;
+  orreryPlaying: boolean;
+  orrerySpeed: number;
+  orrerySelectedPlanet: OrreryPlanetId;
   onEarthReady?: () => void;
+  onOrreryReady?: () => void;
 }) {
   const { gl, size, camera } = useThree();
   const controlsRef = useRef<React.ComponentRef<typeof OrbitControls>>(null);
   const clusterRef = useRef<THREE.Group>(null);
   const userDraggingRef = useRef(false);
   const lastDragEndRef = useRef(-10);
+  const lastStageModeRef = useRef<TimeMachineStageMode>(stageMode);
   const sprite = useMemo(() => createStarSpriteTexture(), []);
   const sunLightRef = useRef<THREE.DirectionalLight>(null);
   const targetSunColor = useMemo(() => new THREE.Color(), []);
@@ -405,8 +420,30 @@ function TimeMachineSceneContent({
   useEffect(() => () => sprite.dispose(), [sprite]);
 
   const isWide = size.width >= 1024;
-  const targetOffsetX = isWide ? 1.06 : 0.0;
-  const targetCamDist = Math.max(4.0, Math.min(6.9, cameraDistance + 1.65 + zoomOffset));
+  const isOrrery = stageMode === 'orrery';
+  const targetOffsetX = isWide ? (isOrrery ? 0.94 : 1.06) : 0.0;
+  const targetOffsetY = isWide ? (isOrrery ? -0.14 : 0.04) : isOrrery ? 0.14 : 0.22;
+  const targetCamDist = isOrrery
+    ? Math.max(3.6, Math.min(6.8, (isWide ? 4.55 : 5.3) + zoomOffset))
+    : Math.max(4.0, Math.min(6.9, cameraDistance + 1.65 + zoomOffset));
+
+  // Snap to an elevated 3/4 observatory framing when toggling between Earth and Solar Orrery
+  useEffect(() => {
+    if (lastStageModeRef.current === stageMode) return;
+    lastStageModeRef.current = stageMode;
+    lastDragEndRef.current = -10;
+    if (stageMode === 'orrery') {
+      camera.position.set(targetOffsetX + 0.35, targetOffsetY + 2.05, isWide ? 4.05 : 4.8);
+    } else {
+      camera.position.set(targetOffsetX, targetOffsetY + 0.2, 5.45);
+    }
+    if (controlsRef.current) {
+      controlsRef.current.target.set(targetOffsetX, targetOffsetY, 0);
+      controlsRef.current.update();
+    } else {
+      camera.lookAt(targetOffsetX, targetOffsetY, 0);
+    }
+  }, [stageMode, targetOffsetX, targetOffsetY, isWide, camera]);
 
   useFrame((_, delta) => {
     const dt = Math.min(delta, 0.05);
@@ -421,17 +458,18 @@ function TimeMachineSceneContent({
       );
       clusterRef.current.position.y = THREE.MathUtils.lerp(
         clusterRef.current.position.y,
-        isWide ? 0.04 : 0.22,
+        targetOffsetY,
         Math.min(1, dt * 4.5)
       );
     }
 
     if (controlsRef.current) {
       const targetX = clusterRef.current ? clusterRef.current.position.x : targetOffsetX;
+      const targetY = clusterRef.current ? clusterRef.current.position.y : targetOffsetY;
       controlsRef.current.target.x = THREE.MathUtils.lerp(controlsRef.current.target.x, targetX, Math.min(1, dt * 4.0));
       controlsRef.current.target.y = THREE.MathUtils.lerp(
         controlsRef.current.target.y,
-        isWide ? 0.04 : 0.22,
+        targetY,
         Math.min(1, dt * 4.0)
       );
       if (!userDraggingRef.current && elapsed - lastDragEndRef.current > 2.2) {
@@ -445,7 +483,8 @@ function TimeMachineSceneContent({
     }
 
     if (sunLightRef.current) {
-      if (earthEra < 0.7) targetSunColor.set('#FFB884');
+      if (isOrrery) targetSunColor.set('#FFE9C2');
+      else if (earthEra < 0.7) targetSunColor.set('#FFB884');
       else if (earthEra < 2.2) targetSunColor.set('#DCF0FF');
       else if (earthEra < 4.5) targetSunColor.set('#FFE7C2');
       else targetSunColor.set('#FFF5E6');
@@ -456,6 +495,7 @@ function TimeMachineSceneContent({
     perfCountRef.current += 1;
     if (perfCountRef.current % 30 === 0 && typeof window !== 'undefined') {
       (window as unknown as Record<string, unknown>).__MUSEO_TM_PERF__ = {
+        stageMode,
         frameTimeMs: Number((dt * 1000).toFixed(2)),
         calls: gl.info.render.calls,
         triangles: gl.info.render.triangles,
@@ -473,10 +513,10 @@ function TimeMachineSceneContent({
         enablePan={false}
         enableDamping
         dampingFactor={0.06}
-        autoRotate={motionEnabled && !userDraggingRef.current}
+        autoRotate={motionEnabled && !userDraggingRef.current && !isOrrery}
         autoRotateSpeed={0.32}
-        minPolarAngle={Math.PI * 0.22}
-        maxPolarAngle={Math.PI * 0.78}
+        minPolarAngle={isOrrery ? 0.14 : Math.PI * 0.22}
+        maxPolarAngle={isOrrery ? Math.PI * 0.58 : Math.PI * 0.78}
         onStart={() => {
           userDraggingRef.current = true;
         }}
@@ -486,59 +526,83 @@ function TimeMachineSceneContent({
         }}
       />
 
-      <ambientLight intensity={0.22} color="#EDE9E0" />
+      <ambientLight intensity={isOrrery ? 0.34 : 0.22} color="#EDE9E0" />
+      <hemisphereLight
+        args={[isOrrery ? '#FFF1D6' : '#E8E2D8', '#151518', isOrrery ? 0.65 : 0.18]}
+      />
       <directionalLight
         ref={sunLightRef}
         position={[6.5, 2.2 + cameraTilt * 2.0, 3.8]}
-        intensity={2.4}
+        intensity={isOrrery ? 2.6 : 2.4}
         color="#FFE7C2"
       />
-      <directionalLight position={[-5.5, -1.2, -3.5]} intensity={0.42} color="#6E92B8" />
+      <directionalLight position={[-5.5, -1.2, -3.5]} intensity={isOrrery ? 1.1 : 0.42} color="#8BAAD0" />
+
+      {isOrrery && <MuseumEnvironment />}
 
       <Starfield sprite={sprite} />
 
-      <group ref={clusterRef} position={[targetOffsetX, isWide ? 0.04 : 0.22, 0]}>
-        <ModelErrorBoundary
-          resetKey={`earth-${earthEra}`}
-          fallback={
-            <mesh>
-              <sphereGeometry args={[1.06, 36, 36]} />
-              <meshStandardMaterial color={sceneTint} roughness={0.85} />
-            </mesh>
-          }
-        >
-          <ProceduralEarthSphere
-            era={earthEra}
-            radius={1.06}
-            showClouds={showClouds}
-            showCityLights={showCityLights}
-            mode={mode}
-            spinSpeed={0.065}
-            motionEnabled={motionEnabled}
-            initialYaw={-1.72}
-            sunDir={[6.2, 2.0 + cameraTilt * 1.4, 3.6]}
-            onReady={onEarthReady}
-          />
-        </ModelErrorBoundary>
-        <ArmillaryOrrery sceneTint={sceneTint} motionEnabled={motionEnabled} />
-        <AccretionDebris
-          sprite={sprite}
-          intensity={debrisIntensity}
-          sceneTint={sceneTint}
-          motionEnabled={motionEnabled}
-        />
-        <OrbitingMoon
-          distance={moonDistance}
-          scale={moonScale}
-          earthEra={earthEra}
-          motionEnabled={motionEnabled}
-        />
+      <group ref={clusterRef} position={[targetOffsetX, targetOffsetY, 0]}>
+        {isOrrery ? (
+          <ModelErrorBoundary resetKey="tm-orrery" fallback={null}>
+            <Suspense fallback={null}>
+              <OrreryModel
+                playing={orreryPlaying}
+                speed={orrerySpeed}
+                selectedPlanetId={orrerySelectedPlanet}
+                motionEnabled={motionEnabled}
+                scale={isWide ? 1.12 : 0.86}
+                autoDrift={false}
+                onReady={onOrreryReady}
+              />
+            </Suspense>
+          </ModelErrorBoundary>
+        ) : (
+          <>
+            <ModelErrorBoundary
+              resetKey={`earth-${earthEra}`}
+              fallback={
+                <mesh>
+                  <sphereGeometry args={[1.06, 36, 36]} />
+                  <meshStandardMaterial color={sceneTint} roughness={0.85} />
+                </mesh>
+              }
+            >
+              <ProceduralEarthSphere
+                era={earthEra}
+                radius={1.06}
+                showClouds={showClouds}
+                showCityLights={showCityLights}
+                mode={mode}
+                spinSpeed={0.065}
+                motionEnabled={motionEnabled}
+                initialYaw={-1.72}
+                sunDir={[6.2, 2.0 + cameraTilt * 1.4, 3.6]}
+                onReady={onEarthReady}
+              />
+            </ModelErrorBoundary>
+            <ArmillaryOrrery sceneTint={sceneTint} motionEnabled={motionEnabled} />
+            <AccretionDebris
+              sprite={sprite}
+              intensity={debrisIntensity}
+              sceneTint={sceneTint}
+              motionEnabled={motionEnabled}
+            />
+            <OrbitingMoon
+              distance={moonDistance}
+              scale={moonScale}
+              earthEra={earthEra}
+              motionEnabled={motionEnabled}
+            />
+          </>
+        )}
       </group>
     </>
   );
 }
 
 export function TimeMachineEarthCanvas({
+  stageMode = 'earth',
   earthEra,
   showClouds,
   showCityLights,
@@ -551,10 +615,15 @@ export function TimeMachineEarthCanvas({
   debrisIntensity,
   zoomOffset,
   motionEnabled,
+  orreryPlaying = true,
+  orrerySpeed = 1,
+  orrerySelectedPlanet = 'earth',
   fallbackImage,
   fallbackAlt,
   onEarthReady,
+  onOrreryReady,
 }: {
+  stageMode?: TimeMachineStageMode;
   earthEra: number;
   showClouds: boolean;
   showCityLights: boolean;
@@ -567,9 +636,13 @@ export function TimeMachineEarthCanvas({
   debrisIntensity: number;
   zoomOffset: number;
   motionEnabled: boolean;
+  orreryPlaying?: boolean;
+  orrerySpeed?: number;
+  orrerySelectedPlanet?: OrreryPlanetId;
   fallbackImage: string;
   fallbackAlt: string;
   onEarthReady?: () => void;
+  onOrreryReady?: () => void;
 }) {
   const [webglLost, setWebglLost] = useState(false);
 
@@ -610,6 +683,7 @@ export function TimeMachineEarthCanvas({
       }}
     >
       <TimeMachineSceneContent
+        stageMode={stageMode}
         earthEra={earthEra}
         showClouds={showClouds}
         showCityLights={showCityLights}
@@ -622,7 +696,11 @@ export function TimeMachineEarthCanvas({
         debrisIntensity={debrisIntensity}
         zoomOffset={zoomOffset}
         motionEnabled={motionEnabled}
+        orreryPlaying={orreryPlaying}
+        orrerySpeed={orrerySpeed}
+        orrerySelectedPlanet={orrerySelectedPlanet}
         onEarthReady={onEarthReady}
+        onOrreryReady={onOrreryReady}
       />
     </Canvas>
   );

@@ -14,6 +14,7 @@ const CHAPTER_LABELS: Record<string, string> = {
   strata: 'Archive of Earth',
   pedestal: 'Object Theatre',
   antikythera: 'Machine of Time',
+  orrery: 'Celestial Orrery',
 };
 
 const ERA_NAMES = ['Archean', 'Cambrian', 'Jurassic', 'Cretaceous', 'Antiquity'] as const;

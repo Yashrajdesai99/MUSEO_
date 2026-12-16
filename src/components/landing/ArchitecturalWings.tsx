@@ -1,6 +1,9 @@
-import React from 'react';
+'use client';
+
+import React, { useRef } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
+import { gsap, useGSAP, MUSEO_EASE } from '@/lib/gsap';
 import { ArrowUpRightIcon, ArrowRightIcon } from './LandingIcons';
 
 const WINGS = [
@@ -31,17 +34,86 @@ const WINGS = [
 ];
 
 export function ArchitecturalWings() {
+  const sectionRef = useRef<HTMLElement>(null);
+
+  useGSAP(
+    () => {
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+      const headerItems = gsap.utils.toArray<HTMLElement>('.wings-header-reveal');
+      if (headerItems.length) {
+        gsap.fromTo(
+          headerItems,
+          { y: 24 },
+          {
+            y: 0,
+            duration: 0.65,
+            stagger: 0.06,
+            ease: MUSEO_EASE,
+            scrollTrigger: {
+              trigger: sectionRef.current,
+              start: 'top 84%',
+              once: true,
+            },
+          }
+        );
+      }
+
+      const cards = gsap.utils.toArray<HTMLElement>('.wings-card');
+      if (cards.length) {
+        gsap.fromTo(
+          cards,
+          { clipPath: 'inset(8% 0% 0% 0%)', y: 30 },
+          {
+            clipPath: 'inset(0% 0% 0% 0%)',
+            y: 0,
+            duration: 0.82,
+            stagger: 0.1,
+            ease: MUSEO_EASE,
+            scrollTrigger: {
+              trigger: cards[0],
+              start: 'top 86%',
+              once: true,
+            },
+          }
+        );
+      }
+
+      // Smooth scrubbed vertical image parallax inside every wing portal
+      const parallaxImgs = gsap.utils.toArray<HTMLElement>('.wings-parallax-bg');
+      parallaxImgs.forEach((bg) => {
+        gsap.fromTo(
+          bg,
+          { yPercent: -6, scale: 1.08 },
+          {
+            yPercent: 6,
+            scale: 1.02,
+            ease: 'none',
+            scrollTrigger: {
+              trigger: bg.parentElement,
+              start: 'top bottom',
+              end: 'bottom top',
+              scrub: true,
+            },
+          }
+        );
+      });
+    },
+    { scope: sectionRef }
+  );
+
   return (
     <section
+      ref={sectionRef}
       aria-label="Interactive museum wings"
       className="w-full overflow-x-clip bg-[#0A0A0A] text-[#EDE9E0] border-t border-white/15"
     >
       {/* Calm Architectural Decompression Band */}
       <div className="w-full px-5 sm:px-8 lg:px-12 py-20 sm:py-28 border-b border-white/15 flex flex-col lg:flex-row lg:items-end justify-between gap-8">
-        <h2 className="font-sans text-4xl sm:text-5xl lg:text-6xl font-extrabold uppercase tracking-[-0.045em] leading-[0.92] text-[#EDE9E0] max-w-[14ch]">
+        <h2 className="wings-header-reveal font-sans text-4xl sm:text-5xl lg:text-6xl font-extrabold uppercase tracking-[-0.045em] leading-[0.92] text-[#EDE9E0] max-w-[14ch]">
           Discovery Wings
         </h2>
-        <p className="font-sans text-sm sm:text-base text-[#EDE9E0]/65 leading-relaxed max-w-[44ch]">
+        <p className="wings-header-reveal font-sans text-sm sm:text-base text-[#EDE9E0]/65 leading-relaxed max-w-[44ch]">
           Beyond this index lie three spatial rooms — built for quiet study across planetary evolution, classical gallery halls, and side-by-side material comparison.
         </p>
       </div>
@@ -51,17 +123,19 @@ export function ArchitecturalWings() {
           <Link
             key={wing.href}
             href={wing.href}
-            className="group relative min-h-[54vh] md:min-h-[68vh] flex flex-col justify-between p-6 sm:p-8 lg:p-10 overflow-hidden bg-[#0A0A0A] border-b md:border-b-0 border-white/15 last:border-b-0"
+            className="wings-card group relative min-h-[54vh] md:min-h-[68vh] flex flex-col justify-between p-6 sm:p-8 lg:p-10 overflow-hidden bg-[#0A0A0A] border-b md:border-b-0 border-white/15 last:border-b-0 will-change-[transform,clip-path,opacity]"
           >
-            {/* Full-Bleed Atmospheric Photography */}
-            <Image
-              src={wing.image}
-              alt={wing.alt}
-              fill
-              loading="lazy"
-              sizes="(max-width: 768px) 100vw, 34vw"
-              className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.06]"
-            />
+            {/* Full-Bleed Atmospheric Photography with GSAP Parallax */}
+            <div className="wings-parallax-bg absolute -inset-y-[8%] inset-x-0 will-change-transform">
+              <Image
+                src={wing.image}
+                alt={wing.alt}
+                fill
+                loading="eager"
+                sizes="(max-width: 768px) 100vw, 34vw"
+                className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.06]"
+              />
+            </div>
 
             {/* High-Contrast Architectural Scrim */}
             <div

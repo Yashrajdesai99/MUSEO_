@@ -41,6 +41,7 @@ Every entity in the MUSEO collection is anchored in verified physical collection
 
 - **Planet Earth Procedural Shaders & Morph Targets**: Custom procedural GLSL shader generating continental elevation, ocean bathymetry, atmospheric Rayleigh scattering, and cloud displacement.
 - **Antikythera Mechanism**: 3D scan and geometric reconstruction based on microfocus CT research data.
+- **Celestial Solar System Orrery (`public/models/orrery.glb`)**: ["Orrery"](https://sketchfab.com/3d-models/orrery-44849150982d4c228fca951a66df604f) by **buttr_toes** (Sketchfab), licensed under [CC-BY-4.0](http://creativecommons.org/licenses/by/4.0/). Converted from deprecated `KHR_materials_pbrSpecularGlossiness` to standard glTF 2.0 `pbrMetallicRoughness` and texture-optimized for real-time WebGL playback.
 - **Museum Entrance Arch & Architectural Facade**: Procedural and low-poly architectural models (`intro-arch.glb`, `tree.glb`).
 - **Asteroid Chicxulub Volumetric Visualizer**: Dynamic procedural dodecahedron with multi-frequency vertex noise displacement, shockwave dome, and ballistic ejecta simulation in Three.js.
 

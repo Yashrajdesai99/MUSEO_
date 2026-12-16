@@ -14,6 +14,7 @@ const CHAPTER_TO_INDEX: Record<string, number> = {
   strata: 1,
   pedestal: 2,
   antikythera: 3,
+  orrery: 4,
   none: 0,
 };
 
@@ -98,6 +99,9 @@ export function GalleryParticles({ count }: { count: number }) {
     } else if (targetChapter === 2) {
       colorTargetA.set('#FFF2D6');
       colorTargetB.set('#B4C6D8');
+    } else if (targetChapter === 4) {
+      colorTargetA.set('#FFD98A');
+      colorTargetB.set('#EDE9E0');
     } else {
       colorTargetA.set('#F4CF86');
       colorTargetB.set('#96B8A8');

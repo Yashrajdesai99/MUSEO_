@@ -1,0 +1,253 @@
+import type { ExpressionConfig, FacialExpression } from './explorerTypes';
+
+export const ALL_EXPRESSIONS: FacialExpression[] = [
+  'neutral',
+  'happy',
+  'curious',
+  'thinking',
+  'surprised',
+  'explaining',
+  'laughing',
+  'listening',
+  'confused',
+  'excited',
+  'encouraging',
+  'goodbye',
+];
+
+export const EXPRESSION_CONFIGS: Record<FacialExpression, ExpressionConfig> = {
+  neutral: {
+    id: 'neutral',
+    label: 'Neutral',
+    browLeftDeg: 0,
+    browRightDeg: 0,
+    browOffsetY: 0,
+    eyeScaleY: 1,
+    eyeSquint: 0,
+    pupilScale: 1,
+    cheekOpacity: 0.25,
+    mouthVariant: 'smile',
+    headTiltDeg: 0,
+    headOffsetY: 0,
+    defaultGesture: 'none',
+    durationMs: null,
+    badge: 'none',
+  },
+  happy: {
+    id: 'happy',
+    label: 'Happy',
+    browLeftDeg: -5,
+    browRightDeg: 5,
+    browOffsetY: -2,
+    eyeScaleY: 0.92,
+    eyeSquint: 0.35,
+    pupilScale: 1.06,
+    cheekOpacity: 0.55,
+    mouthVariant: 'big-smile',
+    headTiltDeg: -3,
+    headOffsetY: -1,
+    defaultGesture: 'wave',
+    durationMs: 2800,
+    badge: 'none',
+  },
+  curious: {
+    id: 'curious',
+    label: 'Curious',
+    browLeftDeg: -10,
+    browRightDeg: 4,
+    browOffsetY: -2.5,
+    eyeScaleY: 1.08,
+    eyeSquint: 0,
+    pupilScale: 1.1,
+    cheekOpacity: 0.25,
+    mouthVariant: 'curious',
+    headTiltDeg: 7,
+    headOffsetY: 0,
+    defaultGesture: 'adjust-glasses',
+    durationMs: 3200,
+    badge: 'question',
+  },
+  thinking: {
+    id: 'thinking',
+    label: 'Thinking',
+    browLeftDeg: 8,
+    browRightDeg: -10,
+    browOffsetY: -1.5,
+    eyeScaleY: 0.9,
+    eyeSquint: 0.15,
+    pupilScale: 0.95,
+    cheekOpacity: 0.2,
+    mouthVariant: 'thinking',
+    headTiltDeg: -6,
+    headOffsetY: 1,
+    defaultGesture: 'chin-think',
+    durationMs: null,
+    badge: 'idea',
+  },
+  surprised: {
+    id: 'surprised',
+    label: 'Surprised',
+    browLeftDeg: -12,
+    browRightDeg: 12,
+    browOffsetY: -5.5,
+    eyeScaleY: 1.24,
+    eyeSquint: 0,
+    pupilScale: 0.84,
+    cheekOpacity: 0.32,
+    mouthVariant: 'surprised',
+    headTiltDeg: 0,
+    headOffsetY: -3,
+    defaultGesture: 'none',
+    durationMs: 2100,
+    badge: 'sparkle',
+  },
+  explaining: {
+    id: 'explaining',
+    label: 'Explaining',
+    browLeftDeg: -4,
+    browRightDeg: 6,
+    browOffsetY: -1.5,
+    eyeScaleY: 1.02,
+    eyeSquint: 0,
+    pupilScale: 1.04,
+    cheekOpacity: 0.32,
+    mouthVariant: 'talk',
+    headTiltDeg: 2.5,
+    headOffsetY: -0.5,
+    defaultGesture: 'present',
+    durationMs: null,
+    badge: 'none',
+  },
+  laughing: {
+    id: 'laughing',
+    label: 'Laughing',
+    browLeftDeg: -8,
+    browRightDeg: 8,
+    browOffsetY: -3,
+    eyeScaleY: 0.35,
+    eyeSquint: 1,
+    pupilScale: 1.0,
+    cheekOpacity: 0.72,
+    mouthVariant: 'laugh',
+    headTiltDeg: -5,
+    headOffsetY: -2,
+    defaultGesture: 'clap-cheer',
+    durationMs: 2600,
+    badge: 'sparkle',
+  },
+  listening: {
+    id: 'listening',
+    label: 'Listening',
+    browLeftDeg: -6,
+    browRightDeg: 6,
+    browOffsetY: -2,
+    eyeScaleY: 1.06,
+    eyeSquint: 0,
+    pupilScale: 1.12,
+    cheekOpacity: 0.3,
+    mouthVariant: 'listen',
+    headTiltDeg: 6,
+    headOffsetY: 1,
+    defaultGesture: 'cup-ear',
+    durationMs: null,
+    badge: 'listen',
+  },
+  confused: {
+    id: 'confused',
+    label: 'Confused',
+    browLeftDeg: 14,
+    browRightDeg: -9,
+    browOffsetY: -0.5,
+    eyeScaleY: 0.94,
+    eyeSquint: 0.12,
+    pupilScale: 0.94,
+    cheekOpacity: 0.18,
+    mouthVariant: 'confused',
+    headTiltDeg: -8,
+    headOffsetY: 1,
+    defaultGesture: 'shrug',
+    durationMs: 2800,
+    badge: 'question',
+  },
+  excited: {
+    id: 'excited',
+    label: 'Excited',
+    browLeftDeg: -10,
+    browRightDeg: 10,
+    browOffsetY: -4,
+    eyeScaleY: 1.14,
+    eyeSquint: 0.1,
+    pupilScale: 1.16,
+    cheekOpacity: 0.62,
+    mouthVariant: 'excited',
+    headTiltDeg: 3,
+    headOffsetY: -2.5,
+    defaultGesture: 'clap-cheer',
+    durationMs: 2800,
+    badge: 'sparkle',
+  },
+  encouraging: {
+    id: 'encouraging',
+    label: 'Encouraging',
+    browLeftDeg: -7,
+    browRightDeg: 7,
+    browOffsetY: -2,
+    eyeScaleY: 0.98,
+    eyeSquint: 0.32,
+    pupilScale: 1.08,
+    cheekOpacity: 0.45,
+    mouthVariant: 'warm',
+    headTiltDeg: 3,
+    headOffsetY: -0.5,
+    defaultGesture: 'point',
+    durationMs: 2800,
+    badge: 'none',
+  },
+  goodbye: {
+    id: 'goodbye',
+    label: 'Goodbye',
+    browLeftDeg: -6,
+    browRightDeg: 6,
+    browOffsetY: -2,
+    eyeScaleY: 0.92,
+    eyeSquint: 0.4,
+    pupilScale: 1.06,
+    cheekOpacity: 0.52,
+    mouthVariant: 'wave-smile',
+    headTiltDeg: -3,
+    headOffsetY: 0,
+    defaultGesture: 'salute',
+    durationMs: null,
+    badge: 'wave',
+  },
+};
+
+export function damp(current: number, target: number, lambda: number, dt: number): number {
+  return current + (target - current) * (1 - Math.exp(-lambda * dt));
+}
+
+export function clamp(val: number, min: number, max: number): number {
+  return val < min ? min : val > max ? max : val;
+}
+
+export function easeOutCubic(t: number): number {
+  const x = clamp(t, 0, 1);
+  return 1 - Math.pow(1 - x, 3);
+}
+
+export function easeInOutCubic(t: number): number {
+  const x = clamp(t, 0, 1);
+  return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+}
+
+export function easeOutBack(t: number): number {
+  const x = clamp(t, 0, 1);
+  const c1 = 1.70158;
+  const c3 = c1 + 1;
+  return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2);
+}
+
+export function easeInCubic(t: number): number {
+  const x = clamp(t, 0, 1);
+  return x * x * x;
+}

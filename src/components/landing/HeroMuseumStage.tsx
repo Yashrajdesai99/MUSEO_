@@ -4,6 +4,7 @@ import React from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { animate, stagger } from 'animejs';
+import { gsap, useGSAP } from '@/lib/gsap';
 import { soundEngine } from '@/hooks/useGlobalSound';
 import { HERO_SPECIMENS, useStageStore } from './stage/stageStore';
 import { useAnimeScope, MUSEO_SPRING_CLICK } from './useAnimeScope';
@@ -58,6 +59,30 @@ export function HeroMuseumStage() {
       });
     }
   }, []);
+
+  // Scoped GSAP ScrollTrigger exit parallax (outer wrapper only — disjoint from Anime.js arrival elements)
+  useGSAP(
+    () => {
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      const root = heroAnimRef.current;
+      if (!root) return;
+      const foreground = root.querySelector<HTMLElement>('.hero-scroll-parallax');
+      if (foreground) {
+        gsap.to(foreground, {
+          yPercent: -10,
+          opacity: 0.35,
+          ease: 'none',
+          scrollTrigger: {
+            trigger: root,
+            start: 'top top',
+            end: 'bottom top',
+            scrub: true,
+          },
+        });
+      }
+    },
+    { scope: heroAnimRef }
+  );
 
   const handleSelectSpecimen = (id: (typeof HERO_SPECIMENS)[number]['id']) => {
     if (id === heroSpecimenId) return;
@@ -222,7 +247,7 @@ export function HeroMuseumStage() {
       </div>
 
       {/* Monumental Foreground Typography & Controls */}
-      <div className="pointer-events-none relative z-20 h-full w-full px-5 sm:px-8 lg:px-12 pt-24 pb-7 flex flex-col justify-between">
+      <div className="hero-scroll-parallax pointer-events-none relative z-20 h-full w-full px-5 sm:px-8 lg:px-12 pt-24 pb-7 flex flex-col justify-between will-change-transform">
         {/* Top Provenance Line */}
         <div>
           <div className="hero-rule-draw origin-left h-px w-full bg-white/15 mb-4" />

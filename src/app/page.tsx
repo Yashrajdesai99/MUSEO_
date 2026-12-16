@@ -8,6 +8,7 @@ import { StrataMonolith } from '@/components/landing/StrataMonolith';
 import { ExhibitionPedestal } from '@/components/landing/ExhibitionPedestal';
 import { SpecimenLedger } from '@/components/landing/SpecimenLedger';
 import { BronzeInstrument } from '@/components/landing/BronzeInstrument';
+import { OrrerySection } from '@/components/landing/OrrerySection';
 import { TimeMachineSection } from '@/components/signature/TimeMachineSection';
 import { ArchitecturalWings } from '@/components/landing/ArchitecturalWings';
 import { LandingFAQ } from '@/components/landing/LandingFAQ';
@@ -27,6 +28,7 @@ export default function HomePage() {
           <ExhibitionPedestal />
           <SpecimenLedger />
           <BronzeInstrument />
+          <OrrerySection />
           <TimeMachineSection />
           <ArchitecturalWings />
           <LandingFAQ />

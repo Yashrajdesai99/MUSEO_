@@ -89,6 +89,10 @@ export function MuseumStageRig({ isMobile }: { isMobile: boolean }) {
       targetConeColor.set('#FFE4B0');
       targetPoolColor.set('#6E7A56');
       coneMat.uniforms.uOpacity.value = THREE.MathUtils.lerp(coneMat.uniforms.uOpacity.value, 0.075, k);
+    } else if (activeChapter === 'orrery') {
+      targetConeColor.set('#FFE5B4');
+      targetPoolColor.set('#9E7A38');
+      coneMat.uniforms.uOpacity.value = THREE.MathUtils.lerp(coneMat.uniforms.uOpacity.value, 0.068, k);
     } else if (activeChapter === 'pedestal') {
       targetConeColor.set(lightingPreset === 'overhead' ? '#FFF8EA' : '#FFE4B0');
       targetPoolColor.set(lightingPreset === 'raking' ? '#E8C588' : '#D9CCB0');
@@ -137,12 +141,21 @@ export function MuseumStageRig({ isMobile }: { isMobile: boolean }) {
   const isHero = activeChapter === 'hero';
   const isPedestal = activeChapter === 'pedestal';
   const isAntikythera = activeChapter === 'antikythera';
+  const isOrrery = activeChapter === 'orrery';
 
   // Position gallery stage directly under each chapter's specimen safe corridor
   // Keep mobile Hero plinth hidden so a horizontal shelf never cuts behind the "DEEP TIME." headline
   const rigX = isHero ? (isMobile ? 0 : 0.88) : 0;
-  const plinthY = isHero ? (isMobile ? -0.22 : -0.96) : isPedestal ? -1.04 : -1.28;
-  const coneY = isHero ? (isMobile ? 1.55 : 1.18) : 1.15;
+  const plinthY = isHero
+    ? isMobile
+      ? -0.22
+      : -0.96
+    : isPedestal
+    ? -1.04
+    : isOrrery
+    ? -0.78
+    : -1.28;
+  const coneY = isHero ? (isMobile ? 1.55 : 1.18) : isOrrery ? 1.85 : 1.15;
   const showPlinth = (isHero && !isMobile) || isPedestal;
 
   return (

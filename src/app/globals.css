@@ -1256,5 +1256,36 @@ body {
   background-size: 560px 560px;
 }
 
+/* ─── MUSEO Master Explorer Subtle Idle & Panel Motion ─── */
+@keyframes explorerIdleFloat {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-4px);
+  }
+}
+
+@keyframes explorerPanelEnter {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .explorer-idle-float {
+    animation: explorerIdleFloat 4.8s ease-in-out infinite;
+    will-change: transform;
+  }
+  .explorer-panel-enter {
+    animation: explorerPanelEnter 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+}
+
 
 

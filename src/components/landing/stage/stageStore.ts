@@ -2,7 +2,7 @@
 
 import { create } from 'zustand';
 
-export type StageChapter = 'hero' | 'strata' | 'pedestal' | 'antikythera' | 'none';
+export type StageChapter = 'hero' | 'strata' | 'pedestal' | 'antikythera' | 'orrery' | 'none';
 export type HeroSpecimenId = 'trex-sue' | 'rosetta-stone' | 'trilobite-paradoxides';
 export type PedestalSpecimenId = 'rosetta-stone' | 'trilobite-paradoxides';
 export type MaterialMode = 'patina' | 'clay' | 'wireframe';
@@ -149,6 +149,7 @@ export const STAGE_CANONICAL_CAMERA: Record<
   strata: [0, 0.25, 5.25],
   pedestal: [0, 0.24, 4.55],
   antikythera: [0.18, 0.24, 4.55],
+  orrery: [0.0, 1.85, 3.85],
 };
 
 export const STAGE_CANONICAL_FOV = 38;
@@ -196,6 +197,7 @@ export const stageStateRef: {
   strataProgress: number;
   pedestalProgress: number;
   antikytheraProgress: number;
+  orreryProgress: number;
   slots: Record<Exclude<StageChapter, 'none'>, SlotRect>;
   slotElements: Record<Exclude<StageChapter, 'none'>, HTMLElement | null>;
   orbitPivot: [number, number, number];
@@ -219,17 +221,20 @@ export const stageStateRef: {
   strataProgress: 0,
   pedestalProgress: 0,
   antikytheraProgress: 0,
+  orreryProgress: 0,
   slots: {
     hero: { ...EMPTY_RECT },
     strata: { ...EMPTY_RECT },
     pedestal: { ...EMPTY_RECT },
     antikythera: { ...EMPTY_RECT },
+    orrery: { ...EMPTY_RECT },
   },
   slotElements: {
     hero: null,
     strata: null,
     pedestal: null,
     antikythera: null,
+    orrery: null,
   },
   orbitPivot: [0, 0, 0],
   fittedBounds: {
@@ -244,7 +249,7 @@ export const stageStateRef: {
   resetOrbitNonce: 0,
 };
 
-export type OrbitTarget = 'none' | 'hero' | 'pedestal' | 'antikythera';
+export type OrbitTarget = 'none' | 'hero' | 'pedestal' | 'antikythera' | 'orrery';
 
 interface StageUIState {
   // Three explicitly separated runtime states (per architecture review)
@@ -262,12 +267,16 @@ interface StageUIState {
   corrosionYears: number;
   gearExploded: boolean;
   pedestalZoom: number; // 0.72 (close) .. 1.35 (wide)
+  orreryPlaying: boolean;
+  orrerySpeed: number;
+  orrerySelectedPlanet: string;
 
   webglHealthy: boolean;
   webglRecovering: boolean;
   heroModelReady: boolean;
   pedestalModelReady: boolean;
   strataModelReady: boolean;
+  orreryModelReady: boolean;
   failedModelIds: Record<string, boolean>;
 
   setStageVisible: (v: boolean) => void;
@@ -283,10 +292,14 @@ interface StageUIState {
   setGearExploded: (exploded: boolean) => void;
   setPedestalZoom: (zoom: number) => void;
   adjustPedestalZoom: (delta: number) => void;
+  setOrreryPlaying: (playing: boolean) => void;
+  setOrrerySpeed: (speed: number) => void;
+  setOrrerySelectedPlanet: (planetId: string) => void;
   setWebglStatus: (healthy: boolean, recovering?: boolean) => void;
   setHeroModelReady: (ready: boolean) => void;
   setPedestalModelReady: (ready: boolean) => void;
   setStrataModelReady: (ready: boolean) => void;
+  setOrreryModelReady: (ready: boolean) => void;
   markModelFailed: (id: string, failed: boolean) => void;
   triggerResetOrbit: () => void;
 }
@@ -306,12 +319,16 @@ export const useStageStore = create<StageUIState>((set) => ({
   corrosionYears: 400,
   gearExploded: false,
   pedestalZoom: 1.0,
+  orreryPlaying: true,
+  orrerySpeed: 1,
+  orrerySelectedPlanet: 'earth',
 
   webglHealthy: true,
   webglRecovering: false,
   heroModelReady: false,
   pedestalModelReady: false,
   strataModelReady: false,
+  orreryModelReady: false,
   failedModelIds: {},
 
   setStageVisible: (stageVisible) =>
@@ -353,6 +370,9 @@ export const useStageStore = create<StageUIState>((set) => ({
     set((s) => ({
       pedestalZoom: Math.min(1.35, Math.max(0.7, Number((s.pedestalZoom + delta).toFixed(2)))),
     })),
+  setOrreryPlaying: (orreryPlaying) => set({ orreryPlaying }),
+  setOrrerySpeed: (orrerySpeed) => set({ orrerySpeed }),
+  setOrrerySelectedPlanet: (orrerySelectedPlanet) => set({ orrerySelectedPlanet }),
   setWebglStatus: (webglHealthy, webglRecovering = false) =>
     set({
       webglHealthy,
@@ -362,6 +382,7 @@ export const useStageStore = create<StageUIState>((set) => ({
   setHeroModelReady: (heroModelReady) => set({ heroModelReady }),
   setPedestalModelReady: (pedestalModelReady) => set({ pedestalModelReady }),
   setStrataModelReady: (strataModelReady) => set({ strataModelReady }),
+  setOrreryModelReady: (orreryModelReady) => set({ orreryModelReady }),
   markModelFailed: (id, failed) =>
     set((s) => ({ failedModelIds: { ...s.failedModelIds, [id]: failed } })),
   triggerResetOrbit: () => {

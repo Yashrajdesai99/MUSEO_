@@ -25,6 +25,7 @@ import { MuseumStageRig } from './MuseumStageRig';
 import { SpecimenModel } from './SpecimenModel';
 import { StrataOrbitChapter } from './StrataOrbitChapter';
 import { AntikytheraGearTrain } from './AntikytheraGearTrain';
+import { OrreryStageChapter } from './OrreryStageChapter';
 
 const HERO_DESKTOP_CORRIDOR = { ndcXMin: -0.02, ndcXMax: 0.66, ndcYMin: -0.04, ndcYMax: 0.64 };
 const HERO_MOBILE_CORRIDOR = { ndcXMin: -0.68, ndcXMax: 0.68, ndcYMin: 0.24, ndcYMax: 0.72 };
@@ -105,6 +106,9 @@ function StageDirector({
   const corrosionYears = useStageStore((s) => s.corrosionYears);
   const gearExploded = useStageStore((s) => s.gearExploded);
   const pedestalZoom = useStageStore((s) => s.pedestalZoom);
+  const orreryPlaying = useStageStore((s) => s.orreryPlaying);
+  const orrerySpeed = useStageStore((s) => s.orrerySpeed);
+  const orrerySelectedPlanet = useStageStore((s) => s.orrerySelectedPlanet);
   const stageVisible = useStageStore((s) => s.stageVisible);
   const stageInteractive = useStageStore((s) => s.stageInteractive);
   const stageMotionEnabled = useStageStore((s) => s.stageMotionEnabled);
@@ -131,6 +135,9 @@ function StageDirector({
     corrosionYears,
     gearExploded,
     pedestalZoom,
+    orreryPlaying,
+    orrerySpeed,
+    orrerySelectedPlanet,
     stageVisible,
     invalidate,
   ]);
@@ -213,6 +220,8 @@ function StageDirector({
           stageStateRef.orbitPivot = [0, 0.08, 0];
         } else if (activeChapter === 'strata') {
           stageStateRef.orbitPivot = [0, 0, 0];
+        } else if (activeChapter === 'orrery') {
+          stageStateRef.orbitPivot = [0, -0.04, 0];
         }
       }
     }
@@ -291,12 +300,18 @@ function StageDirector({
         targetCamX = gearExploded ? 1.55 : cx;
         targetCamY = gearExploded ? 0.68 : cy;
         targetCamZ = gearExploded ? 4.25 : cz;
+      } else if (activeChapter === 'orrery') {
+        const [cx, cy, cz] = STAGE_CANONICAL_CAMERA.orrery;
+        const p = stageStateRef.orreryProgress;
+        targetCamX = cx + Math.sin(p * Math.PI * 0.9 - 0.35) * 0.55;
+        targetCamY = cy + (0.5 - p) * 0.34;
+        targetCamZ = cz - Math.sin(p * Math.PI) * 0.25;
       }
 
       camera.position.x = THREE.MathUtils.lerp(camera.position.x, targetCamX, k);
       camera.position.y = THREE.MathUtils.lerp(camera.position.y, targetCamY, k);
       camera.position.z = THREE.MathUtils.lerp(camera.position.z, targetCamZ, k);
-      camera.lookAt(0, 0, 0);
+      camera.lookAt(0, activeChapter === 'orrery' ? -0.06 : 0, 0);
     } else if (activeChapter === 'pedestal') {
       // Allow UI zoom buttons to adjust distance relative to pivot while OrbitControls is active
       const [px, py, pz] = stageStateRef.orbitPivot;
@@ -392,6 +407,8 @@ function StageDirector({
           enablePan={false}
           enableDamping
           dampingFactor={0.055}
+          minPolarAngle={activeChapter === 'orrery' ? 0.14 : 0}
+          maxPolarAngle={activeChapter === 'orrery' ? Math.PI * 0.56 : Math.PI}
         />
       )}
     </>
@@ -482,6 +499,16 @@ function ActiveChapterScene({ isMobile }: { isMobile: boolean }) {
       )}
 
       {activeChapter === 'antikythera' && <AntikytheraGearTrain />}
+
+      {activeChapter === 'orrery' && (
+        <ModelErrorBoundary resetKey="orrery-stage" fallback={null}>
+          <Suspense fallback={null}>
+            <SpecimenErrorTrap onError={() => markModelFailed('orrery', true)}>
+              <OrreryStageChapter />
+            </SpecimenErrorTrap>
+          </Suspense>
+        </ModelErrorBoundary>
+      )}
     </>
   );
 }

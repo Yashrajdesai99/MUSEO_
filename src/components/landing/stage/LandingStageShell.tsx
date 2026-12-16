@@ -11,7 +11,7 @@ import {
   type StageChapter,
 } from './stageStore';
 
-const SLOTS: Exclude<StageChapter, 'none'>[] = ['hero', 'strata', 'pedestal', 'antikythera'];
+const SLOTS: Exclude<StageChapter, 'none'>[] = ['hero', 'strata', 'pedestal', 'antikythera', 'orrery'];
 
 /**
  * Wraps the entire landing page with:
@@ -137,6 +137,7 @@ export function LandingStageShell({ children }: { children: React.ReactNode }) {
       const strataEl = root.querySelector<HTMLElement>('[data-stage-slot="strata"]');
       const pedestalEl = root.querySelector<HTMLElement>('[data-stage-slot="pedestal"]');
       const antikytheraEl = root.querySelector<HTMLElement>('[data-stage-slot="antikythera"]');
+      const orreryEl = root.querySelector<HTMLElement>('[data-stage-slot="orrery"]');
 
       if (heroEl) {
         ScrollTrigger.create({
@@ -179,6 +180,17 @@ export function LandingStageShell({ children }: { children: React.ReactNode }) {
           scrub: true,
           onUpdate: (self) => {
             stageStateRef.antikytheraProgress = self.progress;
+          },
+        });
+      }
+      if (orreryEl) {
+        ScrollTrigger.create({
+          trigger: orreryEl,
+          start: 'top bottom',
+          end: 'bottom top',
+          scrub: true,
+          onUpdate: (self) => {
+            stageStateRef.orreryProgress = self.progress;
           },
         });
       }
@@ -225,6 +237,7 @@ export function LandingStageShell({ children }: { children: React.ReactNode }) {
         '/models/rosetta-stone.glb',
         '/models/trilobite.glb',
       ]);
+      watch('[data-stage-slot="orrery"]', ['/models/orrery.glb']);
     }
 
     return () => {
