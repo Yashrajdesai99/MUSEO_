@@ -10,8 +10,8 @@ import {
 } from './orreryData';
 import { stageStateRef, useStageStore } from './stageStore';
 
-const FLOOR_POOL_Y = -0.78;
-const FOOT_LOCAL_Y = ORRERY_WORLD_MIN_Y + ORRERY_CENTER_OFFSET_Y;
+const FLOOR_POOL_Y = -0.76;
+const FOOT_LOCAL_Y = ORRERY_WORLD_MIN_Y - 0.01 + ORRERY_CENTER_OFFSET_Y;
 
 /**
  * Landing-page persistent-stage chapter wrapper for the animated Solar System Orrery.

@@ -42,29 +42,29 @@ const JEEP_GLB_URL = '/models/explorer-jeep.glb';
 function exprMorphTargets(expr: FacialExpression) {
   switch (expr) {
     case 'happy':
-      return { smile: 1.0, cheek: 0.72, jaw: 0.25, browY: 0.015, browTilt: 0.12, lidSquint: 0.22, headTilt: 0.06 };
+      return { smile: 1.0, cheek: 0.68, jaw: 0.22, frown: 0.0, oMouth: 0.0, browRaise: 0.22, browFrown: 0.0, browY: 0.015, browTilt: 0.12, lidSquint: 0.20, headTilt: 0.06 };
     case 'curious':
-      return { smile: 0.45, cheek: 0.2, jaw: 0.0, browY: 0.032, browTilt: 0.22, lidSquint: 0.0, headTilt: -0.15 };
+      return { smile: 0.45, cheek: 0.18, jaw: 0.0, frown: 0.0, oMouth: 0.18, browRaise: 0.68, browFrown: 0.0, browY: 0.032, browTilt: 0.22, lidSquint: 0.0, headTilt: -0.15 };
     case 'thinking':
-      return { smile: 0.05, cheek: 0.1, jaw: 0.0, browY: 0.01, browTilt: -0.22, lidSquint: 0.15, headTilt: 0.12 };
+      return { smile: 0.06, cheek: 0.08, jaw: 0.0, frown: 0.18, oMouth: 0.14, browRaise: 0.0, browFrown: 0.56, browY: 0.008, browTilt: -0.22, lidSquint: 0.16, headTilt: 0.12 };
     case 'surprised':
-      return { smile: 0.0, cheek: 0.2, jaw: 0.85, browY: 0.048, browTilt: 0.16, lidSquint: 0.0, headTilt: 0.0 };
+      return { smile: 0.0, cheek: 0.15, jaw: 0.72, frown: 0.0, oMouth: 0.85, browRaise: 1.0, browFrown: 0.0, browY: 0.048, browTilt: 0.16, lidSquint: 0.0, headTilt: 0.0 };
     case 'explaining':
-      return { smile: 0.72, cheek: 0.35, jaw: 0.35, browY: 0.02, browTilt: 0.10, lidSquint: 0.05, headTilt: -0.05 };
+      return { smile: 0.72, cheek: 0.35, jaw: 0.32, frown: 0.0, oMouth: 0.20, browRaise: 0.30, browFrown: 0.0, browY: 0.02, browTilt: 0.10, lidSquint: 0.05, headTilt: -0.05 };
     case 'laughing':
-      return { smile: 1.0, cheek: 1.0, jaw: 0.92, browY: 0.03, browTilt: 0.18, lidSquint: 0.88, headTilt: 0.1 };
+      return { smile: 1.0, cheek: 1.0, jaw: 0.88, frown: 0.0, oMouth: 0.08, browRaise: 0.45, browFrown: 0.0, browY: 0.03, browTilt: 0.18, lidSquint: 0.85, headTilt: 0.10 };
     case 'listening':
-      return { smile: 0.5, cheek: 0.25, jaw: 0.0, browY: 0.022, browTilt: 0.12, lidSquint: 0.0, headTilt: -0.14 };
+      return { smile: 0.52, cheek: 0.22, jaw: 0.0, frown: 0.0, oMouth: 0.0, browRaise: 0.34, browFrown: 0.0, browY: 0.022, browTilt: 0.12, lidSquint: 0.0, headTilt: -0.14 };
     case 'confused':
-      return { smile: -0.1, cheek: 0.05, jaw: 0.1, browY: 0.005, browTilt: -0.26, lidSquint: 0.12, headTilt: 0.16 };
+      return { smile: 0.0, cheek: 0.05, jaw: 0.12, frown: 0.65, oMouth: 0.24, browRaise: 0.12, browFrown: 0.78, browY: 0.005, browTilt: -0.26, lidSquint: 0.14, headTilt: 0.16 };
     case 'excited':
-      return { smile: 1.0, cheek: 0.85, jaw: 0.7, browY: 0.042, browTilt: 0.18, lidSquint: 0.12, headTilt: -0.04 };
+      return { smile: 1.0, cheek: 0.82, jaw: 0.64, frown: 0.0, oMouth: 0.24, browRaise: 0.78, browFrown: 0.0, browY: 0.042, browTilt: 0.18, lidSquint: 0.12, headTilt: -0.04 };
     case 'encouraging':
-      return { smile: 0.9, cheek: 0.55, jaw: 0.2, browY: 0.024, browTilt: 0.12, lidSquint: 0.24, headTilt: -0.06 };
+      return { smile: 0.90, cheek: 0.54, jaw: 0.18, frown: 0.0, oMouth: 0.0, browRaise: 0.36, browFrown: 0.0, browY: 0.024, browTilt: 0.12, lidSquint: 0.22, headTilt: -0.06 };
     case 'goodbye':
-      return { smile: 0.92, cheek: 0.65, jaw: 0.28, browY: 0.022, browTilt: 0.12, lidSquint: 0.32, headTilt: 0.06 };
+      return { smile: 0.92, cheek: 0.62, jaw: 0.24, frown: 0.0, oMouth: 0.12, browRaise: 0.32, browFrown: 0.0, browY: 0.022, browTilt: 0.12, lidSquint: 0.30, headTilt: 0.06 };
     default:
-      return { smile: 0.55, cheek: 0.22, jaw: 0.0, browY: 0.0, browTilt: 0.0, lidSquint: 0.0, headTilt: 0.0 };
+      return { smile: 0.58, cheek: 0.24, jaw: 0.0, frown: 0.0, oMouth: 0.0, browRaise: 0.10, browFrown: 0.0, browY: 0.0, browTilt: 0.0, lidSquint: 0.0, headTilt: 0.0 };
   }
 }
 
@@ -77,7 +77,12 @@ function desiredClip(
 ): string {
   if (state === 'ARRIVING') {
     if (entrance === 'walking' && st < 1.8) return 'Walk';
-    if (entrance === 'jeep' && st < 2.2) return 'Present';
+    if (entrance === 'jeep') {
+      if (st < 1.48) return 'Sit';
+      if (st < 2.28) return 'Cheer';
+      if (st < 2.85) return 'Salute';
+      return 'Wave';
+    }
     if (st > 2.4) return 'Wave';
     return 'Idle';
   }
@@ -99,6 +104,144 @@ function desiredClip(
   if (expression === 'confused') return 'Shrug';
   if (expression === 'excited' || expression === 'laughing') return 'Cheer';
   return 'Idle';
+}
+
+function upgradeExplorerMaterial(src: THREE.Material): THREE.Material {
+  if (!(src as THREE.MeshStandardMaterial).isMeshStandardMaterial) return src;
+  const s = src as THREE.MeshStandardMaterial;
+  const n = s.name || '';
+  const phys = new THREE.MeshPhysicalMaterial({
+    name: n,
+    color: s.color.clone(),
+    map: s.map,
+    normalMap: s.normalMap,
+    normalScale: s.normalScale.clone(),
+    roughnessMap: s.roughnessMap,
+    metalnessMap: s.metalnessMap,
+    aoMap: s.aoMap,
+    emissive: s.emissive.clone(),
+    emissiveIntensity: s.emissiveIntensity,
+    emissiveMap: s.emissiveMap,
+    metalness: s.metalness,
+    roughness: s.roughness,
+    transparent: s.transparent,
+    opacity: s.opacity,
+    alphaTest: s.alphaTest,
+    side: s.side,
+    envMapIntensity: 0.95,
+  });
+
+  if (n.includes('Skin')) {
+    phys.roughness = 0.56;
+    phys.sheen = 0.36;
+    phys.sheenColor = new THREE.Color('#FF8A65');
+    phys.sheenRoughness = 0.72;
+    phys.envMapIntensity = 0.65;
+    if (phys.normalMap) phys.normalScale.set(0.45, 0.45);
+  } else if (n.includes('Cornea')) {
+    phys.color.set('#FFFFFF');
+    phys.roughness = 0.02;
+    phys.metalness = 0.0;
+    phys.clearcoat = 1.0;
+    phys.clearcoatRoughness = 0.015;
+    phys.ior = 1.44;
+    phys.transparent = true;
+    phys.opacity = 0.08;
+    phys.depthWrite = false;
+    phys.envMapIntensity = 2.0;
+  } else if (n.includes('EyeIris')) {
+    phys.roughness = 0.12;
+    phys.clearcoat = 0.85;
+    phys.clearcoatRoughness = 0.05;
+    phys.envMapIntensity = 0.92;
+  } else if (n.includes('LensGlass')) {
+    phys.color.set('#E6F4FF');
+    phys.metalness = 0.04;
+    phys.roughness = 0.02;
+    phys.clearcoat = 1.0;
+    phys.clearcoatRoughness = 0.015;
+    phys.ior = 1.52;
+    phys.transparent = true;
+    phys.opacity = 0.06;
+    phys.depthWrite = false;
+    phys.envMapIntensity = 2.0;
+  } else if (n.includes('Hair')) {
+    phys.roughness = 0.46;
+    phys.sheen = 0.58;
+    phys.sheenColor = new THREE.Color('#D49458');
+    phys.sheenRoughness = 0.42;
+    phys.envMapIntensity = 0.85;
+  } else if (n.includes('Neckerchief')) {
+    phys.roughness = 0.48;
+    phys.sheen = 0.72;
+    phys.sheenColor = new THREE.Color('#FF9B72');
+    phys.sheenRoughness = 0.46;
+  } else if (n.includes('Jacket') || n.includes('Shirt') || n.includes('Hat') || n.includes('Pants')) {
+    phys.sheen = 0.42;
+    phys.sheenColor = new THREE.Color('#EDE2CE');
+    phys.sheenRoughness = 0.86;
+    phys.envMapIntensity = 0.72;
+  } else if (n.includes('Leather') || n.includes('Boot')) {
+    phys.clearcoat = 0.24;
+    phys.clearcoatRoughness = 0.36;
+    phys.envMapIntensity = 1.05;
+  } else if (n.includes('Lip') || n.includes('Tongue') || n.includes('Teeth')) {
+    phys.clearcoat = 0.34;
+    phys.clearcoatRoughness = 0.22;
+    phys.envMapIntensity = 0.9;
+  } else if (n.includes('Brass') || n.includes('Bronze') || n.includes('Silver')) {
+    phys.envMapIntensity = 1.55;
+  } else if (n.includes('Crest')) {
+    phys.clearcoat = 0.65;
+    phys.clearcoatRoughness = 0.12;
+    phys.transparent = false;
+    phys.alphaTest = 0.2;
+    phys.envMapIntensity = 1.3;
+  }
+
+  src.dispose();
+  return phys;
+}
+
+function createHeadlightBeamMaterial() {
+  return new THREE.ShaderMaterial({
+    uniforms: {
+      uColor: { value: new THREE.Color('#FFE5A3') },
+      uOpacity: { value: 0.28 },
+    },
+    vertexShader: `
+      varying vec2 vUv;
+      varying vec3 vNormalV;
+      varying vec3 vViewPos;
+      void main() {
+        vUv = uv;
+        vec4 mvPos = modelViewMatrix * vec4(position, 1.0);
+        vViewPos = -mvPos.xyz;
+        vNormalV = normalize(normalMatrix * normal);
+        gl_Position = projectionMatrix * mvPos;
+      }
+    `,
+    fragmentShader: `
+      uniform vec3 uColor;
+      uniform float uOpacity;
+      varying vec2 vUv;
+      varying vec3 vNormalV;
+      varying vec3 vViewPos;
+      void main() {
+        float along = smoothstep(0.0, 0.22, vUv.y) * smoothstep(1.0, 0.28, vUv.y);
+        float tip = pow(vUv.y, 1.65);
+        vec3 N = normalize(vNormalV);
+        vec3 V = normalize(vViewPos);
+        float fresnel = pow(abs(dot(N, V)), 1.75);
+        float a = (tip * 0.85 + along * 0.15) * fresnel * uOpacity;
+        gl_FragColor = vec4(uColor, a);
+      }
+    `,
+    transparent: true,
+    depthWrite: false,
+    blending: THREE.AdditiveBlending,
+    side: THREE.DoubleSide,
+  });
 }
 
 /**
@@ -241,11 +384,16 @@ export function ExplorerGLBStage(props: ExplorerGLBStageProps) {
     bounceLight.position.set(0.2, -1.6, 2.8);
     scene.add(bounceLight);
 
-    const rimLight = new THREE.DirectionalLight('#FFD36B', 1.9);
+    const rimLight = new THREE.DirectionalLight('#FFD36B', 2.25);
     rimLight.position.set(1.6, 3.2, -3.5);
     scene.add(rimLight);
 
-    // Transparent floor shadow catcher + glowing golden arrival portal ring!
+    // Subtle warm under-brim catchlight so amber-hazel eyes sparkle brightly under the fedora!
+    const eyeCatchLight = new THREE.PointLight('#FFF1D6', 1.45, 3.8, 1.75);
+    eyeCatchLight.position.set(0.18, 1.34, 1.58);
+    scene.add(eyeCatchLight);
+
+    // Transparent floor shadow catcher + glowing golden arrival portal ring + curatorial active aura!
     const shadowCatcherGeo = new THREE.PlaneGeometry(10, 6);
     const shadowCatcherMat = new THREE.ShadowMaterial({ opacity: 0.36 });
     const shadowCatcher = new THREE.Mesh(shadowCatcherGeo, shadowCatcherMat);
@@ -266,6 +414,20 @@ export function ExplorerGLBStage(props: ExplorerGLBStageProps) {
     portalRing.rotation.x = -Math.PI / 2;
     portalRing.position.y = 0.015;
     scene.add(portalRing);
+
+    // Crisp hairline #FFD400 curatorial floor ring when THINKING / SPEAKING
+    const auraGeo = new THREE.RingGeometry(0.42, 0.436, 64);
+    const auraMat = new THREE.MeshBasicMaterial({
+      color: '#FFD400',
+      transparent: true,
+      opacity: 0,
+      side: THREE.DoubleSide,
+      depthWrite: false,
+    });
+    const auraRing = new THREE.Mesh(auraGeo, auraMat);
+    auraRing.rotation.x = -Math.PI / 2;
+    auraRing.position.y = 0.012;
+    scene.add(auraRing);
 
     // Rope prop for rope / rope-swing entrances
     const ropeGeo = new THREE.CylinderGeometry(0.032, 0.032, 5.2, 12);
@@ -329,7 +491,7 @@ export function ExplorerGLBStage(props: ExplorerGLBStageProps) {
     const bones: Record<string, THREE.Object3D> = {};
     const restQ: Record<string, THREE.Quaternion> = {};
     const restPos: Record<string, THREE.Vector3> = {};
-    let headMesh: THREE.Mesh | null = null;
+    const headMeshes: THREE.Mesh[] = [];
     let mouthSmileObj: THREE.Object3D | null = null;
     let mouthOpenObj: THREE.Object3D | null = null;
     let mouthTeethObj: THREE.Object3D | null = null;
@@ -346,15 +508,9 @@ export function ExplorerGLBStage(props: ExplorerGLBStageProps) {
     let jeepSW: THREE.Object3D | null = null;
     const jeepWheels: THREE.Object3D[] = [];
     const headlightCones: THREE.Mesh[] = [];
-    const beamGeo = new THREE.ConeGeometry(0.45, 2.0, 20, 1, true);
+    const beamGeo = new THREE.ConeGeometry(0.42, 1.95, 28, 1, true);
     beamGeo.rotateZ(-Math.PI / 2);
-    const beamMat = new THREE.MeshBasicMaterial({
-      color: '#FFE38A',
-      transparent: true,
-      opacity: 0.13,
-      depthWrite: false,
-      side: THREE.DoubleSide,
-    });
+    const beamMat = createHeadlightBeamMaterial();
 
     const loader = new GLTFLoader();
     loader.load(
@@ -366,10 +522,31 @@ export function ExplorerGLBStage(props: ExplorerGLBStageProps) {
         root.traverse((obj) => {
           if ((obj as THREE.Mesh).isMesh) {
             const m = obj as THREE.Mesh;
-            m.castShadow = m.name !== 'ExplorerGlasses';
-            m.receiveShadow = true;
-            if (m.name === 'ExplorerHead' && m.morphTargetDictionary) {
-              headMesh = m;
+            const parentName = m.parent?.name || '';
+            const matArr = Array.isArray(m.material) ? m.material : [m.material];
+            const hasGlassMat = matArr.some((mt) => mt && (mt.name.includes('LensGlass') || mt.name.includes('Cornea')));
+            const isGlass =
+              m.name.includes('Glasses') ||
+              parentName.includes('Glasses') ||
+              m.name.includes('Cornea') ||
+              parentName.includes('Cornea') ||
+              hasGlassMat;
+            m.castShadow = !isGlass;
+            m.receiveShadow = !isGlass;
+            if (m.name.includes('Cornea') || parentName.includes('Cornea') || matArr.some((mt) => mt?.name.includes('Cornea'))) {
+              m.renderOrder = 3;
+            }
+            if (hasGlassMat && !m.name.includes('Cornea') && !parentName.includes('Cornea')) {
+              m.renderOrder = 4;
+            }
+            if (Array.isArray(m.material)) {
+              m.material = m.material.map(upgradeExplorerMaterial);
+            } else if (m.material) {
+              m.material = upgradeExplorerMaterial(m.material);
+            }
+            // Blender multi-material meshes split into child primitives under Group 'ExplorerHead'
+            if (m.morphTargetDictionary && m.morphTargetInfluences) {
+              headMeshes.push(m);
             }
           }
           if (obj.name && trackedBoneNames.has(obj.name)) {
@@ -419,10 +596,10 @@ export function ExplorerGLBStage(props: ExplorerGLBStageProps) {
             jeepWheels.push(obj);
           }
         });
-        // Add volumetric headlight cones pointing forward (-X in Jeep space!)
+        // Add soft volumetric GLSL headlight cones pointing forward (-X in Jeep space!)
         for (const hz of [-0.35, 0.35]) {
           const c = new THREE.Mesh(beamGeo, beamMat);
-          c.position.set(-2.06, 0.78, hz);
+          c.position.set(-2.065, 0.755, hz);
           jRoot.add(c);
           headlightCones.push(c);
         }
@@ -475,13 +652,14 @@ export function ExplorerGLBStage(props: ExplorerGLBStageProps) {
       px: 0, py: 0,
       sacX: 0, sacY: 0, nextSacAt: 1.5,
       blinkAmt: 0, blinkPhase: -1, doubleBlink: false, nextBlinkAt: 2.2,
-      smileM: 0.55, cheekM: 0.22, jawM: 0.0, browY: 0.0, browTilt: 0.0,
+      smileM: 0.58, cheekM: 0.24, jawM: 0.0, frownM: 0.0, oMouthM: 0.0, browRaiseM: 0.1, browFrownM: 0.0, browY: 0.0, browTilt: 0.0,
       shake: 0,
       dustTimer: 0,
       lastPulse: propsRef.current.lipSyncPulse,
       mouthPhase: 0,
       portalAlpha: 0,
       portalScale: 0.5,
+      auraAlpha: 0,
     };
 
     let rafId = 0;
@@ -498,15 +676,16 @@ export function ExplorerGLBStage(props: ExplorerGLBStageProps) {
       const HOME_X = cur.wideStage ? 0.5 : 0;
 
       // Update camera + micro shake!
-      const baseZ = cur.wideStage ? 7.15 : 5.75;
+      const baseZ = cur.wideStage ? 6.85 : 5.25;
       const lookX = cur.wideStage ? -0.42 : 0;
       s.shake = damp(s.shake, 0, 14, dt);
       const sx = (Math.random() - 0.5) * s.shake;
       const sy = (Math.random() - 0.5) * s.shake;
       camera.position.z = damp(camera.position.z, baseZ, 10, dt);
-      camera.position.y = damp(camera.position.y, cur.wideStage ? 1.28 : 1.22, 10, dt) + sy;
+      camera.position.y = damp(camera.position.y, cur.wideStage ? 1.24 : 1.20, 10, dt) + sy;
       camera.position.x = sx;
-      camera.lookAt(lookX, 1.06, 0);
+      camera.lookAt(lookX, 1.05, 0);
+      eyeCatchLight.position.set(HOME_X + 0.18, 1.34, 1.58);
 
       // Update particles
       for (const pt of dustPool) {
@@ -539,45 +718,49 @@ export function ExplorerGLBStage(props: ExplorerGLBStageProps) {
         if (cur.entranceType === 'jeep') {
           showJeep = true;
           const parkX = HOME_X - 1.35;
-          if (st < 1.45) {
-            const p = easeOutCubic(st / 1.45);
+          if (st < 1.48) {
+            const p = easeOutCubic(st / 1.48);
             const jx = parkX + 4.4 * (1 - p);
-            const dive = p > 0.72 ? Math.sin(((p - 0.72) / 0.28) * Math.PI) * 0.06 : -0.02 * (1 - p);
+            const dive = p > 0.72 ? Math.sin(((p - 0.72) / 0.28) * Math.PI) * 0.055 : -0.02 * (1 - p);
             if (jeepRoot) jeepRoot.position.set(jx, 0, -0.32);
-            if (jeepChassis) { jeepChassis.position.y = Math.sin(st * 24) * (1 - p) * 0.025; jeepChassis.rotation.z = dive; }
-            if (jeepSW) jeepSW.rotation.z = (1 - p) * 0.4;
+            if (jeepChassis) { jeepChassis.position.y = Math.sin(st * 24) * (1 - p) * 0.022; jeepChassis.rotation.z = dive; }
+            if (jeepSW) jeepSW.rotation.z = (1 - p) * 0.38;
             for (const w of jeepWheels) w.rotation.z += (1 - p) * dt * 16;
-            if (p > 0.75 && p < 0.8) s.shake = 0.05;
+            if (p > 0.75 && p < 0.8) s.shake = 0.045;
             s.dustTimer += dt;
             if (s.dustTimer > 0.06 && p < 0.88) { s.dustTimer = 0; spawnDust(jx + 0.9, 0.08, -0.1, 2, 0.5); }
-            charX = jx + 0.14; charY = 0.36; charZ = -0.22; charYaw = -Math.PI * 0.32; charScale = 0.78;
+            // True seated driver inside cockpit facing -X (out the windshield!)
+            charX = jx + 0.16; charY = 0.08; charZ = -0.10; charYaw = -Math.PI * 0.5; charScale = 0.86;
             activeExpr = 'excited';
-          } else if (st < 2.3) {
-            const p = (st - 1.45) / 0.85;
+          } else if (st < 2.28) {
+            const p = (st - 1.48) / 0.80;
             const hop = easeOutCubic(p);
-            const arc = Math.sin(p * Math.PI) * 0.76;
+            // Arc forward toward camera (+Z) to clear low door sill, fender, bumper & spare cleanly!
+            const arc = Math.sin(p * Math.PI) * 0.86;
+            const clearZ = Math.sin(p * Math.PI) * 0.52;
             const land = p > 0.86 ? Math.sin(((p - 0.86) / 0.14) * Math.PI) : 0;
             squashY = 1 - land * 0.12;
             if (jeepRoot) jeepRoot.position.set(parkX, 0, -0.32);
-            charX = parkX + 0.14 + (HOME_X - (parkX + 0.14)) * hop;
-            charY = 0.36 * (1 - hop) + arc;
-            charZ = -0.22 * (1 - hop);
-            charYaw = -Math.PI * 0.32 * (1 - hop) - 0.16 * hop;
-            charScale = 0.78 + 0.22 * hop;
+            if (jeepChassis) { jeepChassis.position.y = 0; jeepChassis.rotation.z = 0; }
+            charX = parkX + 0.16 + (HOME_X - (parkX + 0.16)) * hop;
+            charY = 0.08 * (1 - hop) + arc;
+            charZ = -0.10 * (1 - hop) + clearZ;
+            charYaw = -Math.PI * 0.5 * (1 - hop) - 0.16 * hop;
+            charScale = 0.86 + 0.14 * hop;
             if (p > 0.86 && s.dustTimer >= 0) {
-              s.dustTimer = -1; s.shake = 0.045;
+              s.dustTimer = -1; s.shake = 0.04;
               spawnDust(HOME_X, 0.05, 0, 7); spawnDust(HOME_X, 0.35, 0, 5, 0, true);
             }
             activeExpr = 'happy';
           } else if (st < 3.45) {
             if (jeepRoot) jeepRoot.position.set(parkX, 0, -0.32);
             activeExpr = 'happy';
-            targetClip = st < 2.8 ? 'Salute' : 'Wave';
-          } else if (st < 4.6) {
-            const p = easeInCubic((st - 3.45) / 1.15);
+            targetClip = st < 2.85 ? 'Salute' : 'Wave';
+          } else if (st < 4.65) {
+            const p = easeInCubic((st - 3.45) / 1.2);
             const jx = parkX - 4.8 * p;
             if (jeepRoot) jeepRoot.position.set(jx, 0, -0.32);
-            beamMat.opacity = Math.max(0, 0.13 * (1 - p));
+            beamMat.uniforms.uOpacity.value = Math.max(0, 0.28 * (1 - p * 1.15));
             for (const w of jeepWheels) w.rotation.z += p * dt * 18;
             s.dustTimer += dt;
             if (s.dustTimer > 0.08) { s.dustTimer = 0; spawnDust(jx + 0.9, 0.08, -0.1, 1, 0.4); }
@@ -669,11 +852,17 @@ export function ExplorerGLBStage(props: ExplorerGLBStageProps) {
       }
 
       if (jeepRoot) jeepRoot.visible = showJeep;
-      if (showJeep && st < 3.45) beamMat.opacity = 0.13;
+      if (showJeep && st < 3.45) beamMat.uniforms.uOpacity.value = 0.28;
       ropeGroup.visible = showRope;
       portalMat.opacity = s.portalAlpha;
       portalRing.position.x = HOME_X;
       portalRing.scale.setScalar(s.portalScale);
+
+      const auraWant = cur.state === 'THINKING' || cur.state === 'SPEAKING' || cur.state === 'CELEBRATING' ? 0.55 : 0.0;
+      s.auraAlpha = damp(s.auraAlpha, auraWant, 7, dt);
+      auraMat.opacity = s.auraAlpha * (0.68 + 0.32 * Math.sin(elapsed * 3.8));
+      auraRing.position.x = HOME_X;
+      auraRing.scale.setScalar(1.0 + 0.06 * Math.sin(elapsed * 2.4));
 
       // Step AnimationMixer & crossfade smoothly
       if (mixer) {
@@ -771,20 +960,33 @@ export function ExplorerGLBStage(props: ExplorerGLBStageProps) {
       s.smileM = damp(s.smileM, mTarget.smile, 10, dt);
       s.cheekM = damp(s.cheekM, mTarget.cheek, 10, dt);
       s.jawM = damp(s.jawM, Math.max(mTarget.jaw, speakOpen), 14, dt);
+      s.frownM = damp(s.frownM, mTarget.frown, 10, dt);
+      const speakOMouth = speaking ? clamp(0.18 + 0.28 * Math.sin(elapsed * 9.2), 0, 0.5) : 0;
+      s.oMouthM = damp(s.oMouthM, Math.max(mTarget.oMouth, speakOMouth), 12, dt);
+      s.browRaiseM = damp(s.browRaiseM, mTarget.browRaise, 12, dt);
+      s.browFrownM = damp(s.browFrownM, mTarget.browFrown, 12, dt);
 
-      if (headMesh && headMesh.morphTargetDictionary && headMesh.morphTargetInfluences) {
-        const dict = headMesh.morphTargetDictionary;
-        const inf = headMesh.morphTargetInfluences;
+      const blinkV = clamp(s.blinkAmt + mTarget.lidSquint * 0.45, 0, 1);
+      for (const hm of headMeshes) {
+        const dict = hm.morphTargetDictionary;
+        const inf = hm.morphTargetInfluences;
+        if (!dict || !inf) continue;
         if (dict['smile'] !== undefined) inf[dict['smile']!] = clamp(s.smileM, 0, 1);
         if (dict['cheek_puff'] !== undefined) inf[dict['cheek_puff']!] = clamp(s.cheekM, 0, 1);
         if (dict['jaw_open'] !== undefined) inf[dict['jaw_open']!] = clamp(s.jawM, 0, 1);
+        if (dict['frown'] !== undefined) inf[dict['frown']!] = clamp(s.frownM, 0, 1);
+        if (dict['o_mouth'] !== undefined) inf[dict['o_mouth']!] = clamp(s.oMouthM, 0, 1);
+        if (dict['brow_raise'] !== undefined) inf[dict['brow_raise']!] = clamp(s.browRaiseM, 0, 1);
+        if (dict['brow_frown'] !== undefined) inf[dict['brow_frown']!] = clamp(s.browFrownM, 0, 1);
+        if (dict['blink_l'] !== undefined) inf[dict['blink_l']!] = blinkV;
+        if (dict['blink_r'] !== undefined) inf[dict['blink_r']!] = blinkV;
       }
       const openAmt = Math.max(speakOpen, mTarget.jaw > 0.35 ? mTarget.jaw : 0);
-      const showOpen = openAmt > 0.12;
+      const showOpen = openAmt > 0.14;
       if (bones['MouthBone']) {
-        // MouthBone points +Z in glTF, so bone local Z is vertical height
-        const sy = showOpen ? clamp(0.45 + openAmt * 0.85, 0.4, 1.25) : 0.0001;
-        bones['MouthBone'].scale.set(showOpen ? 1 : 0.0001, showOpen ? 1 : 0.0001, sy);
+        // MouthBone points +Z in Blender -> +Y in glTF, so bone local Y is vertical height
+        const sy = showOpen ? clamp(0.55 + openAmt * 0.72, 0.5, 1.25) : 0.0001;
+        bones['MouthBone'].scale.set(showOpen ? 1 : 0.0001, sy, showOpen ? 1 : 0.0001);
       }
       if (bones['TeethBone']) {
         bones['TeethBone'].scale.setScalar(showOpen ? 1 : 0.0001);
@@ -818,6 +1020,8 @@ export function ExplorerGLBStage(props: ExplorerGLBStageProps) {
       shadowCatcherMat.dispose();
       portalGeo.dispose();
       portalMat.dispose();
+      auraGeo.dispose();
+      auraMat.dispose();
       ropeGeo.dispose();
       ropeMat.dispose();
       dustGeo.dispose();
@@ -856,9 +1060,19 @@ export function ExplorerGLBStage(props: ExplorerGLBStageProps) {
     return <Explorer25DStage {...props} />;
   }
 
+  const edgeFade = state === 'ARRIVING' || state === 'GOODBYE';
+
   return (
     <div
       ref={containerRef}
+      style={
+        edgeFade
+          ? {
+              maskImage: 'linear-gradient(to right, transparent 0%, black 16%, black 100%)',
+              WebkitMaskImage: 'linear-gradient(to right, transparent 0%, black 16%, black 100%)',
+            }
+          : undefined
+      }
       className={`relative select-none pointer-events-none ${className}`}
       aria-hidden="true"
     />

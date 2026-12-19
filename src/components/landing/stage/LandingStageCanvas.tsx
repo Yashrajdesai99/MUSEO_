@@ -375,8 +375,8 @@ function StageDirector({
 
   return (
     <>
-      <ambientLight intensity={0.22} color="#e8dfd1" />
-      <hemisphereLight args={['#fff1d6', '#161618', 0.45]} />
+      <ambientLight intensity={activeChapter === 'orrery' ? 0.38 : 0.22} color="#e8dfd1" />
+      <hemisphereLight args={['#fff1d6', '#1e1916', activeChapter === 'orrery' ? 0.72 : 0.45]} />
       <spotLight
         ref={keyLightRef}
         position={[4.2, 4.8, 4.4]}
@@ -392,6 +392,9 @@ function StageDirector({
         intensity={2.0}
         color="#9FB8D4"
       />
+      {activeChapter === 'orrery' && (
+        <directionalLight position={[-3.8, 1.5, 3.8]} intensity={0.85} color="#A6BEDC" />
+      )}
       <pointLight
         ref={accentLightRef}
         position={[2.2, -1.6, 2.4]}

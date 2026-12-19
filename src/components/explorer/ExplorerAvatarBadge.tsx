@@ -1,15 +1,20 @@
 'use client';
 
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
+
+const PORTRAIT_URL = '/images/explorer-portrait.png';
 
 /**
- * Compact procedural launcher crest portrait for the minimized Explorer button.
- * Keeps zero WebGL overhead and zero external images while HIDDEN.
+ * Compact studio portrait badge for the minimized Explorer launcher & TicketCard.
+ * Displays the real Blender 5.2 EEVEE portrait of the rebuilt 3D Explorer hero,
+ * with zero WebGL overhead and a silent procedural canvas fallback.
  */
 export function ExplorerAvatarBadge({ className = '' }: { className?: string }) {
+  const [imgFailed, setImgFailed] = useState(false);
   const ref = useRef<HTMLCanvasElement | null>(null);
 
   useEffect(() => {
+    if (!imgFailed) return;
     const c = ref.current;
     if (!c) return;
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -150,7 +155,21 @@ export function ExplorerAvatarBadge({ className = '' }: { className?: string }) 
     ctx.moveTo(6.5, 13.8);
     ctx.quadraticCurveTo(20, 11.4, 33.5, 13.8);
     ctx.stroke();
-  }, []);
+  }, [imgFailed]);
+
+  if (!imgFailed) {
+    return (
+      // eslint-disable-next-line @next/next/no-img-element
+      <img
+        src={PORTRAIT_URL}
+        alt=""
+        aria-hidden="true"
+        draggable={false}
+        onError={() => setImgFailed(true)}
+        className={`block object-cover object-top select-none ${className}`}
+      />
+    );
+  }
 
   return <canvas ref={ref} aria-hidden="true" className={`block ${className}`} />;
 }
